@@ -399,7 +399,15 @@ test('members, invitations and projects through the interface: invited, approved
   const role = row.getByRole('combobox', { name: 'Role of Ben Test' });
   await expect(role).toHaveValue('researcher');
   await role.focus();
-  await ada.page.keyboard.press('ArrowDown');
+  if (process.platform === 'darwin') {
+    // On a Mac an arrow key opens a closed list's menu instead of choosing (Chromium keeps to the system's rule), so
+    // the choice the key makes elsewhere is made by selectOption, which sends the same change event (GitHub's macOS
+    // runners, 2026-12-28, review R5-7a-g-02). What is tested is unchanged: a change alone gives nobody a role.
+    const next = await role.evaluate((el) => { const s = el as HTMLSelectElement; return s.options[s.selectedIndex + 1]!.value; });
+    await role.selectOption(next);
+  } else {
+    await ada.page.keyboard.press('ArrowDown');
+  }
   await expect(role).not.toHaveValue('researcher');
   const passed = await role.inputValue();
   expect(await roleThere()).toBe('researcher');

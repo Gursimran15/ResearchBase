@@ -14,7 +14,7 @@ on:
     inputs:
       tests:
         description: Window tests to run against each packaged build ("all" for every one)
-        default: app.spec.ts release.spec.ts restore.spec.ts backupFolder.spec.ts offline.spec.ts groups.spec.ts reader.spec.ts serve.spec.ts history.spec.ts reliability.spec.ts
+        default: app.spec.ts release.spec.ts restore.spec.ts backupFolder.spec.ts offline.spec.ts groups.spec.ts reader.spec.ts serve.spec.ts history.spec.ts reliability.spec.ts driverWait.spec.ts launchRetry.spec.ts
   push:
     tags: ['v*']
 permissions:
@@ -22,7 +22,7 @@ permissions:
 env:
   # The Linux package must name a home page (K-100): the repository's own GitHub Pages site.
   RB_HOMEPAGE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
-  TESTS: ${{ inputs.tests || 'app.spec.ts release.spec.ts restore.spec.ts backupFolder.spec.ts offline.spec.ts groups.spec.ts reader.spec.ts serve.spec.ts history.spec.ts reliability.spec.ts' }}
+  TESTS: ${{ inputs.tests || 'app.spec.ts release.spec.ts restore.spec.ts backupFolder.spec.ts offline.spec.ts groups.spec.ts reader.spec.ts serve.spec.ts history.spec.ts reliability.spec.ts driverWait.spec.ts launchRetry.spec.ts' }}
 jobs:
   windows:
     runs-on: windows-latest
@@ -109,6 +109,15 @@ jobs:
       - name: The Linux runner, as a desktop with ResearchBase installed
         if: runner.os == 'Linux'
         run: bash tools/platforms/ci-linux-setup.sh "$RUNNER_TEMP"
+      # The Mac's screen: its size, and a larger one for this session when it is smaller than the tests' window (see the
+      # script). Not yet run on a Mac when added, so it cannot stop the job: the tests decide.
+      - name: The screen (macOS)
+        if: runner.os == 'macOS'
+        continue-on-error: true
+        shell: bash
+        run: |
+          system_profiler SPDisplaysDataType | grep -iE 'resolution|main display' || true
+          swift tools/platforms/ci-macos-screen.swift
       - name: Build, package and check
         shell: bash
         env:
@@ -122,14 +131,17 @@ jobs:
           else
             bash tools/platforms/verify-package.sh "${args[@]}"
           fi
-      - name: Keep the files and logs
+      - name: Keep the files, logs and test results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: researchbase-${{ runner.os }}-${{ runner.arch }}
+          # The test results: what the window showed when a test failed (error-context.md), kept also when the job is
+          # cancelled for its time, whose log never reaches the errors Playwright prints at the end (macOS, 2026-12-28).
           path: |
             ${{ runner.temp }}/rb-package-*/installer/
             ${{ runner.temp }}/rb-package-*/logs/
+            ${{ runner.temp }}/rb-package-*/src/apps/desktop/test-results/
           retention-days: 7
 
   gather:

@@ -32,6 +32,22 @@ if (app.isPackaged && !inspector.url() && DEBUG_SWITCHES.some((s) => app.command
   process.stderr.write('ResearchBase: remote debugging is not available in this build.\n');
   app.exit(2);
 }
+// K-47: Playwright starts a packaged build without its loader, so the window is made while the driver is still
+// connecting; when the window's first page commits as the driver attaches to it, the driver misses that navigation and
+// its launch never completes. For a development build the loader holds the ready event until the driver calls
+// `__playwright_run()`. With RB_WAIT_FOR_DRIVER=1 (only the tests set it) and the Node inspector listening, which only
+// the test build's binary allows, the window is made once the driver has called that function, as the loader does,
+// or after DRIVER_WAIT_MS without it, logged. The release build has no inspector, so it never waits.
+const DRIVER_WAIT_MS = 20_000;
+const driverGate = (() => {
+  if (process.env.RB_WAIT_FOR_DRIVER !== '1' || !inspector.url()) return null;
+  const g = globalThis as { __playwright_run?: () => unknown };
+  if (typeof g.__playwright_run === 'function') return null; // Playwright's loader is present and holds ready itself
+  return new Promise<boolean>((resolve) => {
+    g.__playwright_run = () => resolve(true);
+    setTimeout(() => resolve(false), DRIVER_WAIT_MS).unref();
+  });
+})();
 // WebRTC is not used. Without a proxy, this policy sends no UDP at all, so no address can leak through STUN.
 app.commandLine.appendSwitch('force-webrtc-ip-handling-policy', 'disable_non_proxied_udp');
 
@@ -534,11 +550,12 @@ if (!app.requestSingleInstanceLock()) {
     const w = [...windows][0];
     if (w) { if (w.isMinimized()) w.restore(); w.focus(); }
   });
-  void app.whenReady().then(() => {
+  void app.whenReady().then(async () => {
     vault.prepare();
     setMenu();
     hardenSession();
     startCore();
+    if (driverGate && !(await driverGate)) log('main', `startup: no test driver called within ${DRIVER_WAIT_MS} ms; the window is made without it`);
     createWindow();
   });
 }

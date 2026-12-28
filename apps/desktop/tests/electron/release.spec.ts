@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
-import { appDir, removeDir, tempData } from './launch';
+import { appDir, ended, RELEASE_ON_MAC, removeDir, stopProgram, tempData } from './launch';
 
 // The release build cannot be driven by Playwright (its inspector fuse is off), so it is checked from outside:
 // fuses read back from the binary, Node mode and inspector refused, and a real start that creates the database.
@@ -26,11 +26,8 @@ const portOpen = (port: number) => new Promise<boolean>((resolve) => {
   s.once('error', () => resolve(false));
 });
 
-async function stop(child: ReturnType<typeof spawn>) {
-  if (child.exitCode === null) child.kill();
-  await new Promise((r) => (child.exitCode !== null ? r(null) : child.once('exit', r)));
-  await new Promise((r) => setTimeout(r, 500));
-}
+// Each program is ended by stopProgram (launch.ts): SIGTERM, then SIGKILL after 15 s, logged when needed.
+const stop = (child: ReturnType<typeof spawn>, dir?: string) => stopProgram(child, 'release', dir ? path.join(dir, 'logs', 'researchbase.log') : undefined);
 
 test.describe('release build (all fuses set)', () => {
   test.skip(process.env.RB_PACKAGED !== '1', 'packaged release build only');
@@ -50,18 +47,26 @@ test.describe('release build (all fuses set)', () => {
     expect(hash('release')).toBe(hash('test'));
   });
 
-  test('ELECTRON_RUN_AS_NODE does not turn the application into Node', () => {
+  test('ELECTRON_RUN_AS_NODE does not turn the application into Node', async () => {
     const dir = tempData();
     try {
-      const r = spawnSync(releaseExe, ['-e', 'process.stdout.write("NODE_RAN")'], { env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', RB_DATA_DIR: dir, RB_HIDDEN: '1' }, timeout: 8000, encoding: 'utf8' });
-      expect(r.stdout ?? '').not.toContain('NODE_RAN');
+      // Not spawnSync: it blocks the worker, and with it the test's limit, until the program has ended (see stop()).
+      const child = spawn(releaseExe, ['-e', 'process.stdout.write("NODE_RAN")', ...RELEASE_ON_MAC], { stdio: ['ignore', 'pipe', 'ignore'], env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', RB_DATA_DIR: dir, RB_HIDDEN: '1' } });
+      let stdout = '';
+      child.stdout?.on('data', (d: Buffer) => { stdout += String(d); });
+      try {
+        await ended(child, 8000);
+      } finally {
+        await stop(child, dir);
+      }
+      expect(stdout).not.toContain('NODE_RAN');
     } finally { removeDir(dir); }
   });
 
   test('starts, the core creates the database, and --inspect opens no port', async () => {
     const dir = tempData();
     const started = Date.now();
-    const child = spawn(releaseExe, ['--inspect=9339'], { stdio: 'ignore', env: { ...process.env, RB_DATA_DIR: dir, RB_HIDDEN: '1' } });
+    const child = spawn(releaseExe, ['--inspect=9339', ...RELEASE_ON_MAC], { stdio: 'ignore', env: { ...process.env, RB_DATA_DIR: dir, RB_HIDDEN: '1' } });
     try {
       await expect.poll(() => fs.existsSync(path.join(dir, 'data', 'workspaces')) && fs.readdirSync(path.join(dir, 'data', 'workspaces')).length === 1, { timeout: 20_000 }).toBe(true);
       console.log(`[release] start to personal workspace created: ${Date.now() - started} ms`);
@@ -73,14 +78,14 @@ test.describe('release build (all fuses set)', () => {
       expect(open).toBe(false);
       expect(child.exitCode).toBeNull();
     } finally {
-      await stop(child);
+      await stop(child, dir);
       removeDir(dir);
     }
   });
 
   test('refuses to start with a remote-debugging switch, and the port stays closed (review M1-05, scenario 1)', async () => {
     const dir = tempData();
-    const child = spawn(releaseExe, ['--remote-debugging-port=9340'], { stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, RB_DATA_DIR: dir, RB_HIDDEN: '1' } });
+    const child = spawn(releaseExe, ['--remote-debugging-port=9340', ...RELEASE_ON_MAC], { stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, RB_DATA_DIR: dir, RB_HIDDEN: '1' } });
     let stderr = '';
     child.stderr?.on('data', (d: Buffer) => { stderr += String(d); });
     try {
@@ -95,7 +100,7 @@ test.describe('release build (all fuses set)', () => {
       expect(stderr).toContain('remote debugging is not available');
       expect(fs.existsSync(path.join(dir, 'data'))).toBe(false);
     } finally {
-      await stop(child);
+      await stop(child, dir);
       removeDir(dir);
     }
   });

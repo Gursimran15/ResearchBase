@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { launch, removeDir, tempData } from './launch';
 import { ccittG4Square, syntheticPdf, type SyntheticImage } from '../../../../packages/core/src/testing';
+import { keys } from '../../src/ui/platformKeys';
 
 let dataDir: string;
 let app: ElectronApplication;
@@ -210,7 +211,8 @@ test('find moves to matches on pages not yet drawn, and finds a phrase broken ac
   await page.getByRole('row', { name: new RegExp(title) }).first().dblclick();
   await expect(page.locator('[data-pdf-page="1"]')).toHaveAttribute('data-state', 'drawn', { timeout: 20_000 });
   await expect(page.locator('[data-pdf-page="12"]')).toHaveAttribute('data-state', 'idle');
-  await page.getByRole('button', { name: 'Find in paper (Ctrl+F)' }).click();
+  // Named with the system's own keys: "(⌘F)" on a Mac (ADR 0056; GitHub's macOS runners, 2026-12-28).
+  await page.getByRole('button', { name: keys('Find in paper (Ctrl+F)', process.platform === 'darwin') }).click();
   await page.getByRole('textbox', { name: 'Find in paper' }).fill('needle word');
   await expect(page.getByText('1 of 2', { exact: true })).toBeVisible();
   // Next: the second match is on page 12, which was not drawn; the view goes there and its box is shown.

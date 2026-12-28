@@ -3,6 +3,7 @@ import { _electron as electron, test, type ElectronApplication, type Page } from
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import type { ChildProcess } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
@@ -60,7 +61,8 @@ export function tempDataAtHome(): string {
 // tests would never run the program as a person starts it, in Chromium's sandbox (review R5-6j-01, D-149).
 export async function launch(dataDir: string, extraEnv: Record<string, string> = {}, executable?: string, args: readonly string[] = []): Promise<{ app: ElectronApplication; page: Page }> {
   const exe = executable ?? packagedExe();
-  const env = { ...process.env, RB_DATA_DIR: dataDir, RB_HIDDEN: '1', ...extraEnv } as Record<string, string>;
+  // RB_WAIT_FOR_DRIVER: the test build makes its window only once the driver has connected (K-47, electron/main.ts).
+  const env = { ...process.env, RB_DATA_DIR: dataDir, RB_HIDDEN: '1', RB_WAIT_FOR_DRIVER: '1', ...extraEnv } as Record<string, string>;
   delete env.ELECTRON_RUN_AS_NODE;
   const pace = [...(env.RB_HIDDEN === '1' ? DRAW_HIDDEN : []), ...args];
   const started = Date.now();
@@ -75,7 +77,16 @@ export async function launch(dataDir: string, extraEnv: Record<string, string> =
   // the test back the time its failed attempt took (R5-7a-c-02), and a third failure fails the test.
   const ATTEMPTS = 3;
   const log = path.join(dataDir, 'logs', 'researchbase.log');
-  const shown = () => (fs.existsSync(log) ? fs.readFileSync(log, 'utf8').split('\n').filter((l) => l.includes('startup: shell shown')).length : null);
+  const count = (text: string) => (fs.existsSync(log) ? fs.readFileSync(log, 'utf8').split('\n').filter((l) => l.includes(text)).length : null);
+  const shown = () => count('startup: shell shown');
+  // The driver's wait (electron/main.ts) ended without the driver's call: K-47's race may be back, so it is said
+  // after each launch, failed or not (review R5-7a-g-03).
+  const FELL_BACK = 'startup: no test driver called';
+  const fellBackBefore = count(FELL_BACK) ?? 0;
+  const sayFallBack = () => {
+    const n = (count(FELL_BACK) ?? 0) - fellBackBefore;
+    if (n > 0) console.log(`[launch] the window was made without the driver's call ${n} time(s): RB_WAIT_FOR_DRIVER's 20 s passed`);
+  };
   // The test's limit as it was before any retry, and the time lost so far: each retry sets the limit to that sum, so a
   // hook in a slot of its own (beforeAll) gets back every lost attempt too, and a run with no limit (0) keeps none
   // (review R5-7a-d-01, -02).
@@ -93,6 +104,7 @@ export async function launch(dataDir: string, extraEnv: Record<string, string> =
       const after = shown();
       const said = after === null ? 'does not exist' : after > before ? 'says that its window was shown' : 'does not say that its window was shown';
       if (!retryLaunch(attempt, ATTEMPTS, before, after)) {
+        sayFallBack();
         console.log(`[launch] attempt ${attempt} of ${ATTEMPTS} failed, not retried: ${(e as Error).message.split('\n')[0]}; the application's log ${said}`);
         throw e;
       }
@@ -101,6 +113,7 @@ export async function launch(dataDir: string, extraEnv: Record<string, string> =
       console.log(`[launch] retrying (attempt ${attempt + 1} of ${ATTEMPTS}) after: ${(e as Error).message.split('\n')[0]}; the application's log ${said}`);
     }
   }
+  sayFallBack();
   const output: string[] = [];
   app.process().stdout?.on('data', (d: Buffer) => output.push(`out: ${d}`));
   app.process().stderr?.on('data', (d: Buffer) => output.push(`err: ${d}`));
@@ -132,6 +145,41 @@ function inTest(): boolean {
     return false;
   }
 }
+
+/** Whether a program started with `spawn` has ended, within `ms`: by itself, or by a signal (`signalCode`). */
+export function ended(child: ChildProcess, ms: number): Promise<boolean> {
+  return new Promise<boolean>((resolve) => {
+    if (child.exitCode !== null || child.signalCode !== null) return resolve(true);
+    const t = setTimeout(() => resolve(false), ms);
+    child.once('exit', () => { clearTimeout(t); resolve(true); });
+  });
+}
+
+/**
+ * Ends a program started with `spawn`: SIGTERM, then SIGKILL after 15 s, so that no wait is without a limit. A program
+ * that needed SIGKILL is logged with `label`, with the last lines of its own log when `logFile` is given (B-93: on
+ * GitHub's macOS runners the release build was still running two hours after a SIGTERM; reviews R5-7a-g-01).
+ */
+export async function stopProgram(child: ChildProcess, label: string, logFile?: string): Promise<void> {
+  if (child.exitCode === null && child.signalCode === null) {
+    child.kill();
+    if (!(await ended(child, 15_000))) {
+      const tail = logFile && fs.existsSync(logFile) ? fs.readFileSync(logFile, 'utf8').trimEnd().split('\n').slice(-15).join('\n') : '(no log)';
+      console.log(`[${label}] the program did not end within 15 s of SIGTERM; killed. The end of its log:\n${tail}`);
+      child.kill('SIGKILL');
+      await ended(child, 15_000);
+    }
+  }
+  await new Promise((r) => setTimeout(r, 500));
+}
+
+/**
+ * Chromium switches for a start of the *release* build in a test on macOS: the system's keychain replaced by
+ * Chromium's stand-in. The release build is another binary than the test build that made the keychain item of this
+ * application's name, so macOS may ask a person whether it may read the item, and nobody answers on a runner. A lead
+ * of review R5-7a-g for B-93, not verified on a Mac; what these tests check does not involve the keychain.
+ */
+export const RELEASE_ON_MAC: readonly string[] = process.platform === 'darwin' ? ['--use-mock-keychain'] : [];
 
 export function removeDir(dir: string): void {
   fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
