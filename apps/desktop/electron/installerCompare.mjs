@@ -4,9 +4,25 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-/** Every file below `dir`, by its path relative to it, sorted. */
-export const filesOf = (dir) => fs.readdirSync(dir, { withFileTypes: true, recursive: true }).filter((e) => e.isFile())
-  .map((e) => path.relative(dir, path.join(e.parentPath, e.name))).sort();
+/**
+ * Every regular file below `dir`, by its path relative to it, sorted. A symbolic link is neither listed nor followed:
+ * Node's recursive listing follows links to folders, and the .dmg's link to /Applications led the comparison into the
+ * runner's own applications until a name was too long (release run 52303950286, 2026-12-28). The two sides of a
+ * comparison are listed alike, so the links inside a macOS bundle (its frameworks' `Versions/Current`) drop out of
+ * both; `codesign --verify --deep --strict` checks the bundle with its links (installer.mjs, checkMacApp).
+ */
+export function filesOf(dir) {
+  const out = [];
+  const walk = (rel) => {
+    for (const e of fs.readdirSync(path.join(dir, rel), { withFileTypes: true })) {
+      const r = rel ? path.join(rel, e.name) : e.name;
+      if (e.isDirectory()) walk(r);
+      else if (e.isFile()) out.push(r);
+    }
+  };
+  walk('');
+  return out.sort();
+}
 
 export const digest = (file) => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 

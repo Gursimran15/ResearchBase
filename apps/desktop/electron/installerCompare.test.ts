@@ -59,6 +59,21 @@ describe('a macOS package compared with the packaged bundle', () => {
     expect(compare(packagedFiles(packed(), 'darwin'), result(), prefix, DMG_EXTRA).more).toEqual(['Read me.txt']);
   });
 
+  it('a .dmg’s link to Applications is not followed, nor is any link to a folder (release run 52303950286)', () => {
+    // Outside the volume: what /Applications holds on the computer that mounts it.
+    write(path.join(root, 'outside'), { 'Xcode.app/Contents/Info.plist': 'not ours', 'Other.app/x': 'not ours' });
+    write(result(), { '.DS_Store': 'x' });
+    // A junction on Windows, which needs no right to make links; a symbolic link elsewhere.
+    fs.symlinkSync(path.join(root, 'outside'), path.join(result(), 'Applications'), process.platform === 'win32' ? 'junction' : 'dir');
+    fs.symlinkSync(path.join(root, 'outside'), path.join(result(), 'ResearchBase.app', 'Contents', 'Linked'), process.platform === 'win32' ? 'junction' : 'dir');
+    const r = compare(packagedFiles(packed(), 'darwin'), result(), prefix, DMG_EXTRA);
+    expect(r).toMatchObject({ wrong: [], more: [] });
+    expect(r.got.some((f) => f.includes('Xcode') || f.includes('Other.app'))).toBe(false);
+    // A file the bundle has in place of the same name is still compared, and an added one still fails.
+    write(result(), { 'ResearchBase.app/Contents/Resources/extra.js': 'added' });
+    expect(compare(packagedFiles(packed(), 'darwin'), result(), prefix, DMG_EXTRA).more.map((f: string) => f.split(path.sep).join('/'))).toEqual(['ResearchBase.app/Contents/Resources/extra.js']);
+  });
+
   it('a .dmg made by dmgbuild, with its background as one file at the root, passes; other root files do not (R5-6b-01)', () => {
     write(result(), { '.DS_Store': 'x', '.background.tiff': 'tiff' });
     expect(compare(packagedFiles(packed(), 'darwin'), result(), prefix, DMG_EXTRA)).toMatchObject({ wrong: [], more: [] });

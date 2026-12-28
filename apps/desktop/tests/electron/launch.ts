@@ -76,6 +76,13 @@ export async function launch(dataDir: string, extraEnv: Record<string, string> =
   const ATTEMPTS = 3;
   const log = path.join(dataDir, 'logs', 'researchbase.log');
   const shown = () => (fs.existsSync(log) ? fs.readFileSync(log, 'utf8').split('\n').filter((l) => l.includes('startup: shell shown')).length : null);
+  // The test's limit as it was before any retry, and the time lost so far: each retry sets the limit to that sum, so a
+  // hook in a slot of its own (beforeAll) gets back every lost attempt too, and a run with no limit (0) keeps none
+  // (review R5-7a-d-01, -02).
+  // In a beforeAll, test.info().timeout is the test's limit, not the hook's: a second launch() in the same hook would
+  // start from it again and give back only its own loss. No hook launches twice (review R5-7a-e-04).
+  const limit = inTest() ? test.info().timeout : 0;
+  let lost = 0;
   let app: ElectronApplication | undefined;
   for (let attempt = 1; !app; attempt++) {
     const before = shown() ?? 0;
@@ -89,7 +96,8 @@ export async function launch(dataDir: string, extraEnv: Record<string, string> =
         console.log(`[launch] attempt ${attempt} of ${ATTEMPTS} failed, not retried: ${(e as Error).message.split('\n')[0]}; the application's log ${said}`);
         throw e;
       }
-      if (inTest()) test.info().setTimeout(test.info().timeout + (Date.now() - began));
+      lost += Date.now() - began;
+      if (limit > 0) test.info().setTimeout(limit + lost);
       console.log(`[launch] retrying (attempt ${attempt + 1} of ${ATTEMPTS}) after: ${(e as Error).message.split('\n')[0]}; the application's log ${said}`);
     }
   }

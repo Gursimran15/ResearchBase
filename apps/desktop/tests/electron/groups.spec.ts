@@ -39,7 +39,15 @@ async function startServer(): Promise<void> {
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   for (const s of [server.stdout, server.stderr]) s!.on('data', (d: Buffer) => { serverLog += String(d); });
-  await expect.poll(() => serverLog, { timeout: 20_000 }).toContain('listening');
+  // 60 s: on GitHub's Windows runner the server once gave no "listening" within 20 s of being started (release run
+  // 52303950286). A server that stops instead fails at once, with what it wrote; a start longer than 5 s is logged, so
+  // that how often it happens stays visible (review R5-7a-e-03).
+  const began = Date.now();
+  await expect.poll(() => {
+    if (server.exitCode !== null || server.signalCode !== null) throw new Error(`the group server stopped (${server.exitCode ?? server.signalCode}): ${serverLog}`);
+    return serverLog;
+  }, { timeout: 60_000 }).toContain('listening');
+  if (Date.now() - began > 5_000) console.log(`[server] listening after ${Date.now() - began} ms`);
 }
 async function stopServer(): Promise<void> {
   const gone = new Promise((r) => server.once('exit', r));
@@ -85,7 +93,11 @@ class Person {
     });
     const local = this.page.getByRole('button', { name: /Continue locally/ });
     const sync = this.page.getByRole('navigation').getByRole('button', { name: 'Sync and storage' });
-    await expect(local.or(sync).first()).toBeVisible();
+    // 30 s, as for the launch: on GitHub's Windows runner the window still said "Opening your library…" after 5 s (release
+    // run 52303950286). Longer than 5 s is logged (review R5-7a-e-03).
+    const shown = Date.now();
+    await expect(local.or(sync).first()).toBeVisible({ timeout: 30_000 });
+    if (Date.now() - shown > 5_000) console.log(`[${this.who}] first screen after ${Date.now() - shown} ms`);
     if (await local.isVisible()) await local.click();
     await sync.click();
     await expect(this.page.getByRole('heading', { name: 'Groups' })).toBeVisible();

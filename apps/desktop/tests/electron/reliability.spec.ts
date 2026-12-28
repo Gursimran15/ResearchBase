@@ -14,7 +14,7 @@ let app: ElectronApplication;
 let page: Page;
 const NAMES = ['ligatures', 'type3-no-unicode', 'mac-roman', 'two-column', 'rotation-crop', 'repeated-cells', 'image-only', 'two-pages'];
 interface Mark { id: string; workId: string; anchor: { quote?: string; page: number; area?: true; rects?: unknown[] } }
-interface Snap { works: { work: { id: string; title: string }; versions: { version: { id: string; text?: { state: string } } }[] }[] }
+interface Snap { works: { work: { id: string; title: string }; versions: { version: { id: string; text?: { state: string } } }[]; reader?: { lastPiece?: string | null } }[] }
 type Rb = { rb: { call: (m: string, a: unknown[]) => Promise<{ value: unknown }> } };
 const call = <T>(m: string, a: unknown[] = []) => page.evaluate(async ([method, args]) => (await (globalThis as unknown as Rb).rb.call(method as string, args as unknown[])).value, [m, a] as const) as Promise<T>;
 const ids: Record<string, string> = {};
@@ -23,9 +23,21 @@ const comparable = (s: string) => s.normalize('NFKC').replace(/[\u00AD\s]/g, '')
 const pageEl = (n: number) => page.locator(`[data-pdf-page="${n}"]`).filter({ visible: true }).first();
 
 async function open(name: string) {
+  // A paper opened again goes to its saved place once its PDF is open: a smooth scroll that starts some time after the
+  // reader appears. So when the place is past page 1 (a test before scrolled to the end), wait until the reader has
+  // gone there and stopped, then back to the top, and only then wait for page 1 (release runs 52290800967 and
+  // 52303950286; review R5-7a-e-01, which found that a scroll to the top at once came before the reader's own).
+  const saved = (await call<Snap>('getSnapshot')).works.find((w) => w.work.id === ids[name])?.reader?.lastPiece;
   await page.keyboard.press('Escape');
   await page.getByRole('navigation').getByRole('button', { name: 'Library', exact: true }).click();
   await page.locator(`tr[data-id="${ids[name]}"]`).dblclick();
+  const scroller = page.locator('.doc-scroll').filter({ visible: true }).first();
+  if (saved && saved !== 'page-1') {
+    await expect.poll(() => scroller.evaluate((e) => e.scrollTop), { timeout: 20_000 }).toBeGreaterThan(0);
+    let last = -1;
+    await expect.poll(async () => { const now = await scroller.evaluate((e) => e.scrollTop); const still = now === last; last = now; return still; }, { timeout: 20_000, intervals: [250] }).toBe(true);
+    await scroller.evaluate((e) => { e.scrollTop = 0; });
+  }
   await expect(pageEl(1)).toHaveAttribute('data-state', /drawn|mismatch/, { timeout: 20_000 });
 }
 
