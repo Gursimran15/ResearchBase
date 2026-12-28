@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { checkGuard } from './installerGuard.mjs';
 import { differences, digest, DMG_EXTRA, packagedFiles } from './installerCompare.mjs';
+import { commonJsCache } from './builderCache.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
@@ -23,6 +24,8 @@ fs.rmSync(out, { recursive: true, force: true, maxRetries: 5 });
 
 // The tool's own downloads (NSIS, 7-Zip) stay in this folder, which Git ignores, unless the caller names another.
 process.env.ELECTRON_BUILDER_CACHE ??= path.join(root, 'build', 'electron-builder');
+// Its tools are CommonJS scripts; this folder lies under a "type": "module" package (see builderCache.mjs).
+commonJsCache(process.env.ELECTRON_BUILDER_CACHE);
 process.env.CSC_IDENTITY_AUTO_DISCOVERY = 'false';
 const project = path.join(root, 'build', 'installer');
 fs.mkdirSync(project, { recursive: true });

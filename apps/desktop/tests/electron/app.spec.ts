@@ -198,6 +198,28 @@ test('window preferences, permissions and string-evaluated code are as specified
   expect(r).toEqual({ timer: 'blocked', fn: 'blocked', notification: 'denied', media: 'denied', clipboard: 'denied', copy: 'granted', guessedVersion: 'refused', pathAsId: 'invalid' });
 });
 
+test('an extra-large dialog stays inside a window narrower than itself, its buttons within reach (GitHub’s Windows runner, 2026-12-28)', async () => {
+  await onboard(page);
+  // A window 1000 wide, above the smallest the application allows (960): the import dialog is 1080 wide at most.
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.setContentSize(1000, 700));
+  await expect.poll(() => page.evaluate(() => innerWidth)).toBe(1000);
+  const file = path.join(dataDir, 'two.bib');
+  fs.writeFileSync(file, '@article{a2023, title = {A}, year = 2023}\n@article{b2022, title = {B}, year = 2022}\n');
+  await page.getByRole('navigation').getByRole('button', { name: 'Library' }).click();
+  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  await page.getByRole('menuitem', { name: /Import references/ }).click();
+  await page.getByTestId('references-input').setInputFiles(file);
+  const dialog = page.getByRole('dialog', { name: 'Import references' });
+  await expect(dialog.getByRole('status')).toContainText('2 new');
+  const box = (await dialog.boundingBox())!;
+  const button = (await dialog.getByRole('button', { name: 'Import 2' }).boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(1000);
+  expect(button.x + button.width).toBeLessThanOrEqual(1000);
+  await dialog.getByRole('button', { name: 'Import 2' }).click();
+  await expect(dialog).toBeHidden();
+});
+
 test('imports references from a mixed BibTeX file, names the entries it cannot read, and asks before importing a possible duplicate (REQ-LIB-02, TC-LIB-03)', async () => {
   await onboard(page);
   const file = path.join(dataDir, 'mixed.bib');

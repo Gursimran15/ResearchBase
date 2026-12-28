@@ -55,6 +55,11 @@ jobs:
         run: |
           h=$(git rev-parse --short=10 HEAD)
           grep -l -a -E "$h([^+0-9a-z]|$)" apps/desktop/dist/assets/*.js
+      # GitHub's Windows runner had a screen smaller than the application's window in the first run, and Windows fitted
+      # the window to it (2026-12-28). Set a larger one and check it, or stop here with that reason.
+      - name: A screen as large as the tests' window
+        shell: powershell
+        run: '& .\tools\platforms\ci-windows-screen.ps1'
       - name: Window tests on the packaged build
         shell: bash
         working-directory: apps/desktop

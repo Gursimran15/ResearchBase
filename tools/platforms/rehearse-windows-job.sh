@@ -31,6 +31,8 @@ npm run scan:package -w @researchbase/desktop
 step "The interface names the commit it was built from"
 h=$(git rev-parse --short=10 HEAD)
 grep -l -a -E "$h([^+0-9a-z]|$)" apps/desktop/dist/assets/*.js
+step "A screen as large as the tests' window (here read and checked only: the script changes the screen on GitHub's runner alone)"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/platforms/ci-windows-screen.ps1
 step "Window tests on the packaged build"
 # The job's own lines, with the list reporter added (review R5-6b-05).
 # shellcheck disable=SC2086

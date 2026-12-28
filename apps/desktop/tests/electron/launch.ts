@@ -1,5 +1,5 @@
 /// <reference types="node" />
-import { _electron as electron, type ElectronApplication, type Page } from '@playwright/test';
+import { _electron as electron, test, type ElectronApplication, type Page } from '@playwright/test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -67,17 +67,31 @@ export async function launch(dataDir: string, extraEnv: Record<string, string> =
   const once = () => (exe
     ? electron.launch({ executablePath: exe, args: pace, env, timeout: 30_000, chromiumSandbox: true })
     : electron.launch({ args: [...pace, path.join(appDir, 'dist-electron', 'main.cjs')], cwd: appDir, env, timeout: 30_000, chromiumSandbox: true }));
-  let app: ElectronApplication;
-  try {
-    app = await once();
-  } catch (e) {
-    // K-47: Playwright's launch handshake with the packaged test build occasionally never completes although the
-    // application has started. One retry, always logged, so the frequency stays visible.
-    // What the application itself wrote says whether it had started (review M43-08).
-    const log = path.join(dataDir, 'logs', 'researchbase.log');
-    const own = fs.existsSync(log) ? fs.readFileSync(log, 'utf8').split('\n').filter((l) => l.includes('startup: shell shown')).length : null;
-    console.log(`[launch] retrying after: ${(e as Error).message.split('\n')[0]}; the application's log ${own === null ? 'does not exist' : own ? 'says that its window was shown' : 'does not say that its window was shown'}`);
-    app = await once();
+  // K-47: Playwright's launch handshake with the packaged test build occasionally never completes although the
+  // application has started. Retried only then, always logged, so the frequency stays visible: what the application
+  // itself wrote since this attempt began says whether its window was shown (reviews M43-08, R5-7a-c-03). Anything
+  // else, such as a program that exits at once or never shows its window, fails at the first attempt. Two retries since
+  // GitHub's Windows runner, where 12 of about 70 launches needed one and 3 failed twice (2026-12-28); each retry gives
+  // the test back the time its failed attempt took (R5-7a-c-02), and a third failure fails the test.
+  const ATTEMPTS = 3;
+  const log = path.join(dataDir, 'logs', 'researchbase.log');
+  const shown = () => (fs.existsSync(log) ? fs.readFileSync(log, 'utf8').split('\n').filter((l) => l.includes('startup: shell shown')).length : null);
+  let app: ElectronApplication | undefined;
+  for (let attempt = 1; !app; attempt++) {
+    const before = shown() ?? 0;
+    const began = Date.now();
+    try {
+      app = await once();
+    } catch (e) {
+      const after = shown();
+      const said = after === null ? 'does not exist' : after > before ? 'says that its window was shown' : 'does not say that its window was shown';
+      if (!retryLaunch(attempt, ATTEMPTS, before, after)) {
+        console.log(`[launch] attempt ${attempt} of ${ATTEMPTS} failed, not retried: ${(e as Error).message.split('\n')[0]}; the application's log ${said}`);
+        throw e;
+      }
+      if (inTest()) test.info().setTimeout(test.info().timeout + (Date.now() - began));
+      console.log(`[launch] retrying (attempt ${attempt + 1} of ${ATTEMPTS}) after: ${(e as Error).message.split('\n')[0]}; the application's log ${said}`);
+    }
   }
   const output: string[] = [];
   app.process().stdout?.on('data', (d: Buffer) => output.push(`out: ${d}`));
@@ -89,6 +103,25 @@ export async function launch(dataDir: string, extraEnv: Record<string, string> =
     const windows = await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().map((w) => ({ url: w.webContents.getURL(), loading: w.webContents.isLoading(), visible: w.isVisible() }))).catch((x: Error) => `evaluate failed: ${x.message}`);
     await app.close().catch(() => {});
     throw new Error(`no window after ${Date.now() - started} ms; windows: ${JSON.stringify(windows)}; output:\n${output.join('').slice(-3000)}`, { cause: e });
+  }
+}
+
+/**
+ * Whether a failed launch handshake is tried again (K-47, review R5-7a-c-03): only while attempts remain, and only when
+ * the application's log, `after` the failed attempt, counts more lines saying its window was shown than `before` it.
+ * `after` is null when there is no log at all.
+ */
+export function retryLaunch(attempt: number, attempts: number, before: number, after: number | null): boolean {
+  return attempt < attempts && after !== null && after > before;
+}
+
+/** Whether a Playwright test is running: test.info() throws outside one. */
+function inTest(): boolean {
+  try {
+    test.info();
+    return true;
+  } catch {
+    return false;
   }
 }
 

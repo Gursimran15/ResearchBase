@@ -50,6 +50,10 @@ A release candidate: a version to try, not yet a final release. The packages are
 - **Why is it here?** says, for a group's paper on this computer, what is kept, which setting decides, and how to change it. **Why?** says the same for a project or folder, and for papers left out.
 - **Tested:** the owner's scenario with three computers' windows and a server, on one computer. The test covered sharing, a restricted viewer, a private project, changes made offline by two people, a deletion meeting a change, reconnection, a member leaving and a computer removed.
 
+### Smaller windows
+
+- **A wide dialog fits a window narrower than itself,** such as on a screen 1024 pixels wide; its buttons stay within reach. Before, the import dialog's buttons could lie past the window's edge.
+
 ### Packages and licence
 
 - **ResearchBase is open source**, under the Apache License 2.0 ([LICENSE](https://github.com/Gursimran15/ResearchBase/blob/main/LICENSE), [NOTICE](https://github.com/Gursimran15/ResearchBase/blob/main/NOTICE)).

@@ -1107,7 +1107,10 @@ kbd {
   flex-direction: column;
   max-height: calc(100vh - 48px);
   width: 520px;
-  max-width: 100%;
+  /* Of the window, like max-height above. The earlier max-width: 100% was of the backdrop's grid column, which grows to
+     the dialog's own width, so an extra-large dialog ran past a window narrower than itself (GitHub's Windows runner,
+     2026-12-28; review R5-7a-c-06). */
+  max-width: calc(100vw - 48px);
   border: 1px solid var(--border);
 }
 .dialog-sm {
