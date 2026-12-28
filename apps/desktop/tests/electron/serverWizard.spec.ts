@@ -12,7 +12,7 @@ import net from 'node:net';
 import path from 'node:path';
 import { listenOnLoopback } from '../../../../packages/core/src/net/loopback';
 import { keyProtection } from '../../../../packages/core/src/service/systemWords';
-import { appDir, axeViolations, keepsSecrets, launch, removeDir, tempData } from './launch';
+import { appDir, axeViolations, keepsSecrets, launch, removeDir, stopProgram, tempData } from './launch';
 
 const SERVER = path.resolve(appDir, '..', '..', 'packages', 'server', 'dist', 'server.mjs');
 let app: ElectronApplication | null = null;
@@ -55,8 +55,7 @@ test.afterEach(async ({}, info) => {
   if (info.status !== info.expectedStatus && fs.existsSync(log)) console.log(fs.readFileSync(log, 'utf8').slice(-3000));
   app = null;
   if (server) {
-    const gone = new Promise((r) => server!.once('exit', r));
-    if (server.exitCode === null && server.signalCode === null && server.kill()) await gone;
+    await stopProgram(server, 'server'); // SIGTERM, then SIGKILL after 15 s (review R5-7a-h-05)
     server = null;
   }
   for (const d of [dataDir, place, serverData]) removeDir(d);

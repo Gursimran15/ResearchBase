@@ -51,14 +51,22 @@ test.describe('release build (all fuses set)', () => {
     const dir = tempData();
     try {
       // Not spawnSync: it blocks the worker, and with it the test's limit, until the program has ended (see stop()).
-      const child = spawn(releaseExe, ['-e', 'process.stdout.write("NODE_RAN")', ...RELEASE_ON_MAC], { stdio: ['ignore', 'pipe', 'ignore'], env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', RB_DATA_DIR: dir, RB_HIDDEN: '1' } });
+      // The code is a script whose path comes before any switch: Node stops reading its options at a script's name, so
+      // a build that had become Node would run it whatever follows; after `-e`, a switch is refused as a bad option
+      // before any code runs, and the check could not fail (review R5-7a-h-01: "bad option", exit 9, confirmed).
+      const script = path.join(dir, 'node-ran.js');
+      fs.writeFileSync(script, 'process.stdout.write("NODE_RAN")');
+      const child = spawn(releaseExe, [script, ...RELEASE_ON_MAC], { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', RB_DATA_DIR: dir, RB_HIDDEN: '1' } });
       let stdout = '';
+      let stderr = '';
       child.stdout?.on('data', (d: Buffer) => { stdout += String(d); });
+      child.stderr?.on('data', (d: Buffer) => { stderr += String(d); });
       try {
         await ended(child, 8000);
       } finally {
         await stop(child, dir);
       }
+      expect(stderr).not.toContain('bad option');
       expect(stdout).not.toContain('NODE_RAN');
     } finally { removeDir(dir); }
   });

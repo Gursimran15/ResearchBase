@@ -82,10 +82,12 @@ export async function launch(dataDir: string, extraEnv: Record<string, string> =
   // The driver's wait (electron/main.ts) ended without the driver's call: K-47's race may be back, so it is said
   // after each launch, failed or not (review R5-7a-g-03).
   const FELL_BACK = 'startup: no test driver called';
-  const fellBackBefore = count(FELL_BACK) ?? 0;
+  // Said again after the first window, failed or not: a wait can end after the launch returned (review R5-7a-h-02).
+  let fellBackSeen = count(FELL_BACK) ?? 0;
   const sayFallBack = () => {
-    const n = (count(FELL_BACK) ?? 0) - fellBackBefore;
-    if (n > 0) console.log(`[launch] the window was made without the driver's call ${n} time(s): RB_WAIT_FOR_DRIVER's 20 s passed`);
+    const now = count(FELL_BACK) ?? 0;
+    if (now > fellBackSeen) console.log(`[launch] the window was made without the driver's call ${now - fellBackSeen} time(s): RB_WAIT_FOR_DRIVER's 20 s passed`);
+    fellBackSeen = Math.max(fellBackSeen, now);
   };
   // The test's limit as it was before any retry, and the time lost so far: each retry sets the limit to that sum, so a
   // hook in a slot of its own (beforeAll) gets back every lost attempt too, and a run with no limit (0) keeps none
@@ -119,8 +121,10 @@ export async function launch(dataDir: string, extraEnv: Record<string, string> =
   app.process().stderr?.on('data', (d: Buffer) => output.push(`err: ${d}`));
   try {
     const page = await app.firstWindow({ timeout: 30_000 });
+    sayFallBack();
     return { app, page };
   } catch (e) {
+    sayFallBack();
     const windows = await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().map((w) => ({ url: w.webContents.getURL(), loading: w.webContents.isLoading(), visible: w.isVisible() }))).catch((x: Error) => `evaluate failed: ${x.message}`);
     await app.close().catch(() => {});
     throw new Error(`no window after ${Date.now() - started} ms; windows: ${JSON.stringify(windows)}; output:\n${output.join('').slice(-3000)}`, { cause: e });
@@ -164,10 +168,16 @@ export async function stopProgram(child: ChildProcess, label: string, logFile?: 
   if (child.exitCode === null && child.signalCode === null) {
     child.kill();
     if (!(await ended(child, 15_000))) {
-      const tail = logFile && fs.existsSync(logFile) ? fs.readFileSync(logFile, 'utf8').trimEnd().split('\n').slice(-15).join('\n') : '(no log)';
-      console.log(`[${label}] the program did not end within 15 s of SIGTERM; killed. The end of its log:\n${tail}`);
+      // Killed first, the log read after, guarded: a read that fails leaves no program running (review R5-7a-h-03).
       child.kill('SIGKILL');
-      await ended(child, 15_000);
+      let tail = '(no log)';
+      try {
+        if (logFile && fs.existsSync(logFile)) tail = fs.readFileSync(logFile, 'utf8').trimEnd().split('\n').slice(-15).join('\n');
+      } catch (e) {
+        tail = `(the log could not be read: ${(e as Error).message})`;
+      }
+      console.log(`[${label}] the program did not end within 15 s of SIGTERM; killed. The end of its log:\n${tail}`);
+      if (!(await ended(child, 15_000))) console.log(`[${label}] the program was still running 15 s after SIGKILL (process ${child.pid})`);
     }
   }
   await new Promise((r) => setTimeout(r, 500));
@@ -177,7 +187,10 @@ export async function stopProgram(child: ChildProcess, label: string, logFile?: 
  * Chromium switches for a start of the *release* build in a test on macOS: the system's keychain replaced by
  * Chromium's stand-in. The release build is another binary than the test build that made the keychain item of this
  * application's name, so macOS may ask a person whether it may read the item, and nobody answers on a runner. A lead
- * of review R5-7a-g for B-93, not verified on a Mac; what these tests check does not involve the keychain.
+ * of review R5-7a-g for B-93, not verified on a Mac. None of these tests asserts anything about the keychain, but on a
+ * Mac their starts then do not show the release build with the real keychain, whose first use at start-up is
+ * `vault.prepare()` (review R5-7a-h-04). Put it after a script's path, never after `-e`: in Node mode a switch there is
+ * refused as a bad option before any code runs (review R5-7a-h-01).
  */
 export const RELEASE_ON_MAC: readonly string[] = process.platform === 'darwin' ? ['--use-mock-keychain'] : [];
 

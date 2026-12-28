@@ -12,7 +12,7 @@ import path from 'node:path';
 import { listenOnLoopback } from '../../../../packages/core/src/net/loopback';
 import { keyProtection } from '../../../../packages/core/src/service/systemWords';
 import { invitationLink } from '../../../../packages/domain/src/policy/membership';
-import { appDir, axeViolations, keepsSecrets, launch, removeDir, tempData } from './launch';
+import { appDir, axeViolations, keepsSecrets, launch, removeDir, stopProgram, tempData } from './launch';
 
 const SERVER = path.resolve(appDir, '..', '..', 'packages', 'server', 'dist', 'server.mjs');
 const CREATOR_CODE = 'synthetic-creator-code-for-a-test-only';
@@ -47,8 +47,7 @@ test.afterEach(async () => {
   for (const p of open) await p.stop();
   for (const p of open) removeDir(p.dir);
   open = [];
-  const gone = new Promise((r) => server.once('exit', r));
-  if (server.exitCode === null && server.signalCode === null && server.kill()) await gone;
+  await stopProgram(server, 'server'); // SIGTERM, then SIGKILL after 15 s (review R5-7a-h-05)
   removeDir(serverData);
 });
 

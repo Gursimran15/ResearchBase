@@ -14,7 +14,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { DESKTOP_CLIENT_ID, startTestIdp, type TestIdentity, type TestIdp } from '../../../../packages/server/src/testing/idp';
 import { listenOnLoopback } from '../../../../packages/core/src/net/loopback';
 import { syntheticPdf } from '../../../../packages/core/src/testing';
-import { appDir, axeViolations as violations, keepsSecrets, launch, removeDir, tempData } from './launch';
+import { appDir, axeViolations as violations, keepsSecrets, launch, removeDir, stopProgram, tempData } from './launch';
 
 const SERVER = path.resolve(appDir, '..', '..', 'packages', 'server', 'dist', 'server.mjs');
 let idp: TestIdp;
@@ -49,9 +49,9 @@ async function startServer(): Promise<void> {
   }, { timeout: 60_000 }).toContain('listening');
   if (Date.now() - began > 5_000) console.log(`[server] listening after ${Date.now() - began} ms`);
 }
+/** Ends the group server within limits: SIGTERM, then SIGKILL after 15 s (review R5-7a-h-05). */
 async function stopServer(): Promise<void> {
-  const gone = new Promise((r) => server.once('exit', r));
-  if (server.exitCode === null && server.signalCode === null && server.kill()) await gone;
+  await stopProgram(server, 'server');
 }
 
 test.beforeEach(async () => {
@@ -400,9 +400,10 @@ test('members, invitations and projects through the interface: invited, approved
   await expect(role).toHaveValue('researcher');
   await role.focus();
   if (process.platform === 'darwin') {
-    // On a Mac an arrow key opens a closed list's menu instead of choosing (Chromium keeps to the system's rule), so
-    // the choice the key makes elsewhere is made by selectOption, which sends the same change event (GitHub's macOS
-    // runners, 2026-12-28, review R5-7a-g-02). What is tested is unchanged: a change alone gives nobody a role.
+    // A lead, not verified on a Mac (review R5-7a-g-02): there an arrow key opens a closed list's menu instead of
+    // choosing, which would explain why this test failed on both of GitHub's macOS runners on 2026-12-28 (its error
+    // was not printed). So on a Mac the choice the key makes elsewhere is made by selectOption, which sends the same
+    // change event. What is tested is unchanged: a change alone gives nobody a role.
     const next = await role.evaluate((el) => { const s = el as HTMLSelectElement; return s.options[s.selectedIndex + 1]!.value; });
     await role.selectOption(next);
   } else {

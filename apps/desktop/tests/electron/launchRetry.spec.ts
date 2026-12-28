@@ -27,12 +27,16 @@ test('stopProgram ends a program that ignores SIGTERM, within its limits, and sa
   const dir = tempData();
   const log = path.join(dir, 'program.log');
   fs.writeFileSync(log, 'first line\nlast line of the program\n');
-  const child = spawn(process.execPath, ['-e', "process.on('SIGTERM', () => {}); setInterval(() => {}, 1000)"], { stdio: 'ignore' });
+  const child = spawn(process.execPath, ['-e', "process.on('SIGTERM', () => {}); process.stdout.write('ready\\n'); setInterval(() => {}, 1000)"], { stdio: ['ignore', 'pipe', 'ignore'] });
   const said: string[] = [];
   const keep = console.log;
   console.log = (...a: unknown[]) => { said.push(a.join(' ')); };
   try {
-    await new Promise((r) => setTimeout(r, 500)); // the handler is installed
+    // The child says when its handler is installed, however slowly it starts (review R5-7a-h-03).
+    await new Promise<void>((resolve, reject) => {
+      const t = setTimeout(() => reject(new Error('the child did not start within 20 s')), 20_000);
+      child.stdout!.on('data', (d: Buffer) => { if (String(d).includes('ready')) { clearTimeout(t); resolve(); } });
+    });
     const began = Date.now();
     await stopProgram(child, 'probe', log);
     expect(await ended(child, 0)).toBe(true);
