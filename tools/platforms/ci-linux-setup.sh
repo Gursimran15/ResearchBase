@@ -17,7 +17,7 @@ case "$under" in /*) ;; *) echo "not an absolute folder: $under" >&2; exit 1 ;; 
 case "$under" in *[!A-Za-z0-9/_.-]*) echo "the folder holds characters a profile cannot name: $under" >&2; exit 1 ;; esac
 
 sudo apt-get update -q
-sudo apt-get install -y -q xvfb gnome-keyring dbus-x11
+sudo apt-get install -y -q xvfb gnome-keyring dbus-x11 libsecret-tools  # secret-tool: ci-linux-keyring.sh's check
 
 restrict=$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null || echo absent)
 echo "kernel.apparmor_restrict_unprivileged_userns: $restrict"

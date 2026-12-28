@@ -18,6 +18,7 @@
       <a href="#download">Download</a>
       <a href="#features">What it does</a>
       <a href="#tested">What was tested</a>
+      <a href="#limits">Known limitations</a>
       <a href="#guides">Guides</a>
       <a href="#videos">Videos</a>
       <a href="https://github.com/Gursimran15/ResearchBase">Source on GitHub</a>
@@ -29,23 +30,23 @@
   <section class="hero wrap">
     <h1>Collect papers, read them critically, link what you learn.</h1>
     <p class="lead">ResearchBase is a free, open-source research library that works entirely on your own computer, without an account. A research group can work together through a server of its own, and an AI application on your computer can read the papers you choose.</p>
-    <p class="status"><strong>Release candidate 1.0.0-rc.4.</strong> Apache License 2.0. Not signed yet: each system warns before the first start.</p>
-    <p class="actions"><a class="button" href="#download">Download</a> <a class="button ghost" href="https://github.com/Gursimran15/ResearchBase/releases/tag/v1.0.0-rc.4">Release notes</a></p>
+    <p class="status"><strong>Release candidate 1.0.0-rc.5.</strong> Apache License 2.0. Not signed yet: each system warns before the first start. No account is needed to download, install or use it. (1.0.0-rc.4 was tagged, but its build failed two window tests on the Apple silicon Mac, both at one check, a defect of the test, and was never released; rc.5 is the same application with that check corrected.)</p>
+    <p class="actions"><a class="button" href="#download">Download</a> <a class="button ghost" href="https://github.com/Gursimran15/ResearchBase/releases/tag/v1.0.0-rc.5">Release notes</a></p>
     <figure><img src="img/light-home.png" width="1920" height="1080" alt="ResearchBase's Home: continue reading, the first steps, and an invented example project."></figure>
   </section>
 
   <section id="download" class="wrap">
     <h2>Download</h2>
-    <p>From the <a href="https://github.com/Gursimran15/ResearchBase/releases/tag/v1.0.0-rc.4">release page</a>. Download <code>SHA256SUMS.txt</code> with your file and compare the two before the first start: that is how you know the file is the one GitHub built.</p>
+    <p>From the <a href="https://github.com/Gursimran15/ResearchBase/releases/tag/v1.0.0-rc.5">release page</a>. Download <code>SHA256SUMS.txt</code> with your file and compare the two before the first start: that is how you know the file is the one GitHub built.</p>
     <div class="table">
     <table>
       <thead><tr><th scope="col">System</th><th scope="col">File</th><th scope="col">The first start</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Windows 10 or 11, x64</th><td><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/ResearchBase-1.0.0-rc.4-windows-x64-setup.exe">Installer</a> (for you alone, no administrator) or <a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/ResearchBase-1.0.0-rc.4-windows-x64.zip">ZIP</a></td><td>Windows says the publisher is unknown: <em>More info › Run anyway</em></td></tr>
-        <tr><th scope="row">macOS, Apple silicon</th><td><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/ResearchBase-1.0.0-rc.4-mac-arm64.dmg">Disk image</a> or <a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/ResearchBase-1.0.0-rc.4-mac-arm64.zip">ZIP</a></td><td>macOS refuses at first: <em>System Settings › Privacy &amp; Security › Open Anyway</em></td></tr>
-        <tr><th scope="row">macOS, Intel</th><td><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/ResearchBase-1.0.0-rc.4-mac-x64.dmg">Disk image</a> or <a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/ResearchBase-1.0.0-rc.4-mac-x64.zip">ZIP</a></td><td>As above</td></tr>
-        <tr><th scope="row">Debian, Ubuntu</th><td><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/ResearchBase-1.0.0-rc.4-linux-amd64.deb">.deb</a>: <code>sudo apt install ./ResearchBase-1.0.0-rc.4-linux-amd64.deb</code></td><td>No warning</td></tr>
-        <tr><th scope="row">Other Linux, x64</th><td><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/ResearchBase-1.0.0-rc.4-linux-x86_64.AppImage">AppImage</a>: make it executable, then start it (needs FUSE 2)</td><td>No warning; on Ubuntu 24.04 and later the system may refuse its sandbox: use the .deb there</td></tr>
+        <tr><th scope="row">Windows 10 or 11, x64</th><td><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/ResearchBase-1.0.0-rc.5-windows-x64-setup.exe">Installer</a> (for you alone, no administrator) or <a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/ResearchBase-1.0.0-rc.5-windows-x64.zip">ZIP</a></td><td>Windows says the publisher is unknown: <em>More info › Run anyway</em></td></tr>
+        <tr><th scope="row">macOS, Apple silicon</th><td><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/ResearchBase-1.0.0-rc.5-mac-arm64.dmg">Disk image</a> or <a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/ResearchBase-1.0.0-rc.5-mac-arm64.zip">ZIP</a></td><td>macOS refuses at first: <em>System Settings › Privacy &amp; Security › Open Anyway</em></td></tr>
+        <tr><th scope="row">macOS, Intel</th><td><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/ResearchBase-1.0.0-rc.5-mac-x64.dmg">Disk image</a> or <a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/ResearchBase-1.0.0-rc.5-mac-x64.zip">ZIP</a></td><td>As above</td></tr>
+        <tr><th scope="row">Debian, Ubuntu</th><td><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/ResearchBase-1.0.0-rc.5-linux-amd64.deb">.deb</a>: <code>sudo apt install ./ResearchBase-1.0.0-rc.5-linux-amd64.deb</code></td><td>No warning</td></tr>
+        <tr><th scope="row">Other Linux, x64</th><td><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/ResearchBase-1.0.0-rc.5-linux-x86_64.AppImage">AppImage</a>: make it executable, then start it (needs FUSE 2)</td><td>No warning; on Ubuntu 24.04 and later the system may refuse its sandbox: use the .deb there</td></tr>
       </tbody>
     </table>
     </div>
@@ -69,10 +70,23 @@
   <section id="tested" class="wrap">
     <h2>What was tested</h2>
     <ul>
-      <li><strong>Windows:</strong> the whole window suite on the packaged application of this version, on Windows 11, on 2026-12-28: 167 tests passed and 44 were skipped (measurements, tests only for the unpacked build or earlier builds, the Linux sandbox test, and ones that need a real Zotero, printing or system keys). It was built from a commit with the published code; only guides, which <em>Help</em> shows, changed after it; and a chosen set of window tests on GitHub's Windows machine against the files of the release.</li>
-      <li><strong>Linux:</strong> built on GitHub's Ubuntu machine; each package unpacked and compared file by file with what was tested, and a chosen set of window tests run against it. Not on a Linux desktop by hand.</li>
+      <li><strong>Windows:</strong> the whole window suite on the packaged application of this version, on Windows 11, on 2026-12-28: 174 tests passed, none failed, and 44 were skipped (measurements, tests only for the unpacked build or earlier builds, the Linux sandbox test, and ones that need a real Zotero, printing or system keys). It was built from a clean copy of a commit with the published code (1.0.0-rc.5); in the application only guides, which <em>Help</em> shows, changed after it; and a chosen set of window tests on GitHub's Windows machine against the files of the release.</li>
+      <li><strong>Linux:</strong> built on GitHub's Ubuntu machine; each package unpacked and compared file by file with what was tested, and a chosen set of window tests run against it, with Chromium’s sandbox on and, since rc.5, with GNOME Keyring started and checked before any test, so that a test that needs a keyring fails instead of being skipped (B-96, below). Not on a Linux desktop by hand.</li>
       <li><strong>macOS:</strong> built on GitHub's Apple silicon and Intel machines, where the same checks and window tests run. <strong>Not installed on a Mac by hand.</strong></li>
       <li><strong>Only with stand-ins, not with the real services:</strong> Zotero, the scholarly services, AI models, Claude Desktop and ChatGPT desktop, OneDrive, SharePoint, Google Drive, Cloudflare and sign-in providers. A group was tried with several ResearchBase windows and a server on one computer, not on two computers over a network.</li>
+    </ul>
+  </section>
+
+  <section id="limits" class="wrap">
+    <h2>Known limitations</h2>
+    <ul>
+      <li><strong>Not signed.</strong> Windows and macOS warn before the first start; compare the checksum first.</li>
+      <li><strong>Not installed by a person yet:</strong> nobody has run the Windows installer, or installed by hand on a Mac or a Linux desktop. The automatic tests on GitHub’s machines start the packaged program from its folder; they do not install it.</li>
+      <li><strong>B-96, a keyring on Linux.</strong> Before rc.5, no automatic run showed on Linux that group sign-ins and keys are kept between starts by a desktop keyring: on GitHub’s Ubuntu machine the keyring the tests started could not be used, and the two group tests that need one were skipped. rc.5’s runs start GNOME Keyring there and check that it keeps a secret before any test, and those tests must pass rather than skip; the release is made only from a run in which they passed. A keyring on a Linux desktop (GNOME Keyring or KWallet) was not tried by hand. Without a keyring ResearchBase works, but it keeps sign-ins and keys only until it closes: a sign-in or an AI key is asked for again after a restart, and joining a group without a sign-in provider is refused.</li>
+      <li><strong>A Mac may ask about the keychain</strong> when one unsigned build replaces another: macOS can ask whether the new program may read what the old one kept, before the first window. This was not seen on a Mac; allow it only for a ResearchBase whose checksum you compared.</li>
+      <li><strong>Real services were not tried:</strong> Zotero, the scholarly services, AI models, Claude Desktop and ChatGPT desktop, OneDrive, SharePoint, Google Drive, Dropbox, Cloudflare and sign-in providers were tried only with stand-ins.</li>
+      <li><strong>A group was tried on one computer</strong> (several windows and a server), not on two computers over a network.</li>
+      <li><strong>Not in this version:</strong> groups kept in a shared folder without a server, and recognising text in pictures (OCR).</li>
     </ul>
   </section>
 
@@ -95,28 +109,28 @@
     <h2>Videos</h2>
     <p>Short narrated tutorials, with captions and chapters inside each file, recorded from the application with invented data. They are files of the release on GitHub; your browser plays or downloads them.</p>
     <ul class="columns">
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-walkthrough.mp4">The whole walkthrough</a> <span class="muted">44:06</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-00-overview.mp4">ResearchBase in three minutes</a> <span class="muted">2:42</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-01-first-start.mp4">The first start</a> <span class="muted">1:12</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-02-import.mp4">Bring in papers</a> <span class="muted">2:47</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-03-details.mp4">Check what was read</a> <span class="muted">2:01</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-04-reading.mp4">Reading and marking</a> <span class="muted">2:48</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-05-citations.mp4">Citations and export</a> <span class="muted">1:39</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-06-discover.mp4">Finding new papers</a> <span class="muted">1:37</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-07-graphs.mp4">Graphs</a> <span class="muted">1:48</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-08-wiki-ideas.mp4">Wiki and ideas</a> <span class="muted">1:53</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-09-ai.mp4">AI, if you want it</a> <span class="muted">1:46</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-10-group-work.mp4">Working as a group</a> <span class="muted">2:53</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-11-settings.mp4">Every setting, section by section</a> <span class="muted">3:28</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-12-backups.mp4">Backups, restoring, and moving to a new computer</a> <span class="muted">2:37</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-13-group-admin.mp4">Run a group: the administrator’s tasks</a> <span class="muted">4:40</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-14-recovery.mp4">When something goes wrong</a> <span class="muted">1:43</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-15-ai-applications.mp4">Claude Desktop, ChatGPT desktop and your papers</a> <span class="muted">2:45</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-16-shared-storage.mp4">A group’s files in your own shared storage</a> <span class="muted">2:37</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-17-keep-and-why.mp4">What this computer keeps, and why a paper is here</a> <span class="muted">1:43</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-18-joining.mp4">Joining a group from your computer</a> <span class="muted">1:27</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-walkthrough.mp4">The whole walkthrough</a> <span class="muted">44:06</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-00-overview.mp4">ResearchBase in three minutes</a> <span class="muted">2:42</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-01-first-start.mp4">The first start</a> <span class="muted">1:12</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-02-import.mp4">Bring in papers</a> <span class="muted">2:47</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-03-details.mp4">Check what was read</a> <span class="muted">2:01</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-04-reading.mp4">Reading and marking</a> <span class="muted">2:48</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-05-citations.mp4">Citations and export</a> <span class="muted">1:39</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-06-discover.mp4">Finding new papers</a> <span class="muted">1:37</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-07-graphs.mp4">Graphs</a> <span class="muted">1:48</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-08-wiki-ideas.mp4">Wiki and ideas</a> <span class="muted">1:53</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-09-ai.mp4">AI, if you want it</a> <span class="muted">1:46</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-10-group-work.mp4">Working as a group</a> <span class="muted">2:53</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-11-settings.mp4">Every setting, section by section</a> <span class="muted">3:28</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-12-backups.mp4">Backups, restoring, and moving to a new computer</a> <span class="muted">2:37</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-13-group-admin.mp4">Run a group: the administrator’s tasks</a> <span class="muted">4:40</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-14-recovery.mp4">When something goes wrong</a> <span class="muted">1:43</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-15-ai-applications.mp4">Claude Desktop, ChatGPT desktop and your papers</a> <span class="muted">2:45</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-16-shared-storage.mp4">A group’s files in your own shared storage</a> <span class="muted">2:37</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-17-keep-and-why.mp4">What this computer keeps, and why a paper is here</a> <span class="muted">1:43</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-18-joining.mp4">Joining a group from your computer</a> <span class="muted">1:27</span></li>
     </ul>
-    <p class="muted">All nineteen were recorded from packaged test builds of 1.0.0-rc.4 made before the release, on 2026-12-27 and 2026-12-28, so <em>Settings › About</em> in them names a development commit, not the release’s; the walkthrough joins them.</p>
+    <p class="muted">All nineteen were recorded from packaged test builds made before the release, on 2026-12-27 and 2026-12-28, so <em>Settings › About</em> in them names version 1.0.0-rc.4 and a development commit, not this release’s; rc.5 has the same application; only its tests, its build on GitHub, its version number and the installation guide inside <em>Help</em> changed. The walkthrough joins them.</p>
   </section>
 
   <section id="privacy" class="wrap">

@@ -65,6 +65,8 @@ jobs:
         working-directory: apps/desktop
         env:
           RB_PACKAGED: '1'
+          # The system's protection (DPAPI) must keep secrets here: a test that needs it fails, not skips (R5-7a-j-05).
+          RB_EXPECT_KEYRING: '1'
         run: |
           case "$TESTS" in *[!A-Za-z0-9._\ -]*) echo "the tests are named by their files only: $TESTS"; exit 1 ;; esac
           if [ "$TESTS" = all ]; then npx playwright test -c playwright.electron.config.ts --workers=1
@@ -127,9 +129,10 @@ jobs:
           if [ "$TESTS" = all ]; then args+=(--all-tests); else args+=(--specs "$TESTS"); fi
           if [ "$RUNNER_OS" = Linux ]; then
             export XDG_CURRENT_DESKTOP=GNOME
-            dbus-run-session -- bash -c 'printf "" | gnome-keyring-daemon --unlock --components=secrets >/dev/null && xvfb-run -a bash tools/platforms/verify-package.sh "$@"' _ "${args[@]}"
+            dbus-run-session -- bash tools/platforms/ci-linux-keyring.sh xvfb-run -a bash tools/platforms/verify-package.sh "${args[@]}"
           else
-            bash tools/platforms/verify-package.sh "${args[@]}"
+            # The Mac's keychain must keep secrets: a test that needs it fails, not skips (R5-7a-j-05).
+            RB_EXPECT_KEYRING=1 bash tools/platforms/verify-package.sh "${args[@]}"
           fi
       - name: Keep the files, logs and test results
         if: always()

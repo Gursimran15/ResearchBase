@@ -132,7 +132,11 @@ class Person {
     const d = this.page.getByRole('dialog', { name: 'Join a group' });
     await d.getByLabel('Invitation link').fill(invitation);
     await d.getByRole('button', { name: 'Continue' }).click();
-    await expect(d.getByText(new URL(origin).host)).toBeVisible();
+    // Exactly the host, as the dialog's sentence names it: the invitation's own box holds the host inside its text, and a
+    // match by part of the text was met by that box before the lookup had answered, so the line it is about went
+    // unchecked (seen on GitHub's Apple silicon runner in the tagged run 52370722619, where the lookup was faster).
+    await expect(d.getByText(new URL(origin).host, { exact: true })).toBeVisible();
+    await expect(d.getByText(/This invitation leads to the group server/)).toContainText(new URL(origin).host);
     await d.getByRole('button', { name: 'Sign in and join' }).click();
   }
 }
@@ -804,7 +808,8 @@ test('the group’s server is lost and comes back from a backup: what is newer o
   // The server's own commands, as whoever runs it types them; the backup is made while it runs.
   const place = tempData();
   const run = (...args: string[]) => {
-    const r = spawnSync(process.execPath, [SERVER, ...args], { env: { ...process.env, RB_SERVER_DATA: serverData }, encoding: 'utf8' });
+    // A limit of its own: spawnSync holds the worker, and with it the test's limit, until the command ends (R5-7a-i-02).
+    const r = spawnSync(process.execPath, [SERVER, ...args], { env: { ...process.env, RB_SERVER_DATA: serverData }, encoding: 'utf8', timeout: 60_000 });
     return { status: r.status, said: r.stdout + r.stderr };
   };
   const key = path.join(place, 'keys', 'backup-key');

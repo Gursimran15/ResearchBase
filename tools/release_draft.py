@@ -2,7 +2,7 @@
 
 Called by the `draft` job of `.github/workflows/release.yml` on a tag `v<version>`:
 
-    python tools/release_draft.py --tag v1.0.0-rc.4 --artifacts artifacts --out release --notes notes.md
+    python tools/release_draft.py --tag v1.0.0-rc.5 --artifacts artifacts --out release --notes notes.md
 
 1. Each job's own `installer/SHA256SUMS.txt` is checked against its files before anything is taken.
 2. Every file is copied once; two jobs making a file of the same name is an error.

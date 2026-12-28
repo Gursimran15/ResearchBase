@@ -1,8 +1,32 @@
 # Changelog
 
-What changed in each version of ResearchBase, newest first. 1.0.0-rc.4 is the first version published, and the section of each version is also its release notes on GitHub; the earlier candidates were tried only by their owner and are summarised once below.
+What changed in each version of ResearchBase, newest first. 1.0.0-rc.5 is the first version published, and the section of each version is also its release notes on GitHub; the earlier candidates were tried only by their owner and are summarised once below.
 
-## 1.0.0-rc.4
+## 1.0.0-rc.5
+
+A release candidate: a version to try, not yet a final release. The packages are not signed; [INSTALL.md](https://github.com/Gursimran15/ResearchBase/blob/main/docs/INSTALL.md) says what each system asks at the first start. No account is needed, at GitHub or anywhere else, to download, install or use it.
+
+**1.0.0-rc.4 was tagged but never released.** The build of its tag on GitHub failed two window tests on the Apple silicon machine, both at one check. The tests were at fault, not the application: the check that the joining dialog names the group's server was met by the invitation's own box, which holds that name inside its text. The tag stays as it was. rc.5 has the same application, and only these changed:
+
+- the window tests' check of the server's name in the joining dialog is exact, and fails when the dialog does not show it;
+- on GitHub's Linux machine the tests run with a working keyring, and a test that needs one fails instead of being skipped (B-96, below);
+- the version number, and the installation guide inside *Help* (the new file names).
+
+What the application brings is listed under [1.0.0-rc.4](https://github.com/Gursimran15/ResearchBase/blob/main/docs/CHANGELOG.md#100-rc4-tagged-not-released) in the changelog.
+
+### Known limitations
+
+- **Not signed.** Windows and macOS warn before the first start; compare the checksum first.
+- **Not installed by a person yet:** nobody has run the Windows installer, or installed by hand on a Mac or a Linux desktop. The automatic tests on GitHub's machines start the packaged program from its folder; they do not install it.
+- **B-96, a keyring on Linux.** Before rc.5, no automatic run showed on Linux that group sign-ins and keys are kept between starts by a desktop keyring: on GitHub's Ubuntu machine the keyring the tests started could not be used, and the two group tests that need one were skipped. rc.5's runs start GNOME Keyring there and check that it keeps a secret before any test, and those tests must pass rather than skip; the release is made only from a run in which they passed. A keyring on a Linux desktop (GNOME Keyring or KWallet) was not tried by hand. Without a keyring ResearchBase works, but it keeps sign-ins and keys only until it closes: a sign-in or an AI key is asked for again after a restart, and joining a group without a sign-in provider is refused.
+- **A Mac may ask about the keychain** when one unsigned build replaces another: macOS can ask whether the new program may read what the old one kept, before the first window. This was not seen on a Mac; allow it only for a ResearchBase whose checksum you compared.
+- **Real services were not tried:** Zotero, the scholarly services, AI models, Claude Desktop and ChatGPT desktop, OneDrive, SharePoint, Google Drive, Dropbox, Cloudflare and sign-in providers were tried only with stand-ins. Whether ChatGPT desktop accepts a local server is not confirmed.
+- **A group was tried on one computer** (several windows and a server), not on two computers over a network.
+- **Not in this version:** groups kept in a shared folder without a server (their design is still under review), and recognising text in pictures (OCR).
+
+The tutorial videos were recorded from test builds of rc.4's application before the release, so *Settings › About* in them names version 1.0.0-rc.4.
+
+## 1.0.0-rc.4 (tagged, not released)
 
 A release candidate: a version to try, not yet a final release. The packages are not signed; [INSTALL.md](https://github.com/Gursimran15/ResearchBase/blob/main/docs/INSTALL.md) says what each system asks at the first start.
 

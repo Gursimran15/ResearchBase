@@ -28,12 +28,19 @@ export function packagedExe(): string | null {
 }
 
 /**
- * Whether this system keeps secrets between starts: the operating system's protection for this user, and on Linux a
- * keyring rather than Chromium's plain-text fallback, which ResearchBase refuses (ADR 0018 §4). WSL and a bare window
- * manager have no keyring; there a sign-in lasts one session, by design.
+ * Whether this system keeps secrets between starts: the operating system's protection for this user (Windows' DPAPI, the
+ * Mac's keychain), and on Linux a keyring rather than Chromium's plain-text fallback, which ResearchBase refuses (ADR 0018
+ * §4). WSL and a bare window manager have no keyring; there a sign-in lasts one session, by design. Where a run says the
+ * system keeps them (`RB_EXPECT_KEYRING=1`, set in every job of the release workflow), their absence is a failure, not a
+ * reason for a test to skip: two group tests skipped silently on GitHub's Linux job before (B-96, R5-7a-i-01, -j-05).
  */
 export async function keepsSecrets(app: ElectronApplication): Promise<boolean> {
-  return app.evaluate(({ safeStorage }) => safeStorage.isEncryptionAvailable() && (process.platform !== 'linux' || safeStorage.getSelectedStorageBackend() !== 'basic_text'));
+  const kept = await app.evaluate(({ safeStorage }) => ({ available: safeStorage.isEncryptionAvailable(), backend: process.platform === 'linux' ? safeStorage.getSelectedStorageBackend() : 'system' }));
+  const keeps = kept.available && kept.backend !== 'basic_text';
+  if (!keeps && process.env.RB_EXPECT_KEYRING === '1') {
+    throw new Error(`this run expects a keyring (RB_EXPECT_KEYRING=1), but the system keeps no secrets (encryption available: ${kept.available}, backend: ${kept.backend}); B-96`);
+  }
+  return keeps;
 }
 
 export function tempData(): string {
