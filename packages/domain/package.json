@@ -1,0 +1,19 @@
+{
+  "name": "@researchbase/domain",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Pure ResearchBase domain rules and types, shared by the desktop core, the interface and the server (D-49). No I/O, no Electron, no DOM.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

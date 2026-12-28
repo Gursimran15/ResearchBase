@@ -1,0 +1,9 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "types": ["node", "vitest/globals"]
+  },
+  "include": ["./**/*.ts", "../playwright.tutorials.config.ts"]
+}

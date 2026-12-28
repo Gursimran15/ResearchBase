@@ -1,0 +1,44 @@
+# Publishes the website in site/ with GitHub Pages (Run 5 M8.6): static HTML, CSS and pictures, no scripts from
+# elsewhere, no analytics. GitHub's own Pages actions, each pinned to the commit of a release at least seven days old
+# (ADR 0008), as in release.yml.
+#
+# Started by hand only (review R5-6-12): the first publication after review R5-7b, and each later change of the
+# site, is a deliberate step, never a side effect of a push. Pages is turned on in the repository's settings
+# (source: GitHub Actions) at that step.
+name: Pages
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Only local files, no script, and the policy that enforces it
+        # tools/check_site.py (tested in tools/tests/test_check_site.py): each page's Content-Security-Policy, and
+        # nothing loaded from elsewhere by src, srcset, poster, link, url() or @import.
+        run: python3 tools/check_site.py site
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

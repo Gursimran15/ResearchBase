@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<meta name="referrer" content="no-referrer">
+<title>ResearchBase: collect papers, read them critically, link what you learn</title>
+<meta name="description" content="A free, open-source research library for your own computer: papers, critical reading, notes, ideas, groups, and AI only if you want it.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="./"><span class="logo" aria-hidden="true">Rb</span> ResearchBase</a>
+    <nav aria-label="On this page">
+      <a href="#download">Download</a>
+      <a href="#features">What it does</a>
+      <a href="#tested">What was tested</a>
+      <a href="#guides">Guides</a>
+      <a href="#videos">Videos</a>
+      <a href="https://github.com/Gursimran15/ResearchBase">Source on GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero wrap">
+    <h1>Collect papers, read them critically, link what you learn.</h1>
+    <p class="lead">ResearchBase is a free, open-source research library that works entirely on your own computer, without an account. A research group can work together through a server of its own, and an AI application on your computer can read the papers you choose.</p>
+    <p class="status"><strong>Release candidate 1.0.0-rc.4.</strong> Apache License 2.0. Not signed yet: each system warns before the first start.</p>
+    <p class="actions"><a class="button" href="#download">Download</a> <a class="button ghost" href="https://github.com/Gursimran15/ResearchBase/releases/tag/v1.0.0-rc.4">Release notes</a></p>
+    <figure><img src="img/light-home.png" width="1920" height="1080" alt="ResearchBase's Home: continue reading, the first steps, and an invented example project."></figure>
+  </section>
+
+  <section id="download" class="wrap">
+    <h2>Download</h2>
+    <p>From the <a href="https://github.com/Gursimran15/ResearchBase/releases/tag/v1.0.0-rc.4">release page</a>. Download <code>SHA256SUMS.txt</code> with your file and compare the two before the first start: that is how you know the file is the one GitHub built.</p>
+    <div class="table">
+    <table>
+      <thead><tr><th scope="col">System</th><th scope="col">File</th><th scope="col">The first start</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Windows 10 or 11, x64</th><td><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/ResearchBase-1.0.0-rc.4-windows-x64-setup.exe">Installer</a> (for you alone, no administrator) or <a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/ResearchBase-1.0.0-rc.4-windows-x64.zip">ZIP</a></td><td>Windows says the publisher is unknown: <em>More info › Run anyway</em></td></tr>
+        <tr><th scope="row">macOS, Apple silicon</th><td><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/ResearchBase-1.0.0-rc.4-mac-arm64.dmg">Disk image</a> or <a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/ResearchBase-1.0.0-rc.4-mac-arm64.zip">ZIP</a></td><td>macOS refuses at first: <em>System Settings › Privacy &amp; Security › Open Anyway</em></td></tr>
+        <tr><th scope="row">macOS, Intel</th><td><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/ResearchBase-1.0.0-rc.4-mac-x64.dmg">Disk image</a> or <a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/ResearchBase-1.0.0-rc.4-mac-x64.zip">ZIP</a></td><td>As above</td></tr>
+        <tr><th scope="row">Debian, Ubuntu</th><td><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/ResearchBase-1.0.0-rc.4-linux-amd64.deb">.deb</a>: <code>sudo apt install ./ResearchBase-1.0.0-rc.4-linux-amd64.deb</code></td><td>No warning</td></tr>
+        <tr><th scope="row">Other Linux, x64</th><td><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/ResearchBase-1.0.0-rc.4-linux-x86_64.AppImage">AppImage</a>: make it executable, then start it (needs FUSE 2)</td><td>No warning; on Ubuntu 24.04 and later the system may refuse its sandbox: use the .deb there</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>Each step, and what to do when something differs: <a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/INSTALL.md">the installation guide</a>. Your library stays in your account's folder, apart from the application. Never put it in a folder that OneDrive, Dropbox or a similar service synchronizes; use backups for copies.</p>
+  </section>
+
+  <section id="features" class="wrap">
+    <h2>What it does</h2>
+    <div class="grid">
+      <div><h3>Your library</h3><p>Import PDFs, BibTeX, RIS, CSL-JSON, a DOI, an arXiv ID or your Zotero library. Check and complete details, from the PDF and, if you ask, from Crossref, arXiv and OpenAlex. Projects, folders, tags, duplicates, full-text search.</p></div>
+      <div><h3>Critical reading</h3><p>Highlight, underline, notes and regions of kinds you choose: research question, claim, evidence, assumption. An eraser, and undo and redo for each paper. A guided mode reads in three passes.</p></div>
+      <div><h3>What you learn</h3><p>A wiki of your own pages with links and formulas, ideas with the papers they rest on, comparison tables, and a graph of who cites whom.</p></div>
+      <div><h3>AI, only if you want it</h3><p>Off until you turn it on. A model on your computer, your institution's server, or a cloud service with your own key. You see the exact text before anything is sent.</p></div>
+      <div><h3>Claude Desktop and ChatGPT desktop</h3><p>Let an AI application on your computer read the papers you share with it, while ResearchBase is open. Claude Desktop gets an extension; ChatGPT desktop and Codex get a script, where their settings offer a local server.</p></div>
+      <div><h3>Groups</h3><p>A server of the group's own, run by ResearchBase on one of its computers, by you, or at Cloudflare. Each member chooses what stays on their computer and can ask why a paper is there. Work goes on offline; changes made by two are both kept.</p></div>
+    </div>
+    <figure><img src="img/dark-reader.png" width="1920" height="1080" alt="A paper open in the reader, in the dark theme, with marks, the outline and the reading pass."></figure>
+    <figure><img src="img/light-settings-ai-applications.png" width="1920" height="1080" alt="Settings, AI applications: sharing with applications on this computer is off, and how to set up Claude Desktop."></figure>
+  </section>
+
+  <section id="tested" class="wrap">
+    <h2>What was tested</h2>
+    <ul>
+      <li><strong>Windows:</strong> the whole window suite on the packaged application of this version, on Windows 11, on 2026-12-28: 167 tests passed and 44 were skipped (measurements, tests only for the unpacked build or earlier builds, the Linux sandbox test, and ones that need a real Zotero, printing or system keys). It was built from a commit with the published code; only guides, which <em>Help</em> shows, changed after it; and a chosen set of window tests on GitHub's Windows machine against the files of the release.</li>
+      <li><strong>Linux:</strong> built on GitHub's Ubuntu machine; each package unpacked and compared file by file with what was tested, and a chosen set of window tests run against it. Not on a Linux desktop by hand.</li>
+      <li><strong>macOS:</strong> built on GitHub's Apple silicon and Intel machines, where the same checks and window tests run. <strong>Not installed on a Mac by hand.</strong></li>
+      <li><strong>Only with stand-ins, not with the real services:</strong> Zotero, the scholarly services, AI models, Claude Desktop and ChatGPT desktop, OneDrive, SharePoint, Google Drive, Cloudflare and sign-in providers. A group was tried with several ResearchBase windows and a server on one computer, not on two computers over a network.</li>
+    </ul>
+  </section>
+
+  <section id="guides" class="wrap">
+    <h2>Guides</h2>
+    <ul class="columns">
+      <li><a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/USER_QUICKSTART.md">Quick start</a></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/USER_GUIDE.md">User guide</a> (also inside the application, under Help)</li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/INSTALL.md">Installation</a></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/BACKUP_AND_RECOVERY.md">Backup and recovery</a></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/PRIVACY.md">Privacy</a></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/TROUBLESHOOTING.md">Troubleshooting</a></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/GROUP_ADMIN_GUIDE.md">Running a group</a></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/SELF_HOSTING.md">A group server of your own</a></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/SECURITY.md">Security, and reporting a problem</a></li>
+    </ul>
+  </section>
+
+  <section id="videos" class="wrap">
+    <h2>Videos</h2>
+    <p>Short narrated tutorials, with captions and chapters inside each file, recorded from the application with invented data. They are files of the release on GitHub; your browser plays or downloads them.</p>
+    <ul class="columns">
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-walkthrough.mp4">The whole walkthrough</a> <span class="muted">44:06</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-00-overview.mp4">ResearchBase in three minutes</a> <span class="muted">2:42</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-01-first-start.mp4">The first start</a> <span class="muted">1:12</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-02-import.mp4">Bring in papers</a> <span class="muted">2:47</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-03-details.mp4">Check what was read</a> <span class="muted">2:01</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-04-reading.mp4">Reading and marking</a> <span class="muted">2:48</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-05-citations.mp4">Citations and export</a> <span class="muted">1:39</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-06-discover.mp4">Finding new papers</a> <span class="muted">1:37</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-07-graphs.mp4">Graphs</a> <span class="muted">1:48</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-08-wiki-ideas.mp4">Wiki and ideas</a> <span class="muted">1:53</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-09-ai.mp4">AI, if you want it</a> <span class="muted">1:46</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-10-group-work.mp4">Working as a group</a> <span class="muted">2:53</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-11-settings.mp4">Every setting, section by section</a> <span class="muted">3:28</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-12-backups.mp4">Backups, restoring, and moving to a new computer</a> <span class="muted">2:37</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-13-group-admin.mp4">Run a group: the administrator’s tasks</a> <span class="muted">4:40</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-14-recovery.mp4">When something goes wrong</a> <span class="muted">1:43</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-15-ai-applications.mp4">Claude Desktop, ChatGPT desktop and your papers</a> <span class="muted">2:45</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-16-shared-storage.mp4">A group’s files in your own shared storage</a> <span class="muted">2:37</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-17-keep-and-why.mp4">What this computer keeps, and why a paper is here</a> <span class="muted">1:43</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.4/tutorial-18-joining.mp4">Joining a group from your computer</a> <span class="muted">1:27</span></li>
+    </ul>
+    <p class="muted">All nineteen were recorded from packaged test builds of 1.0.0-rc.4 made before the release, on 2026-12-27 and 2026-12-28, so <em>Settings › About</em> in them names a development commit, not the release’s; the walkthrough joins them.</p>
+  </section>
+
+  <section id="privacy" class="wrap">
+    <h2>Privacy</h2>
+    <p>No account, no statistics, and nothing is sent unless you ask for it. This site has no scripts, no cookies and no analytics; GitHub serves it, under <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</p>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>ResearchBase is free and open source under the <a href="https://github.com/Gursimran15/ResearchBase/blob/main/LICENSE">Apache License 2.0</a>. Inspired by <a href="https://github.com/HongyuHe/Paperbraid">Paperbraid</a> and <a href="https://scholaris.study/">Scholaris</a>; no code or assets are copied from either. Questions and problems: <a href="https://github.com/Gursimran15/ResearchBase/issues">issues on GitHub</a>.</p>
+</footer>
+</body>
+</html>

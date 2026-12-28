@@ -1,0 +1,26 @@
+{
+  "name": "@researchbase/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "ResearchBase local core (D-49, D-51): storage on node:sqlite, files, import and export, search, gateway and sync client. Node APIs only; no Electron and no Microsoft imports.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "perf": "vitest run -c vitest.perf.config.ts"
+  },
+  "dependencies": {
+    "@researchbase/domain": "0.0.0",
+    "oauth4webapi": "3.8.9",
+    "pdfjs-dist": "6.5.438"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

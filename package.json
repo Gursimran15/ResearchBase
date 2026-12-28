@@ -1,0 +1,22 @@
+{
+  "name": "researchbase",
+  "private": true,
+  "version": "0.0.0",
+  "description": "ResearchBase: local-first research knowledge platform. npm workspaces (D-36 as revised by D-49).",
+  "license": "Apache-2.0",
+  "workspaces": [
+    "packages/domain",
+    "packages/core",
+    "packages/server",
+    "packages/adapters-microsoft",
+    "apps/desktop"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "verify": "npm run typecheck -w @researchbase/domain && npm run test -w @researchbase/domain && npm run typecheck -w @researchbase/core && npm run test -w @researchbase/core && npm run typecheck -w @researchbase/adapters-microsoft && npm run test -w @researchbase/adapters-microsoft && npm run typecheck -w @researchbase/server && npm run build -w @researchbase/server && npm run test -w @researchbase/server && npm run verify -w @researchbase/desktop"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

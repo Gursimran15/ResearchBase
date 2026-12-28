@@ -1,0 +1,21 @@
+// A group server at Cloudflare (docs/CLOUDFLARE_SETUP.md). Copy this file to wrangler.jsonc, fill in what is in capitals,
+// and keep the copy out of Git. Nothing is deployed until you run the command for it.
+{
+  "name": "researchbase",
+  // Built before with: npm run build -w @researchbase/server
+  "main": "dist/worker.mjs",
+  "no_bundle": true,
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [{ "binding": "DB", "database_name": "researchbase", "database_id": "THE ID THAT D1 GAVE" }],
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "researchbase-files" }],
+  // Once a day: removes uploads nobody finished, old answers and counted addresses.
+  "triggers": { "crons": ["17 3 * * *"] },
+  "vars": {
+    "RB_SERVER_PUBLIC_ORIGIN": "https://THE-ADDRESS-DESKTOPS-USE",
+    "RB_SERVER_OIDC_ISSUER": "https://YOUR-SIGN-IN-PROVIDER",
+    "RB_SERVER_OIDC_CLIENT_ID": "THE CLIENT ID THERE",
+    "RB_WORKSPACE_CREATORS": "you@example.org",
+    "RB_STORAGE_QUOTA_BYTES": "9000000000"
+  }
+  // Secrets are not written here: RB_SERVER_KEY, and RB_OPERATOR_TOKEN for backups.
+}

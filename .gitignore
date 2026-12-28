@@ -1,0 +1,34 @@
+﻿references/private/
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite3
+*.db
+node_modules/
+.venv/
+__pycache__/
+automation/runtime/
+automation/logs/
+dist/
+target/
+experiments/*/results/
+experiments/*/test-results/
+
+# Electron build output (D-49)
+apps/desktop/dist-electron/
+apps/desktop/build/
+apps/desktop/release/
+
+# A hosted server's own settings (docs/CLOUDFLARE_SETUP.md)
+packages/server/wrangler.jsonc
+.wrangler/
+
+# Claude Code settings of one computer
+.claude/settings.local.json
+
+# Logs of tools/checkpoint.py
+logs/checkpoints/
+
+# Tools for making the tutorials, downloaded, never committed (docs/TUTORIAL_PRODUCTION_PLAN.md)
+.tools/

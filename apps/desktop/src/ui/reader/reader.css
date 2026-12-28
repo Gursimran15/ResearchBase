@@ -1,0 +1,464 @@
+/* Reader-specific styles. Shared tokens and document typography live in ui/styles.css. */
+
+.reader {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+.reader-title {
+  min-width: 0;
+}
+.reader-title h1 {
+  font-size: 14px;
+  font-weight: 650;
+  margin: 0;
+}
+.reader-header .toolbar {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+.icon-btn.is-on {
+  background: var(--accent-weak);
+  color: var(--accent);
+}
+.mode-select {
+  width: auto;
+  min-width: 150px;
+}
+.select-sm,
+.input-sm {
+  height: 26px;
+  font-size: 12.5px;
+}
+.find-bar,
+.region-hint,
+.reader-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.find-bar .input {
+  width: 240px;
+}
+.region-hint {
+  background: var(--accent-weak);
+  color: var(--text);
+}
+.reader-banner {
+  border-radius: 0;
+  margin: 0;
+}
+.reader-body {
+  flex: 1;
+  min-height: 0;
+}
+.reader-center {
+  display: flex;
+  flex-direction: column;
+}
+.reader-docs {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.reader-docs > .doc-scroll {
+  min-width: 0;
+}
+.doc-scroll:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.doc-scroll.is-region-mode .region-host {
+  outline: 1px dashed var(--accent);
+  outline-offset: 4px;
+}
+.region-host {
+  position: relative;
+}
+.region-overlay:focus-visible {
+  outline: 3px solid var(--focus);
+}
+.doc-table-wrap {
+  margin: 12px 0;
+}
+.doc-table-caption {
+  font-size: 0.86em;
+  margin-bottom: 4px;
+}
+.doc-piece > .piece-badge {
+  position: absolute;
+  right: -54px;
+  top: 16px;
+  font-family: var(--font-ui);
+  background: var(--page);
+}
+@media (max-width: 1280px) {
+  .doc-piece > .piece-badge {
+    position: static;
+    margin-bottom: 2px;
+  }
+}
+.doc-piece.is-figure {
+  margin-top: 6px;
+}
+mark.find-hit {
+  background: var(--hl-note);
+  outline: 1px solid var(--warn);
+  color: inherit;
+}
+mark.find-hit.is-current-hit {
+  background: var(--warn);
+  color: var(--page);
+}
+mark.is-flash {
+  background: var(--accent-weak);
+  outline: 2px solid var(--accent);
+  color: inherit;
+  transition: outline-color 0.6s;
+}
+mark.hl[data-author]::before {
+  content: attr(data-author);
+  font-family: var(--font-ui);
+  font-size: 9.5px;
+  vertical-align: super;
+  color: var(--text-3);
+  margin-right: 2px;
+}
+.paper-hidden,
+.reader-error {
+  max-width: 520px;
+  margin: 80px auto;
+  text-align: center;
+  color: var(--text-2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.reader-error h2 {
+  font-size: 16px;
+  color: var(--text);
+  margin: 0;
+}
+.split-pane {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 3px solid var(--border-strong);
+}
+.split-pane-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.split-pane .doc-page {
+  padding: 28px 32px;
+}
+.reader-status {
+  color: var(--ok);
+  font-weight: 550;
+}
+.reader-footer kbd {
+  font-size: 10.5px;
+}
+
+/* outline */
+.outline {
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.outline-item.is-fig {
+  padding-left: 18px;
+  font-size: 12px;
+}
+.legend-mini {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+/* right panel */
+.reader-tabs {
+  padding: 0 6px;
+  flex: none;
+  /* In a narrow panel the tabs take a second row rather than scroll out of sight (walkthrough W-I01). */
+  flex-wrap: wrap;
+  overflow-x: visible;
+}
+.reader-tabs .subtab {
+  padding: 0 8px;
+}
+.reader-panel {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.ai-off-note {
+  margin: 8px 10px 0;
+}
+.guide > p {
+  margin: 8px 12px;
+}
+.guide .own-block {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.guide .own-block blockquote,
+.guide .ai-block blockquote {
+  margin: 2px 0;
+  overflow-wrap: anywhere;
+}
+.guide .ai-block {
+  margin-top: 6px;
+}
+.guide .field {
+  margin-top: 8px;
+}
+.bg-term {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ring-list,
+.plan-list,
+.version-list,
+.pick-list {
+  list-style: none;
+  margin: 4px 0 8px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ring-list li,
+.plan-list li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12.5px;
+}
+.ring-list li.is-ai {
+  border-left: 2px dashed var(--ai-border);
+  padding-left: 4px;
+}
+.plan-list {
+  list-style: decimal;
+  padding-left: 18px;
+}
+.plan-list li {
+  display: list-item;
+}
+.plan-list li > span {
+  display: inline;
+}
+.link-btn {
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+  min-width: 0;
+  font: inherit;
+}
+.link-btn:hover {
+  text-decoration: underline;
+}
+.ladder {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.ladder li {
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  color: var(--text-3);
+}
+.ladder li.is-done {
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+.ladder li.is-now {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.ask-q {
+  font-weight: 600;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+.note-card.is-focused {
+  box-shadow: inset 3px 0 0 var(--accent);
+  background: var(--accent-weak);
+}
+.note-body {
+  font-size: 13px;
+  white-space: pre-wrap;
+  margin: 4px 0;
+}
+.note-reply {
+  border-left: 2px solid var(--border);
+  padding-left: 8px;
+  margin: 3px 0 3px 10px;
+}
+.thread-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  padding: 2px 0;
+  text-align: left;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 13px;
+}
+.msg {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.version-list li {
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.version-list li.is-current {
+  border-color: var(--accent-border);
+}
+.flagged {
+  color: var(--danger);
+}
+.pick-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  height: auto;
+  padding: 6px 8px;
+  text-align: left;
+}
+
+/* selection toolbar */
+.sel-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  min-width: 28px;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  padding: 0 5px;
+  font-size: 12px;
+}
+.sel-btn:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--text);
+}
+.sel-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.sel-btn.sel-ai {
+  color: var(--ai);
+  font-weight: 600;
+}
+.sel-note {
+  flex-basis: 100%;
+  padding: 2px 6px;
+  color: var(--text-2);
+}
+.sel-sep {
+  width: 1px;
+  align-self: stretch;
+  background: var(--border);
+  margin: 2px 2px;
+}
+.sel-reason {
+  align-self: center;
+  color: var(--text-3);
+  padding: 0 4px;
+}
+
+/* Confirming a note's place in another version (B-43). */
+.confirm-place { margin-top: 6px; display: flex; flex-direction: column; gap: 6px; }
+.confirm-place-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.confirm-place-list li { display: flex; flex-direction: column; gap: 4px; }
+
+/* Related papers in the first pass: what the reader wrote runs over the whole width of the narrow panel. */
+.related-list { list-style: none; margin: 6px 0 10px; padding: 0; display: grid; gap: 10px; }
+.related-list > li { min-width: 0; }
+.related-list .link-btn { max-width: 100%; text-align: left; }
+.related-list details ul { margin: 4px 0 0; padding-left: 16px; display: grid; gap: 6px; }
+.related-list li li { overflow-wrap: anywhere; }
+.related-list blockquote { margin: 2px 0 0; padding-left: 8px; border-left: 2px solid var(--border); }
+
+/* The picture of a marked part, as it will be sent. */
+.ai-picture { margin: 0; }
+.ai-picture img { max-width: 100%; max-height: 320px; border: 1px solid var(--border); background: #fff; }
+
+/* The marking tools above the paper, the card of a mark, and choices of kind and colour (U-13, U-25). */
+.mark-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; padding: 3px 10px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
+.mark-toolbar .select-sm { width: auto; max-width: 170px; }
+/* A tool in hand cannot be missed: the button filled, a banner under the bar and a cursor of its own (Run 4 W6). */
+.sel-btn.is-on { background: var(--accent); color: var(--surface); font-weight: 600; box-shadow: inset 0 0 0 1px var(--accent); }
+.mark-toolbar .sel-btn.is-on:first-child { background: var(--accent-weak); color: var(--accent); }
+.tool-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 4px 10px; border-bottom: 1px solid var(--accent); background: var(--accent-weak); color: var(--text); font-size: 13px; }
+.tool-banner[hidden] { display: none; }
+.tool-banner strong { color: var(--accent); }
+.tool-banner .tool-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: 4px; border: 1px solid var(--border-strong); }
+.mark-swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--border-strong); flex: none; }
+.mark-hint { color: var(--accent); }
+.doc-scroll.is-marking { box-shadow: inset 0 2px 0 var(--accent); }
+.doc-scroll.is-marking, .doc-scroll.is-marking .textLayer, .doc-scroll.is-marking .textLayer span { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M15 3l6 6-9 9H6v-6z' fill='%23f5c400' stroke='%23222' stroke-width='1.5'/%3E%3Cpath d='M3 21h7' stroke='%23222' stroke-width='2'/%3E%3C/svg%3E") 3 21, text; }
+.doc-scroll.is-marking.with-underline, .doc-scroll.is-marking.with-underline .textLayer, .doc-scroll.is-marking.with-underline .textLayer span { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M7 4v7a5 5 0 0 0 10 0V4' fill='none' stroke='%23222' stroke-width='2'/%3E%3Cpath d='M4 21h16' stroke='%23222' stroke-width='2.5'/%3E%3C/svg%3E") 12 21, text; }
+.doc-scroll.is-marking.with-note, .doc-scroll.is-marking.with-note .textLayer, .doc-scroll.is-marking.with-note .textLayer span { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M4 4h16v12H9l-5 4z' fill='%23fff' stroke='%23222' stroke-width='1.5'/%3E%3C/svg%3E") 4 20, text; }
+.doc-scroll.is-marking.with-erase, .doc-scroll.is-marking.with-erase * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M7 21l-4-4L14 6l6 6-9 9z' fill='%23f3b5b5' stroke='%23222' stroke-width='1.5'/%3E%3Cpath d='M10 21h11' stroke='%23222' stroke-width='2'/%3E%3C/svg%3E") 4 20, crosshair; user-select: none; }
+.mark-card { position: fixed; z-index: 41; width: 360px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow: auto; display: flex; flex-direction: column; gap: 8px; padding: 10px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: var(--shadow); }
+.mark-card p { margin: 0; }
+.mark-card input[type='color'] { width: 26px; height: 22px; padding: 0; border: 1px solid var(--border-strong); background: none; }
+.swatch { width: 22px; height: 22px; padding: 0; border: 1px solid var(--border-strong); border-radius: 50%; cursor: pointer; }
+.swatch.is-on { outline: 2px solid var(--accent); outline-offset: 1px; }
+.btn.is-on { border-color: var(--accent); background: var(--accent-weak); }
+.btn-danger-text { color: var(--danger); }
+@media (max-width: 1100px) { .mark-word { display: none; } }
+
+/* The field for a note, beside the passage (Run 4 W6): narrow enough for the panel beside the paper. */
+.selection-toolbar.is-noting { width: 230px; }
+.note-beside { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.note-beside .input { width: 100%; }
+.note-beside .btn { align-self: flex-end; }
+.selection-toolbar.is-docked { position: static; width: auto; max-width: none; border-width: 0 0 1px; border-radius: 0; box-shadow: none; padding: 6px 10px; }
+.selection-toolbar.is-docked .note-beside { flex-direction: row; }
+.selection-toolbar.is-docked .note-beside .input { flex: 1; }

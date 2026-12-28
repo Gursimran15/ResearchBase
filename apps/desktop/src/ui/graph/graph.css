@@ -1,0 +1,385 @@
+/* Citation graph. Each state has a shape, line style or label besides colour. */
+.graph-svg {
+  cursor: grab;
+  touch-action: none;
+}
+.graph-svg:active {
+  cursor: grabbing;
+}
+.graph-svg:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.graph-node {
+  cursor: pointer;
+}
+/* As wide with a node selected as without: the toolbar must not wrap differently (GraphPanel). */
+.graph-selection-status {
+  display: inline-block;
+  min-width: 19em;
+  text-align: right;
+  white-space: nowrap;
+}
+.graph-node circle,
+.graph-node rect,
+.graph-node polygon {
+  stroke-width: 1.6;
+}
+.node-scope circle {
+  fill: var(--accent-weak);
+  stroke: var(--accent);
+}
+.node-library rect {
+  fill: var(--surface-2);
+  stroke: var(--text-3);
+}
+.node-external polygon {
+  fill: var(--surface);
+  stroke: var(--ai);
+  stroke-dasharray: 3 2;
+}
+.node-topic polygon,
+.node-nugget polygon,
+.node-problem polygon,
+.node-idea polygon,
+.node-page polygon {
+  fill: var(--surface);
+  stroke: var(--text-2);
+}
+.legend-row.graph-node {
+  cursor: default;
+}
+.graph-edge.edge-tie line:not(.edge-hit) {
+  stroke: var(--text-3);
+  stroke-width: 1;
+}
+.graph-node.is-selected circle,
+.graph-node.is-selected rect,
+.graph-node.is-selected polygon {
+  stroke-width: 3;
+  stroke: var(--text);
+}
+.graph-node .node-status {
+  font-size: 9px;
+  font-weight: 700;
+  fill: var(--text-2);
+  pointer-events: none;
+}
+.graph-node .node-label {
+  font-size: 10.5px;
+  fill: var(--text-2);
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 3px;
+}
+.graph-node.is-selected .node-label {
+  fill: var(--text);
+  font-weight: 600;
+}
+.graph-node .node-check {
+  font-size: 11px;
+  fill: var(--text);
+  font-weight: 800;
+}
+.focus-ring {
+  fill: none;
+  stroke: var(--focus);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+  pointer-events: none;
+}
+.graph-edge line {
+  stroke: var(--text-3);
+  stroke-width: 1.3;
+  fill: none;
+}
+.graph-edge .edge-hit {
+  stroke: transparent;
+  stroke-width: 9;
+}
+.graph-edge.edge-cites line:not(.edge-hit) {
+  stroke: var(--text-2);
+  stroke-width: 1.5;
+}
+.graph-edge.edge-asserted line:not(.edge-hit) {
+  stroke: var(--text-3);
+  stroke-width: 1;
+}
+.graph-edge.edge-similar line:not(.edge-hit) {
+  stroke-dasharray: 6 4;
+  stroke: var(--accent);
+  opacity: 0.75;
+}
+.graph-edge.edge-researcher line:not(.edge-hit):not(.edge-under) {
+  stroke: var(--surface);
+  stroke-width: 1.4;
+}
+.graph-edge.edge-researcher .edge-under {
+  stroke: var(--ok);
+  stroke-width: 4.5;
+}
+.graph-edge.edge-ai line:not(.edge-hit) {
+  stroke: var(--ai);
+  stroke-dasharray: 1.5 3.5;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.graph-edge.edge-author line:not(.edge-hit) {
+  stroke: var(--warn);
+  stroke-dasharray: 8 3 2 3;
+  stroke-width: 1.4;
+}
+.graph-edge.edge-venue line:not(.edge-hit) {
+  stroke: var(--text-3);
+  stroke-dasharray: 3 3;
+  stroke-width: 1.2;
+}
+.graph-edge.edge-discovery line:not(.edge-hit) {
+  stroke: var(--ai);
+  stroke-dasharray: 2 5;
+  opacity: 0.6;
+}
+.graph-edge:hover line:not(.edge-hit):not(.edge-under) {
+  stroke-width: 2.6;
+}
+.edge-tag {
+  font-size: 9.5px;
+  fill: var(--text-2);
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 3px;
+}
+.arrow-solid {
+  fill: var(--text-2);
+}
+.arrow-hollow {
+  fill: var(--surface);
+  stroke: var(--text-2);
+  stroke-width: 1.2;
+}
+.lane-line {
+  stroke: var(--border);
+}
+.ring-line {
+  fill: none;
+  stroke: var(--border);
+}
+.lane-label,
+.year-label {
+  font-size: 10.5px;
+  fill: var(--text-3);
+}
+.graph-foot {
+  flex: none;
+  max-height: min(40%, 180px);
+  overflow: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 10px;
+  border-top: 1px solid var(--border);
+}
+.graph-controls {
+  flex: none;
+  display: flex;
+  gap: 2px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2px;
+}
+.graph-edge-tip {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  font-size: 12px;
+  box-shadow: var(--shadow);
+  pointer-events: none;
+}
+.legend-rows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 14px;
+  margin-top: 3px;
+}
+.graph-hint {
+  margin: 0;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.legend-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.lg-scope {
+  fill: var(--accent-weak);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.lg-library {
+  fill: var(--surface-2);
+  stroke: var(--text-3);
+  stroke-width: 1.5;
+}
+.lg-external {
+  fill: var(--surface);
+  stroke: var(--ai);
+  stroke-dasharray: 3 2;
+  stroke-width: 1.5;
+}
+.lg-line {
+  stroke-width: 1.5;
+  stroke: var(--text-2);
+}
+.lg-asserted {
+  stroke-width: 1;
+  stroke: var(--text-3);
+}
+.lg-similar {
+  stroke: var(--accent);
+  stroke-dasharray: 5 3;
+}
+.lg-researcher {
+  stroke: var(--ok);
+}
+.lg-ai {
+  stroke: var(--ai);
+  stroke-dasharray: 1.5 3;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+.lg-discovery {
+  stroke: var(--ai);
+  stroke-dasharray: 2 4;
+}
+.lg-arrow {
+  fill: var(--text-2);
+}
+.lg-arrow-hollow {
+  fill: var(--surface);
+  stroke: var(--text-2);
+}
+.graph-list {
+  flex: 1;
+  padding: 8px 12px;
+}
+.graph-layout {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+.graph-filters {
+  width: 230px;
+  flex: none;
+  border-right: 1px solid var(--border);
+  background: var(--surface-2);
+  overflow-y: auto;
+  padding: 10px 12px;
+  font-size: 12.5px;
+}
+.graph-filters .field {
+  margin-bottom: 10px;
+}
+.graph-filters .check {
+  display: flex;
+  margin-bottom: 3px;
+}
+.graph-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.graph-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.result-item {
+  display: flex;
+  gap: 8px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+  align-items: flex-start;
+}
+.result-item:hover {
+  background: var(--hover);
+}
+.result-item.is-selected {
+  background: var(--accent-weak);
+}
+.result-item .result-title {
+  font-weight: 600;
+}
+.result-item .result-meta {
+  font-size: 12px;
+  color: var(--text-3);
+}
+.result-item .result-why {
+  font-size: 12px;
+  color: var(--text-2);
+}
+.result-rank {
+  width: 22px;
+  flex: none;
+  text-align: right;
+  color: var(--text-3);
+  font-size: 12px;
+  padding-top: 1px;
+}
+.guard-section {
+  border-top: 2px solid var(--border-strong);
+  background: var(--surface-2);
+}
+.guard-section > header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+}
+.seed-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 4px 0 8px;
+  border-radius: 11px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-weak);
+  color: var(--accent);
+  font-size: 12px;
+  max-width: 260px;
+}
+.seed-chip button {
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.picker-list {
+  max-height: 220px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.comparison-table td {
+  white-space: normal;
+  vertical-align: top;
+  max-width: 260px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}

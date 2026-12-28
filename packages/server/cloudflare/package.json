@@ -1,0 +1,6 @@
+{
+  "name": "researchbase-cloudflare-deploy",
+  "private": true,
+  "description": "Cloudflare's own program, at one exact version, for deploy.mjs.",
+  "dependencies": { "wrangler": "4.173.1" }
+}

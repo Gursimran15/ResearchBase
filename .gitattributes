@@ -1,0 +1,5 @@
+# Shell scripts run on Linux and macOS: keep their line endings there whatever Git does on Windows.
+*.sh text eol=lf
+# Licence texts built into the interface: package.mjs compares them with what tools/notices.mjs writes (LF).
+# A Windows checkout with CRLF made a clean copy refuse to package (2026-12-25).
+apps/desktop/src/ui/thirdParty.txt text eol=lf

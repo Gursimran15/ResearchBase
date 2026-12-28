@@ -1,0 +1,148 @@
+/* PDF pages in the reader: the canvas, the highlight boxes, then PDF.js's text layer on top for selection. */
+
+.doc-page.pdf {
+  padding: 0;
+  max-width: none;
+  background: #fff;
+  line-height: normal;
+}
+.pdf-page {
+  position: relative;
+  overflow: hidden;
+}
+.pdf-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.pdf-marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.pdf-mark {
+  position: absolute;
+  border-radius: 2px;
+  mix-blend-mode: multiply;
+}
+.pdf-mark.hl-highlight { background: var(--hl-highlight); }
+.pdf-mark.hl-question { background: var(--hl-question); box-shadow: inset 0 -2px 0 var(--c-question); }
+.pdf-mark.hl-claim { background: var(--hl-claim); box-shadow: inset 0 -2px 0 var(--c-claim); }
+.pdf-mark.hl-evidence { background: var(--hl-evidence); box-shadow: inset 0 -2px 0 var(--c-evidence); }
+.pdf-mark.hl-assumption { background: var(--hl-assumption); box-shadow: inset 0 -2px 0 var(--c-assumption); }
+.pdf-mark.hl-note { background: var(--hl-note); }
+.pdf-mark.kind-ai { background-image: repeating-linear-gradient(90deg, transparent 0 6px, rgba(127, 90, 200, 0.18) 6px 8px); }
+/* Found words are not yellow, which is the plain highlight's colour (Run 4 W6). */
+.pdf-mark.kind-find { background: rgba(0, 170, 190, 0.28); box-shadow: inset 0 0 0 1px rgba(0, 130, 150, 0.7); }
+.pdf-mark.kind-find.current { outline: 2px solid var(--accent); }
+.pdf-mark.shared { border-bottom: 1px dotted var(--text-3); }
+.pdf-mark.moved { outline: 1px dashed var(--text-2, #555); outline-offset: 1px; }
+.pdf-page-note {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 3;
+  padding: 4px 8px;
+  font-size: 12px;
+  background: var(--surface, #fff);
+  border: 1px solid var(--border, #ccc);
+  border-radius: 4px;
+}
+.pdf-truncated {
+  max-width: 780px;
+  margin: 0 auto 18px;
+  font-size: 13px;
+}
+.doc-page.pdf .page-no {
+  z-index: 3;
+}
+
+/*
+ * PDF.js's text layer, from pdfjs-dist 6.5.438 web/pdf_viewer.css (Apache License 2.0, Mozilla Foundation), cut to
+ * the rules the reader uses: transparent text positioned over the canvas so that it can be selected.
+ */
+.textLayer {
+  color-scheme: only light;
+  position: absolute;
+  text-align: initial;
+  inset: 0;
+  overflow: clip;
+  opacity: 1;
+  line-height: 1;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  caret-color: CanvasText;
+  z-index: 2;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+.textLayer :is(span, br) {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+  user-select: text;
+}
+.textLayer > :not(.markedContent),
+.textLayer .markedContent span:not(.markedContent) {
+  z-index: 1;
+  --font-height: 0;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  --scale-x: 1;
+  --rotate: 0deg;
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+.textLayer .markedContent {
+  display: contents;
+}
+.textLayer ::selection {
+  background: rgba(0 0 255 / 0.25);
+  background: color-mix(in srgb, AccentColor, transparent 50%);
+  color: transparent;
+}
+.textLayer br::selection {
+  background: transparent;
+}
+.textLayer .endOfContent {
+  display: block;
+  position: absolute;
+  inset: 100% 0 0;
+  z-index: 0;
+  cursor: default;
+  user-select: none;
+}
+.textLayer.selecting .endOfContent {
+  top: 0;
+}
+/* From the press on a page to the release, nothing beside the paper can be selected (selecting.ts, U-12). */
+.paper-selecting,
+.paper-selecting body,
+.paper-selecting body * {
+  user-select: none;
+}
+/* The page itself can be, so that a selection may begin beside a line. */
+.paper-selecting .textLayer,
+.paper-selecting .textLayer :is(span, br) {
+  user-select: text;
+}
+/*
+ * A rotated page: PDF.js lays the text out in unrotated page space and marks the layer with the page's rotation; the
+ * same file's rules turn it (pdf_viewer.css, `[data-main-rotation]`). Without them the text of a rotated page lies
+ * elsewhere than its drawn glyphs (review M7-01).
+ */
+.textLayer[data-main-rotation='90'] {
+  transform: rotate(90deg) translateY(-100%);
+}
+.textLayer[data-main-rotation='180'] {
+  transform: rotate(180deg) translate(-100%, -100%);
+}
+.textLayer[data-main-rotation='270'] {
+  transform: rotate(270deg) translateX(-100%);
+}

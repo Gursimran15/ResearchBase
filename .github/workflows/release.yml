@@ -1,0 +1,188 @@
+# Builds ResearchBase for every system on GitHub's free standard runners, tests each package, and on a tag makes a
+# DRAFT prerelease with every file and one SHA256SUMS.txt (Run 5 M7, REQ-REL-07; plan M7, review R5-1-05).
+#
+# - Started by hand (Actions › Release › Run workflow), with no tag: builds and tests only, keeping the files as the
+#   run's artifacts. On a tag v*: the same, and then the draft prerelease, which a person checks and publishes.
+# - Build jobs may only read the repository; only the last job, on a tag, may write (it creates the draft).
+# - Each action is pinned to the commit of a release at least seven days old (ADR 0008), as in platforms.yml.
+#   Artifacts are fetched in the last job with the runner's own gh, so no further action is needed.
+# - Nothing is signed: certificates are the owner's, and none is bought (D-136). Logs and artifacts of a public
+#   repository are public: they hold only what the build of the public tree prints and makes.
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      tests:
+        description: Window tests to run against each packaged build ("all" for every one)
+        default: app.spec.ts release.spec.ts restore.spec.ts backupFolder.spec.ts offline.spec.ts groups.spec.ts reader.spec.ts serve.spec.ts history.spec.ts reliability.spec.ts
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+env:
+  # The Linux package must name a home page (K-100): the repository's own GitHub Pages site.
+  RB_HOMEPAGE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+  TESTS: ${{ inputs.tests || 'app.spec.ts release.spec.ts restore.spec.ts backupFolder.spec.ts offline.spec.ts groups.spec.ts reader.spec.ts serve.spec.ts history.spec.ts reliability.spec.ts' }}
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.0
+      - name: Install
+        run: |
+          npm ci
+          npm run electron:install -w @researchbase/desktop
+      - name: Electron is at least seven days old
+        run: npm run check:electron:release -w @researchbase/desktop
+      - name: Build and package
+        # The package carries the group server, so the server is built first, as verify-package.sh does on the
+        # other systems (found by the rehearsal of this job on a clean clone, Run 5 M7).
+        run: |
+          npm run build -w @researchbase/desktop
+          npm run build:electron -w @researchbase/desktop
+          npm run build -w @researchbase/server
+          npm run package -w @researchbase/desktop
+          npm run scan:package -w @researchbase/desktop
+      - name: The interface names the commit it was built from
+        # As verify-package.sh checks on the other systems (review R5-6-14).
+        shell: bash
+        run: |
+          h=$(git rev-parse --short=10 HEAD)
+          grep -l -a -E "$h([^+0-9a-z]|$)" apps/desktop/dist/assets/*.js
+      - name: Window tests on the packaged build
+        shell: bash
+        working-directory: apps/desktop
+        env:
+          RB_PACKAGED: '1'
+        run: |
+          case "$TESTS" in *[!A-Za-z0-9._\ -]*) echo "the tests are named by their files only: $TESTS"; exit 1 ;; esac
+          if [ "$TESTS" = all ]; then npx playwright test -c playwright.electron.config.ts --workers=1
+          else npx playwright test -c playwright.electron.config.ts $TESTS --workers=1; fi
+      - name: Installer and ZIP
+        run: npm run installer -w @researchbase/desktop
+      - name: The group server
+        shell: bash
+        run: |
+          mkdir -p apps/desktop/release/installer
+          cp packages/server/dist/server.mjs apps/desktop/release/installer/
+          cp packages/server/dist/THIRD_PARTY_NOTICES.txt apps/desktop/release/installer/server-THIRD_PARTY_NOTICES.txt
+          cd apps/desktop/release/installer && sha256sum server.mjs server-THIRD_PARTY_NOTICES.txt >> SHA256SUMS.txt
+      - name: Keep the files and the test results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: researchbase-Windows-X64
+          path: |
+            apps/desktop/release/installer/
+            apps/desktop/test-results/
+          retention-days: 7
+
+  unix:
+    strategy:
+      fail-fast: false
+      matrix:
+        # macos-latest is Apple silicon (the -mac-arm64 package); macos-15-intel is GitHub's last Intel image (the
+        # -mac-x64 package; review R4-4-06). Each builds its own architecture, as in platforms.yml.
+        os: [ubuntu-latest, macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.0
+      # A keyring, a virtual screen, and the AppArmor profile the .deb gives the application, for the folder the
+      # tests start the builds from (review R5-6-02); see the script.
+      - name: The Linux runner, as a desktop with ResearchBase installed
+        if: runner.os == 'Linux'
+        run: bash tools/platforms/ci-linux-setup.sh "$RUNNER_TEMP"
+      - name: Build, package and check
+        shell: bash
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: |
+          args=(--keep)
+          if [ "$TESTS" = all ]; then args+=(--all-tests); else args+=(--specs "$TESTS"); fi
+          if [ "$RUNNER_OS" = Linux ]; then
+            export XDG_CURRENT_DESKTOP=GNOME
+            dbus-run-session -- bash -c 'printf "" | gnome-keyring-daemon --unlock --components=secrets >/dev/null && xvfb-run -a bash tools/platforms/verify-package.sh "$@"' _ "${args[@]}"
+          else
+            bash tools/platforms/verify-package.sh "${args[@]}"
+          fi
+      - name: Keep the files and logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: researchbase-${{ runner.os }}-${{ runner.arch }}
+          path: |
+            ${{ runner.temp }}/rb-package-*/installer/
+            ${{ runner.temp }}/rb-package-*/logs/
+          retention-days: 7
+
+  gather:
+    # On a run started by hand: the draft's gathering on this run's real files, writing nothing (review R5-6b-02), so
+    # that the tag's run meets no layout or name for the first time. tools/public/publish.py tags only a run where this
+    # job passed.
+    if: github.event_name == 'workflow_dispatch'
+    needs: [windows, unix]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Gather every system's files and check them, as the tag's run will
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(python3 -c "import json; print(json.load(open('apps/desktop/package.json'))['version'])")
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --dir artifacts
+          python3 tools/release_draft.py --tag "v$version" --artifacts artifacts --out release --notes notes.md
+          ls -l release
+          cat release/SHA256SUMS.txt
+
+  draft:
+    # Only on a tag, and only when every system built and passed its tests.
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, unix]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Gather every system's files, check them, write one SHA256SUMS.txt and the release notes
+        # tools/release_draft.py (tested in tools/tests/test_release_draft.py; review R5-6-06): each job's sums checked
+        # before anything is taken, no name twice, exactly the ten files of the tag's version, the notes from the
+        # changelog's section of that version.
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --dir artifacts
+          python3 tools/release_draft.py --tag "$GITHUB_REF_NAME" --artifacts artifacts --out release --notes notes.md
+          ls -l release
+      - name: The draft prerelease
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --draft --prerelease \
+            --title "ResearchBase ${GITHUB_REF_NAME#v}" --notes-file notes.md --verify-tag

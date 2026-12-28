@@ -1,0 +1,24 @@
+{
+  "name": "@researchbase/adapters-microsoft",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Optional OneDrive backup and SharePoint storage through Microsoft Graph (REQ-MS-01 to 04), outside the core.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@researchbase/core": "0.0.0",
+    "oauth4webapi": "3.8.9"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

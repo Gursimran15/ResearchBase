@@ -1,0 +1,11 @@
+ResearchBase
+Copyright 2026 The ResearchBase Authors
+
+This product is licensed under the Apache License, Version 2.0 (the file LICENSE; in the installed application,
+LICENSE.ResearchBase.txt among its resources).
+
+It includes software and fonts made by others, each under its own licence. The licence texts of what each package
+ships are in the file THIRD_PARTY_NOTICES.txt beside the application (on macOS, inside it, in
+ResearchBase.app/Contents/Resources), also shown in Settings > About; the group server's are in
+server-THIRD_PARTY_NOTICES.txt among the release's downloads, and in THIRD_PARTY_NOTICES.txt in the application's
+server folder. docs/DEPENDENCIES.md lists them.
