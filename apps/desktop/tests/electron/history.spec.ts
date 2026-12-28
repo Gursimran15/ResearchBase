@@ -252,9 +252,13 @@ test('a paper’s history is forgotten when its last tab is closed (B-3, review 
   await open('Paper A about apples');
   await onPage();
   await bar().getByRole('button', { name: 'Highlight', exact: true }).click();
+  // The first test left a mark on this line, so its presence says nothing: wait for one more mark than there was
+  // (the sixth release run read the count before the new mark was kept, and failed on Intel macOS).
+  const was = (await quotes(ids.a)).length;
   await drag('apricot line');
-  await expect.poll(async () => (await quotes(ids.a))).toContain('apricot line number two');
-  const before = (await quotes(ids.a)).length;
+  await expect.poll(async () => (await quotes(ids.a)).length).toBe(was + 1);
+  expect((await quotes(ids.a)).filter((q) => q === 'apricot line number two').length).toBeGreaterThan(1);
+  const before = was + 1;
   await page.keyboard.press('Escape');
   await onPage();
   await page.keyboard.press('ControlOrMeta+w');

@@ -6,11 +6,12 @@ What changed in each version of ResearchBase, newest first. 1.0.0-rc.5 is the fi
 
 A release candidate: a version to try, not yet a final release. The packages are not signed; [INSTALL.md](https://github.com/Gursimran15/ResearchBase/blob/main/docs/INSTALL.md) says what each system asks at the first start. No account is needed, at GitHub or anywhere else, to download, install or use it.
 
-**1.0.0-rc.4 was tagged but never released.** The build of its tag on GitHub failed two window tests on the Apple silicon machine, both at one check. The tests were at fault, not the application: the check that the joining dialog names the group's server was met by the invitation's own box, which holds that name inside its text. The tag stays as it was. rc.5 has the same application, and only these changed:
+**1.0.0-rc.4 was tagged but never released.** The build of its tag on GitHub failed two window tests on the Apple silicon machine, both at one check. The tests were at fault, not the application: the check that the joining dialog names the group's server was met by the invitation's own box, which holds that name inside its text. The tag stays as it was. rc.5 has the same application; only its tests, their runs on GitHub and these changed:
 
 - the window tests' check of the server's name in the joining dialog is exact, and fails when the dialog does not show it;
-- on GitHub's Linux machine the tests run with a working keyring, and a test that needs one fails instead of being skipped (B-96, below);
-- the version number, and the installation guide inside *Help* (the new file names).
+- on GitHub's Linux machine the runs start GNOME Keyring and check that it keeps a secret before any test, and on every system a test that needs the system's secret store fails instead of being skipped (B-96, below);
+- the group server's commands in the window tests have a time limit;
+- the version number, and the installation guide inside *Help* (the new file names, and that no account is needed).
 
 What the application brings is listed under [1.0.0-rc.4](https://github.com/Gursimran15/ResearchBase/blob/main/docs/CHANGELOG.md#100-rc4-tagged-not-released) in the changelog.
 

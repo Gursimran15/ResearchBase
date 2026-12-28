@@ -38,7 +38,7 @@ step "Window tests on the packaged build"
 # shellcheck disable=SC2086
 (
   cd apps/desktop
-  export RB_PACKAGED=1
+  export RB_PACKAGED=1 RB_EXPECT_KEYRING=1
   case "$TESTS" in *[!A-Za-z0-9._\ -]*) echo "the tests are named by their files only: $TESTS"; exit 1 ;; esac
   if [ "$TESTS" = all ]; then npx playwright test -c playwright.electron.config.ts --workers=1 --reporter=list
   else npx playwright test -c playwright.electron.config.ts $TESTS --workers=1 --reporter=list; fi
