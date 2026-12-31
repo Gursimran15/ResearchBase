@@ -1359,6 +1359,12 @@ function ReaderLayout({ tabKey, error, opening, rightTab, jump, splitWorkId, onO
               onClickCapture={(e) => { pointer.current = { x: e.clientX, y: e.clientY }; if (tool === 'erase') { e.stopPropagation(); e.preventDefault(); } }}
               onPointerDownCapture={(e) => {
                 if (tool !== 'erase' || e.button !== 0) return;
+                // A press on the scroll bar is the bar's, never a stroke: left alone, so that the bar is dragged on every
+                // system (review R5-2-09; on macOS the eraser's capture won it at times, release run 53018270651).
+                const el = e.currentTarget as HTMLElement;
+                const r = el.getBoundingClientRect();
+                const onBar = (el.clientWidth > 0 && e.clientX >= r.left + el.clientLeft + el.clientWidth) || (el.clientHeight > 0 && e.clientY >= r.top + el.clientTop + el.clientHeight);
+                if (onBar) return;
                 // Nothing is selected or dragged with the eraser: the stroke is its own.
                 e.preventDefault();
                 e.stopPropagation();

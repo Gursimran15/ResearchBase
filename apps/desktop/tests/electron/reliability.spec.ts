@@ -215,6 +215,19 @@ test('with the eraser on, the scroll bar is still dragged (review R5-2-09)', asy
   const withEraser = await dragBar();
   expect(without).toBeGreaterThan(200);
   expect(withEraser).toBeGreaterThan(200);
+  // Whatever the system's order of handling: a press on the bar is left to the bar, a press on the page is the eraser's
+  // (on macOS the eraser's capture took the bar's drag at times, release run 53018270651).
+  const cancelled = await scroller.evaluate((e, width) => {
+    const r = e.getBoundingClientRect();
+    const press = (x: number, y: number) => {
+      const down = new PointerEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, buttons: 1, clientX: x, clientY: y, pointerId: 7 });
+      e.dispatchEvent(down);
+      e.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, button: 0, clientX: x, clientY: y, pointerId: 7 }));
+      return down.defaultPrevented;
+    };
+    return { bar: press(r.right - width / 2, r.top + 60), page: press(r.left + r.width / 2, r.top + 60) };
+  }, bar);
+  expect(cancelled).toEqual({ bar: false, page: true });
   await expect(eraser).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
 });
