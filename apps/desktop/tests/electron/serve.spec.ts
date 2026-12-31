@@ -122,6 +122,10 @@ test('the extension reads what the rules allow while serving is on, and nothing 
     expect((list.result as { tools: { name: string }[] }).tools.map((t) => t.name)).toEqual(['search_papers', 'get_paper', 'read_passage', 'list_projects', 'get_notes']);
     const found = text(await ext.ask({ id: 4, method: 'tools/call', params: { name: 'search_papers', arguments: { query: 'moss' } } }));
     expect(found).toContain(moss);
+    // The text is read in the background after the import: waited for, not assumed, as in the test below (the Intel Mac
+    // asked before it was read, release run 53033319572).
+    const mossVersion = (await call<{ works: { work: { id: string }; versions: { version: { id: string } }[] }[] }>('getSnapshot')).works.find((w) => w.work.id === moss)!.versions[0]!.version.id;
+    await expect.poll(async () => (await call<unknown>('readTextMap', [mossVersion])) !== null, { timeout: 30_000 }).toBe(true);
     expect(text(await ext.ask({ id: 5, method: 'tools/call', params: { name: 'read_passage', arguments: { id: moss, page: 1 } } }))).toContain('Moss grows on the north side.');
     // A paper nobody said is public is not there, by id or by words.
     expect(text(await ext.ask({ id: 6, method: 'tools/call', params: { name: 'get_paper', arguments: { id: kept } } }))).toMatch(/^No paper with this id can be read/);
