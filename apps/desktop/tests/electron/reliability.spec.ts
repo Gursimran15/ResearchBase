@@ -194,17 +194,60 @@ test('with the eraser on, the scroll bar is still dragged (review R5-2-09)', asy
   const scroller = page.locator('.doc-scroll').filter({ visible: true }).first();
   const bar = await scroller.evaluate((e) => (e as HTMLElement).offsetWidth - e.clientWidth);
   expect(bar).toBeGreaterThan(0);
-  const dragBar = async () => {
-    await scroller.evaluate((e) => { e.scrollTop = 0; });
-    // Measured each time: the eraser's banner above the paper moves it down.
+  // What the page saw of a drag, printed on every run: the Apple-silicon Mac fails this at times and no Mac is at hand
+  // (release runs 53018270651 and 53024661510, D-219, review R6-7h). The listeners only watch.
+  const watch = () => scroller.evaluate((e) => {
+    const w = window as unknown as { rbDrag?: { log: unknown[]; stop: () => void } };
+    const log: unknown[] = [];
+    const t0 = performance.now();
+    const at = () => Math.round(performance.now() - t0);
+    const name = (x: EventTarget | null) => (x instanceof Element ? `${x.tagName.toLowerCase()}.${String(x.className).split(' ')[0]}` : String(x));
+    const types = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'gotpointercapture', 'lostpointercapture', 'dragstart', 'selectstart'];
+    let moves = 0;
+    // In the capture phase, before any handler: received at all. In the bubbling phase, after every handler: cancelled or not.
+    const caught = (ev: Event) => { log.push([`in:${ev.type}`, at()]); };
+    const seen = (ev: Event) => {
+      const m = ev as PointerEvent;
+      log.push([ev.type, at(), Math.round(m.clientX), Math.round(m.clientY), m.buttons, ev.defaultPrevented, name(ev.target)]);
+    };
+    const moved = () => { moves += 1; };
+    const scrolled = () => { log.push(['scroll', at(), e.scrollTop]); };
+    for (const k of types) { window.addEventListener(k, caught, true); window.addEventListener(k, seen); }
+    window.addEventListener('pointermove', moved);
+    e.addEventListener('scroll', scrolled);
+    w.rbDrag = { log, stop: () => { for (const k of types) { window.removeEventListener(k, caught, true); window.removeEventListener(k, seen); } window.removeEventListener('pointermove', moved); e.removeEventListener('scroll', scrolled); log.push(['moves', moves]); } };
+  });
+  const settle = async () => {
+    await scroller.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(null)))));
+    await page.waitForTimeout(300);
+  };
+  /** Puts the reader at `top` and lets it be drawn there, so that a try does not depend on the one before. */
+  const from = async (top: number) => { await scroller.evaluate((e, y) => { e.scrollTop = y; }, top); await settle(); };
+  const dragBar = async (opts: { hold?: number; settled?: boolean } = {}) => {
+    // Measured each time: the eraser's banner above the paper moves it down. All of it before the reader is put at the
+    // top, so that the press follows that as closely as it did in release run 3.
+    const start = await scroller.evaluate((e) => e.scrollTop);
     const box = (await scroller.boundingBox())!;
     const x = box.x + box.width - bar / 2;
+    const y = box.y + bar + 20;
+    const before = await scroller.evaluate((e, [px, py]) => {
+      const cs = getComputedStyle(e);
+      const hit = document.elementFromPoint(px!, py!);
+      return { ch: e.clientHeight, sh: e.scrollHeight, cw: e.clientWidth, ow: (e as HTMLElement).offsetWidth, hit: hit ? `${hit.tagName.toLowerCase()}.${String(hit.className).split(' ')[0]}` : null, cursor: cs.cursor.slice(0, 12), select: cs.userSelect, shadow: cs.boxShadow, active: String(document.activeElement?.className ?? '').split(' ')[0], shown: document.visibilityState, focus: document.hasFocus(), win: [innerWidth, innerHeight, outerWidth, outerHeight, devicePixelRatio] };
+    }, [x, y]);
+    await watch();
+    await scroller.evaluate((e) => { e.scrollTop = 0; });
+    if (opts.settled) await settle();
     // On the thumb, below the arrow at the top of the bar.
-    await page.mouse.move(x, box.y + bar + 20);
+    await page.mouse.move(x, y);
     await page.mouse.down();
+    if (opts.hold) await page.waitForTimeout(opts.hold);
     await page.mouse.move(x, box.y + bar + 220, { steps: 10 });
+    const held = await scroller.evaluate((e) => e.scrollTop);
     await page.mouse.up();
-    return scroller.evaluate((e) => e.scrollTop);
+    const top = await scroller.evaluate((e) => e.scrollTop);
+    const seen = await page.evaluate(() => { const w = window as unknown as { rbDrag: { log: unknown[]; stop: () => void } }; w.rbDrag.stop(); return w.rbDrag.log; });
+    return { start, top, held, at: [Math.round(x), Math.round(y)], box: [Math.round(box.y), Math.round(box.height)], ...before, seen };
   };
   // As a control, the same drag without the eraser.
   const without = await dragBar();
@@ -213,10 +256,33 @@ test('with the eraser on, the scroll bar is still dragged (review R5-2-09)', asy
   const eraser = page.getByRole('toolbar', { name: 'Marking tools' }).filter({ visible: true }).getByRole('button', { name: 'Eraser', exact: true });
   await expect(eraser).toHaveAttribute('aria-pressed', 'true');
   const withEraser = await dragBar();
-  expect(without).toBeGreaterThan(200);
-  expect(withEraser).toBeGreaterThan(200);
-  // Whatever the system's order of handling: a press on the bar is left to the bar, a press on the page is the eraser's
-  // (on macOS the eraser's capture took the bar's drag at times, release run 53018270651).
+  // Only where the drag with the eraser failed. Each try begins from a position set and drawn first (review R6-7h-01):
+  // from the top, so the reset moves nothing; from where the control left the reader, as the failed drag did, pressed
+  // at once or after the reset is drawn; from the top without the inset shadow, or without the eraser's cursor and
+  // user-select; and without the eraser at all, from where the control left the reader.
+  const tries: Record<string, unknown> = {};
+  if (withEraser.top <= 200) {
+    await page.waitForTimeout(300);
+    tries.late = await scroller.evaluate((e) => e.scrollTop);
+    const down = Math.max(without.top, 1000);
+    await from(0); tries.fromTop = await dragBar();
+    await from(down); tries.fromDown = await dragBar();
+    await from(down); tries.fromDownSettled = await dragBar({ settled: true });
+    await from(down); tries.fromDownHeld = await dragBar({ hold: 250 });
+    const style = await page.addStyleTag({ content: '.doc-scroll.is-marking { box-shadow: none !important; }' });
+    await from(0); tries.noShadow = await dragBar();
+    await style.evaluate((s) => (s as Element).remove());
+    const cursor = await page.addStyleTag({ content: '.doc-scroll.is-marking.with-erase, .doc-scroll.is-marking.with-erase * { cursor: auto !important; user-select: auto !important; }' });
+    await from(0); tries.noCursor = await dragBar();
+    await cursor.evaluate((s) => (s as Element).remove());
+    await page.keyboard.press('Escape');
+    await expect(eraser).toHaveAttribute('aria-pressed', 'false');
+    await from(down); tries.noEraserFromDown = await dragBar();
+    await scroller.click({ position: { x: 4, y: 4 } });
+    await page.keyboard.press('x');
+    await expect(eraser).toHaveAttribute('aria-pressed', 'true');
+  }
+  // Whatever the system's order of handling: a press on the bar is left to the bar, a press on the page is the eraser's.
   const cancelled = await scroller.evaluate((e, width) => {
     const r = e.getBoundingClientRect();
     const press = (x: number, y: number) => {
@@ -227,6 +293,10 @@ test('with the eraser on, the scroll bar is still dragged (review R5-2-09)', asy
     };
     return { bar: press(r.right - width / 2, r.top + 60), page: press(r.left + r.width / 2, r.top + 60) };
   }, bar);
+  const story = JSON.stringify({ platform: `${process.platform}-${process.arch}`, without, withEraser, cancelled, tries });
+  console.log(`R5-2-09 drag report: ${story}`);
+  expect(without.top, story).toBeGreaterThan(200);
+  expect(withEraser.top, story).toBeGreaterThan(200);
   expect(cancelled).toEqual({ bar: false, page: true });
   await expect(eraser).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
