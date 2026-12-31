@@ -293,20 +293,24 @@ export interface RestoreOps {
 /**
  * The groups joined on this computer are not part of what a backup restores (review M23-04): their copies stay where
  * they are, and an older list would lose sight of some, bring back ones removed since, and name this computer by a
- * device it no longer is. Called with the backup staged. The current library is read from a copy, so nothing of it is
- * touched before the exchange; one that cannot be read has no list to keep.
+ * device it no longer is. That holds for the groups of a server (`groups`) and those in a shared folder
+ * (`folder-groups`, ADR 0062), each of whose copies is also in the data folder and not in a backup, and the copies of
+ * those removed here whose removal may not have finished (`folder-groups-removing`, R6-4g-03). Called with the
+ * backup staged. The current library is read from a copy, so nothing of it is touched before the exchange; one that
+ * cannot be read has no list to keep.
  */
+export const GROUP_LISTS = ['groups', 'folder-groups', 'folder-groups-removing'] as const;
 function keepGroups(dataDir: string, staging: string): void {
   if (!fs.existsSync(path.join(dataDir, 'app.db'))) return;
   const copy = path.join(staging, 'current');
-  let value: string | null;
+  const values = new Map<string, string | null>();
   try {
     fs.mkdirSync(copy);
     // With the log of changes not yet in the file itself, as after a crash.
     for (const f of ['app.db', 'app.db-wal']) if (fs.existsSync(path.join(dataDir, f))) fs.copyFileSync(path.join(dataDir, f), path.join(copy, f));
     const db = openDatabase(path.join(copy, 'app.db'));
     try {
-      value = (db.prepare("select value from setting where key = 'groups'").get() as { value: string } | undefined)?.value ?? null;
+      for (const key of GROUP_LISTS) values.set(key, (db.prepare('select value from setting where key = ?').get(key) as { value: string } | undefined)?.value ?? null);
     } finally {
       db.close();
     }
@@ -317,8 +321,10 @@ function keepGroups(dataDir: string, staging: string): void {
   }
   const db = openDatabase(path.join(staging, 'app.db'));
   try {
-    if (value === null) db.prepare("delete from setting where key = 'groups'").run();
-    else db.prepare("insert into setting(key, value) values ('groups', ?) on conflict(key) do update set value = excluded.value").run(value);
+    for (const [key, value] of values) {
+      if (value === null) db.prepare('delete from setting where key = ?').run(key);
+      else db.prepare('insert into setting(key, value) values (?, ?) on conflict(key) do update set value = excluded.value').run(key, value);
+    }
   } finally {
     db.close();
   }

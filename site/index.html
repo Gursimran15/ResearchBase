@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
 <meta name="referrer" content="no-referrer">
-<title>ResearchBase: collect papers, read them critically, link what you learn</title>
-<meta name="description" content="A free, open-source research library for your own computer: papers, critical reading, notes, ideas, groups, and AI only if you want it.">
+<title>ResearchBase: a personal research library and a workspace for research groups</title>
+<meta name="description" content="A free, open-source research library for your own computer and a collaborative workspace for research groups: papers, PDF annotation, citation networks, ideas, groups through a shared folder or a server, and AI only if you want it.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -16,11 +16,11 @@
     <a class="brand" href="./"><span class="logo" aria-hidden="true">Rb</span> ResearchBase</a>
     <nav aria-label="On this page">
       <a href="#download">Download</a>
-      <a href="#features">What it does</a>
-      <a href="#tested">What was tested</a>
+      <a href="#videos">Walkthrough</a>
+      <a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/USER_QUICKSTART.md">Getting started</a>
+      <a href="#guides">Documentation</a>
+      <a href="#groups">Create a research group</a>
       <a href="#limits">Known limitations</a>
-      <a href="#guides">Guides</a>
-      <a href="#videos">Videos</a>
       <a href="https://github.com/Gursimran15/ResearchBase">Source on GitHub</a>
     </nav>
   </div>
@@ -28,25 +28,26 @@
 
 <main id="main">
   <section class="hero wrap">
-    <h1>Collect papers, read them critically, link what you learn.</h1>
-    <p class="lead">ResearchBase is a free, open-source research library that works entirely on your own computer, without an account. A research group can work together through a server of its own, and an AI application on your computer can read the papers you choose.</p>
-    <p class="status"><strong>Release candidate 1.0.0-rc.5.</strong> Apache License 2.0. Not signed yet: each system warns before the first start. No account is needed to download, install or use it. (1.0.0-rc.4 was tagged, but its build failed two window tests on the Apple silicon Mac, both at one check, a defect of the test, and was never released; rc.5 is the same application with that check corrected.)</p>
-    <p class="actions"><a class="button" href="#download">Download</a> <a class="button ghost" href="https://github.com/Gursimran15/ResearchBase/releases/tag/v1.0.0-rc.5">Release notes</a></p>
+    <h1>Your research library, and your group’s workspace.</h1>
+    <p class="lead">ResearchBase is a personal research library and collaborative workspace for research groups. Organize papers, annotate PDFs, explore citation networks, develop research ideas and share knowledge with your group. Work offline, with optional AI assistance and group synchronization.</p>
+    <p>Free and open source. It works entirely on your own computer, without an account. A group can work together through a folder it already shares in Google Drive, OneDrive or SharePoint, with no server, or through a server of its own.</p>
+    <p class="status"><strong>Release candidate 1.0.0-rc.6.</strong> Apache License 2.0. Not signed yet: each system warns before the first start. No account is needed to download, install or use it. Earlier candidates, and what changed in each: <a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/CHANGELOG.md">the changelog</a>.</p>
+    <p class="actions"><a class="button" href="#download">Download</a> <a class="button ghost" href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.6/tutorial-walkthrough.mp4">Watch the walkthrough</a> <a class="button ghost" href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/USER_QUICKSTART.md">Getting started</a> <a class="button ghost" href="#guides">Documentation</a> <a class="button ghost" href="#groups">Create a research group</a> <a class="button ghost" href="https://github.com/Gursimran15/ResearchBase">GitHub source</a></p>
     <figure><img src="img/light-home.png" width="1920" height="1080" alt="ResearchBase's Home: continue reading, the first steps, and an invented example project."></figure>
   </section>
 
   <section id="download" class="wrap">
     <h2>Download</h2>
-    <p>From the <a href="https://github.com/Gursimran15/ResearchBase/releases/tag/v1.0.0-rc.5">release page</a>. Download <code>SHA256SUMS.txt</code> with your file and compare the two before the first start: that is how you know the file is the one GitHub built.</p>
+    <p>From the <a href="https://github.com/Gursimran15/ResearchBase/releases/tag/v1.0.0-rc.6">release page</a>. Download <code>SHA256SUMS.txt</code> with your file and compare the two before the first start: that is how you know the file is the one GitHub built.</p>
     <div class="table">
     <table>
       <thead><tr><th scope="col">System</th><th scope="col">File</th><th scope="col">The first start</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Windows 10 or 11, x64</th><td><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/ResearchBase-1.0.0-rc.5-windows-x64-setup.exe">Installer</a> (for you alone, no administrator) or <a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/ResearchBase-1.0.0-rc.5-windows-x64.zip">ZIP</a></td><td>Windows says the publisher is unknown: <em>More info › Run anyway</em></td></tr>
-        <tr><th scope="row">macOS, Apple silicon</th><td><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/ResearchBase-1.0.0-rc.5-mac-arm64.dmg">Disk image</a> or <a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/ResearchBase-1.0.0-rc.5-mac-arm64.zip">ZIP</a></td><td>macOS refuses at first: <em>System Settings › Privacy &amp; Security › Open Anyway</em></td></tr>
-        <tr><th scope="row">macOS, Intel</th><td><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/ResearchBase-1.0.0-rc.5-mac-x64.dmg">Disk image</a> or <a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/ResearchBase-1.0.0-rc.5-mac-x64.zip">ZIP</a></td><td>As above</td></tr>
-        <tr><th scope="row">Debian, Ubuntu</th><td><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/ResearchBase-1.0.0-rc.5-linux-amd64.deb">.deb</a>: <code>sudo apt install ./ResearchBase-1.0.0-rc.5-linux-amd64.deb</code></td><td>No warning</td></tr>
-        <tr><th scope="row">Other Linux, x64</th><td><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/ResearchBase-1.0.0-rc.5-linux-x86_64.AppImage">AppImage</a>: make it executable, then start it (needs FUSE 2)</td><td>No warning; on Ubuntu 24.04 and later the system may refuse its sandbox: use the .deb there</td></tr>
+        <tr><th scope="row">Windows 10 or 11, x64</th><td><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.6/ResearchBase-1.0.0-rc.6-windows-x64-setup.exe">Installer</a> (for you alone, no administrator) or <a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.6/ResearchBase-1.0.0-rc.6-windows-x64.zip">ZIP</a></td><td>Windows says the publisher is unknown: <em>More info › Run anyway</em></td></tr>
+        <tr><th scope="row">macOS, Apple silicon</th><td><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.6/ResearchBase-1.0.0-rc.6-mac-arm64.dmg">Disk image</a> or <a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.6/ResearchBase-1.0.0-rc.6-mac-arm64.zip">ZIP</a></td><td>macOS refuses at first: <em>System Settings › Privacy &amp; Security › Open Anyway</em></td></tr>
+        <tr><th scope="row">macOS, Intel</th><td><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.6/ResearchBase-1.0.0-rc.6-mac-x64.dmg">Disk image</a> or <a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.6/ResearchBase-1.0.0-rc.6-mac-x64.zip">ZIP</a></td><td>As above</td></tr>
+        <tr><th scope="row">Debian, Ubuntu</th><td><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.6/ResearchBase-1.0.0-rc.6-linux-amd64.deb">.deb</a>: <code>sudo apt install ./ResearchBase-1.0.0-rc.6-linux-amd64.deb</code></td><td>No warning</td></tr>
+        <tr><th scope="row">Other Linux, x64</th><td><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.6/ResearchBase-1.0.0-rc.6-linux-x86_64.AppImage">AppImage</a>: make it executable, then start it (needs FUSE 2)</td><td>No warning; on Ubuntu 24.04 and later the system may refuse its sandbox: use the .deb there</td></tr>
       </tbody>
     </table>
     </div>
@@ -61,18 +62,33 @@
       <div><h3>What you learn</h3><p>A wiki of your own pages with links and formulas, ideas with the papers they rest on, comparison tables, and a graph of who cites whom.</p></div>
       <div><h3>AI, only if you want it</h3><p>Off until you turn it on. A model on your computer, your institution's server, or a cloud service with your own key. You see the exact text before anything is sent.</p></div>
       <div><h3>Claude Desktop and ChatGPT desktop</h3><p>Let an AI application on your computer read the papers you share with it, while ResearchBase is open. Claude Desktop gets an extension; ChatGPT desktop and Codex get a script, where their settings offer a local server.</p></div>
-      <div><h3>Groups</h3><p>A server of the group's own, run by ResearchBase on one of its computers, by you, or at Cloudflare. Each member chooses what stays on their computer and can ask why a paper is there. Work goes on offline; changes made by two are both kept.</p></div>
+      <div><h3>Groups</h3><p>Through a folder your group already shares in Google Drive, OneDrive, SharePoint or on a network, with no server; or through a server of the group's own, run by ResearchBase on one of its computers, by you, or at Cloudflare. Each member chooses what stays on their computer. Work goes on offline; changes made by two are both kept.</p></div>
     </div>
     <figure><img src="img/dark-reader.png" width="1920" height="1080" alt="A paper open in the reader, in the dark theme, with marks, the outline and the reading pass."></figure>
     <figure><img src="img/light-settings-ai-applications.png" width="1920" height="1080" alt="Settings, AI applications: sharing with applications on this computer is off, and how to set up Claude Desktop."></figure>
   </section>
 
+  <section id="groups" class="wrap">
+    <h2>Create a research group</h2>
+    <p>Two ways, both from <em>Sync and storage</em>:</p>
+    <div class="grid">
+      <div><h3>In a folder you already share</h3><p>No server, no domain, no account with us and no keys to set up. Make an empty folder in Google Drive, OneDrive or a SharePoint library (or on a network share), share it with the group in the provider, and choose <em>Create a group in a shared folder</em>. ResearchBase guides you in eight steps, then each person joins with an invitation and a check code read aloud. The provider's own application carries the files; ResearchBase never signs in to it. This is <strong>trusted shared-folder mode</strong>: there is no server to refuse a change, so each computer checks what the others wrote. So far it has been tried with simulated providers only (<a href="#limits">limits</a>).</p>
+      <p>The group's papers, notes and names are encrypted in the folder: the provider and anyone who only has the folder cannot read them, though they can see that a group is there, how big it is and when it changes, and can delete its files. Each computer keeps its own database, never in the folder. Your private notes stay on your computer. The group's roles (owner, administrator, member, reader) and restricted projects decide who reads and writes what; the folder's sharing only decides who can carry files. Anyone who has the folder and a member's computer can read what that member reads, and when you take someone out of the group, also stop sharing the folder with them in your provider.</p></div>
+      <div><h3>Through a server of the group's own</h3><p>For groups that want an administrator's server, sign-in through their institution, approval by an administrator, an access log, or project rules for files and AI. ResearchBase can run the server on one of the group's computers, you can run it yourself, or at Cloudflare.</p></div>
+    </div>
+    <figure><img src="img/folder-create.png" width="1920" height="1080" alt="Create a group in a shared folder: what trusted shared-folder mode is, its limits, the choice of Google Drive, OneDrive, SharePoint, another synchronized folder or a network folder, and the steps for Google Drive."></figure>
+    <figure><img src="img/folder-conflict.png" width="1920" height="1080" alt="A wiki page changed on two computers while offline: the text now and the text written here, with Keep theirs, Use mine and Keep both."></figure>
+    <figure><img src="img/folder-remove.png" width="1920" height="1080" alt="The people of a group: removing a member says what they keep, and to stop sharing the folder with them in the storage provider too."></figure>
+    <p>Guides: <a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/SHARED_FOLDER_GROUPS.md">a group in a shared folder</a> (each provider's steps, joining, another computer of yours, losing a computer, limits) and <a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/GROUP_ADMIN_GUIDE.md">running a group on a server</a>.</p>
+  </section>
+
   <section id="tested" class="wrap">
     <h2>What was tested</h2>
     <ul>
-      <li><strong>Windows:</strong> the whole window suite on the packaged application of this version, on Windows 11, on 2026-12-28: 174 tests passed, none failed, and 44 were skipped (measurements, tests only for the unpacked build or earlier builds, the Linux sandbox test, and ones that need a real Zotero, printing or system keys). It was built from a clean copy of a commit with the published code (1.0.0-rc.5); in the application only guides, which <em>Help</em> shows, changed after it; and a chosen set of window tests on GitHub's Windows machine against the files of the release.</li>
-      <li><strong>Linux:</strong> built on GitHub's Ubuntu machine; each package unpacked and compared file by file with what was tested, and a chosen set of window tests run against it, with Chromium’s sandbox on and, since rc.5, with GNOME Keyring started and checked before any test, so that a test that needs a keyring fails instead of being skipped (B-96, below). Not on a Linux desktop by hand.</li>
+      <li><strong>Windows:</strong> the whole window suite on the packaged application of this version, on Windows 11, on 2026-12-30: 192 tests passed, none failed, and 45 were skipped (measurements, tests only for the unpacked build or earlier builds, the Linux sandbox test, tests that use stand-ins for the scholarly services or OneDrive, which a packaged build does not take, Zotero’s, which do not run while a Zotero of this computer holds their port, and ones for printing or system keys). It was built, in the release’s own steps, from a clean copy of the development commit that set this version’s number; and a chosen set of window tests runs on GitHub’s Windows machine against the files of the release.</li>
+      <li><strong>Linux:</strong> built on GitHub’s Ubuntu machine; each package unpacked and compared file by file with what was tested, and a chosen set of window tests run against it, with Chromium’s sandbox on and with GNOME Keyring started and checked before any test, so that a test that needs a keyring fails instead of being skipped (B-96, below). For this version the packages were also built on Ubuntu 22.04 in WSL from a clean copy and compared file by file, and 74 window tests passed there, none failed, 13 were skipped. WSL has no keyring, so the tests that need one, those of groups in a shared folder among them, did not run there: on Linux they run on GitHub’s Ubuntu machine only. Not on a Linux desktop by hand.</li>
       <li><strong>macOS:</strong> built on GitHub's Apple silicon and Intel machines, where the same checks and window tests run. <strong>Not installed on a Mac by hand.</strong></li>
+      <li><strong>Groups in a shared folder:</strong> three computers’ worth of ResearchBase on one machine, each with its own data folder and synchronized folder, kept in step by a stand-in that delays, repeats, cuts short and renames deliveries: create, join as a member and as a reader, share a PDF, read offline, private and shared notes, one page changed on two computers offline, a restricted project the reader cannot see, a removal and a restored backup, and every folder searched afterwards for anything readable. This test is part of the Windows packaged suite above. Not with Google Drive, OneDrive or SharePoint themselves, and not between two computers.</li>
       <li><strong>Only with stand-ins, not with the real services:</strong> Zotero, the scholarly services, AI models, Claude Desktop and ChatGPT desktop, OneDrive, SharePoint, Google Drive, Cloudflare and sign-in providers. A group was tried with several ResearchBase windows and a server on one computer, not on two computers over a network.</li>
     </ul>
   </section>
@@ -82,11 +98,12 @@
     <ul>
       <li><strong>Not signed.</strong> Windows and macOS warn before the first start; compare the checksum first.</li>
       <li><strong>Not installed by a person yet:</strong> nobody has run the Windows installer, or installed by hand on a Mac or a Linux desktop. The automatic tests on GitHub’s machines start the packaged program from its folder; they do not install it.</li>
-      <li><strong>B-96, a keyring on Linux.</strong> Before rc.5, no automatic run showed on Linux that group sign-ins and keys are kept between starts by a desktop keyring: on GitHub’s Ubuntu machine the keyring the tests started could not be used, and the two group tests that need one were skipped. rc.5’s runs start GNOME Keyring there and check that it keeps a secret before any test, and those tests must pass rather than skip; the release is made only from a run in which they passed. A keyring on a Linux desktop (GNOME Keyring or KWallet) was not tried by hand. Without a keyring ResearchBase works, but it keeps sign-ins and keys only until it closes: a sign-in or an AI key is asked for again after a restart, and joining a group without a sign-in provider is refused.</li>
+      <li><strong>B-96, a keyring on Linux.</strong> Before rc.5, no automatic run showed on Linux that group sign-ins and keys are kept between starts by a desktop keyring: on GitHub’s Ubuntu machine the keyring the tests started could not be used, and the two group tests that need one were skipped. Since rc.5 the runs start GNOME Keyring there and check that it keeps a secret before any test, and those tests must pass rather than skip; the release is made only from a run in which they passed. A keyring on a Linux desktop (GNOME Keyring or KWallet) was not tried by hand. Without a keyring ResearchBase works, but it keeps sign-ins and keys only until it closes: a sign-in or an AI key is asked for again after a restart, and joining a group without a sign-in provider is refused, as are creating, joining and recovering a group in a shared folder.</li>
       <li><strong>A Mac may ask about the keychain</strong> when one unsigned build replaces another: macOS can ask whether the new program may read what the old one kept, before the first window. This was not seen on a Mac; allow it only for a ResearchBase whose checksum you compared.</li>
       <li><strong>Real services were not tried:</strong> Zotero, the scholarly services, AI models, Claude Desktop and ChatGPT desktop, OneDrive, SharePoint, Google Drive, Dropbox, Cloudflare and sign-in providers were tried only with stand-ins.</li>
       <li><strong>A group was tried on one computer</strong> (several windows and a server), not on two computers over a network.</li>
-      <li><strong>Not in this version:</strong> groups kept in a shared folder without a server, and recognising text in pictures (OCR).</li>
+      <li><strong>A group in a shared folder was tried with simulated providers only:</strong> several computers, each with its own data folder, over folders kept in step by a stand-in that delays, repeats and cuts deliveries the way synchronizing services do. Not yet between two computers through Google Drive, OneDrive or SharePoint themselves; the <a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/SHARED_FOLDER_GROUPS.md">guide</a> says what to try. Without a server to refuse a change, each computer checks what the others wrote; removing someone or cutting a lost computer does not take back what it already received. A computer altered to use one key for two requests to join is not stopped, and this version neither shows nor settles it. Not in this version: invitations that expire, taking back what a cut set aside, and a group's own backup.</li>
+      <li><strong>Not in this version:</strong> recognising text in pictures (OCR).</li>
     </ul>
   </section>
 
@@ -99,7 +116,8 @@
       <li><a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/BACKUP_AND_RECOVERY.md">Backup and recovery</a></li>
       <li><a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/PRIVACY.md">Privacy</a></li>
       <li><a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/TROUBLESHOOTING.md">Troubleshooting</a></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/GROUP_ADMIN_GUIDE.md">Running a group</a></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/SHARED_FOLDER_GROUPS.md">A group in a shared folder</a></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/GROUP_ADMIN_GUIDE.md">Running a group on a server</a></li>
       <li><a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/SELF_HOSTING.md">A group server of your own</a></li>
       <li><a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/SECURITY.md">Security, and reporting a problem</a></li>
     </ul>
@@ -109,28 +127,30 @@
     <h2>Videos</h2>
     <p>Short narrated tutorials, with captions and chapters inside each file, recorded from the application with invented data. They are files of the release on GitHub; your browser plays or downloads them.</p>
     <ul class="columns">
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-walkthrough.mp4">The whole walkthrough</a> <span class="muted">44:06</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-00-overview.mp4">ResearchBase in three minutes</a> <span class="muted">2:42</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-01-first-start.mp4">The first start</a> <span class="muted">1:12</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-02-import.mp4">Bring in papers</a> <span class="muted">2:47</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-03-details.mp4">Check what was read</a> <span class="muted">2:01</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-04-reading.mp4">Reading and marking</a> <span class="muted">2:48</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-05-citations.mp4">Citations and export</a> <span class="muted">1:39</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-06-discover.mp4">Finding new papers</a> <span class="muted">1:37</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-07-graphs.mp4">Graphs</a> <span class="muted">1:48</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-08-wiki-ideas.mp4">Wiki and ideas</a> <span class="muted">1:53</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-09-ai.mp4">AI, if you want it</a> <span class="muted">1:46</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-10-group-work.mp4">Working as a group</a> <span class="muted">2:53</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-11-settings.mp4">Every setting, section by section</a> <span class="muted">3:28</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-12-backups.mp4">Backups, restoring, and moving to a new computer</a> <span class="muted">2:37</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-13-group-admin.mp4">Run a group: the administrator’s tasks</a> <span class="muted">4:40</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-14-recovery.mp4">When something goes wrong</a> <span class="muted">1:43</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-15-ai-applications.mp4">Claude Desktop, ChatGPT desktop and your papers</a> <span class="muted">2:45</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-16-shared-storage.mp4">A group’s files in your own shared storage</a> <span class="muted">2:37</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-17-keep-and-why.mp4">What this computer keeps, and why a paper is here</a> <span class="muted">1:43</span></li>
-      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.5/tutorial-18-joining.mp4">Joining a group from your computer</a> <span class="muted">1:27</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.6/tutorial-walkthrough.mp4">The whole walkthrough</a> <span class="muted">52:31</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.6/tutorial-00-overview.mp4">ResearchBase in three minutes</a> <span class="muted">2:42</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.6/tutorial-01-first-start.mp4">The first start</a> <span class="muted">1:13</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.6/tutorial-02-import.mp4">Bring in papers</a> <span class="muted">2:48</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.6/tutorial-03-details.mp4">Check what was read</a> <span class="muted">2:02</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.6/tutorial-04-reading.mp4">Reading and marking</a> <span class="muted">2:48</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.6/tutorial-05-citations.mp4">Citations and export</a> <span class="muted">1:40</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.6/tutorial-06-discover.mp4">Finding new papers</a> <span class="muted">1:38</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.6/tutorial-07-graphs.mp4">Graphs</a> <span class="muted">1:49</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.6/tutorial-08-wiki-ideas.mp4">Wiki and ideas</a> <span class="muted">1:54</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.6/tutorial-09-ai.mp4">AI, if you want it</a> <span class="muted">1:46</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.6/tutorial-10-group-work.mp4">Working as a group</a> <span class="muted">2:51</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.6/tutorial-11-settings.mp4">Every setting, section by section</a> <span class="muted">3:29</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.6/tutorial-12-backups.mp4">Backups, restoring, and moving to a new computer</a> <span class="muted">2:38</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.6/tutorial-13-group-admin.mp4">Run a group: the administrator’s tasks</a> <span class="muted">4:41</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.6/tutorial-14-recovery.mp4">When something goes wrong</a> <span class="muted">1:44</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.6/tutorial-15-ai-applications.mp4">Claude Desktop, ChatGPT desktop and your papers</a> <span class="muted">2:45</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.6/tutorial-16-shared-storage.mp4">A group’s files in your own shared storage</a> <span class="muted">2:37</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.6/tutorial-17-keep-and-why.mp4">What this computer keeps, and why a paper is here</a> <span class="muted">1:43</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.6/tutorial-18-joining.mp4">Joining a group from your computer</a> <span class="muted">1:27</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.6/tutorial-19-folder-group.mp4">A group in Google Drive, OneDrive or SharePoint</a> <span class="muted">4:52</span></li>
+      <li><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.6/tutorial-20-folder-group-work.mp4">Working in a group in a shared folder</a> <span class="muted">3:27</span></li>
     </ul>
-    <p class="muted">All nineteen were recorded from packaged test builds made before the release, on 2026-12-27 and 2026-12-28, so <em>Settings › About</em> in them names version 1.0.0-rc.4 and a development commit, not this release’s; rc.5 has the same application; only its tests, its build on GitHub, its version number and the installation guide inside <em>Help</em> changed. The walkthrough joins them.</p>
+    <p class="muted">Twenty were recorded on 2026-12-30 and 2026-12-31 (UTC) from a packaged test build of this version, made from a clean copy of a development commit, so <em>Settings › About</em> in them names version 1.0.0-rc.6 and that commit, not this release’s. <em>Claude Desktop, ChatGPT desktop and your papers</em> is rc.5’s video, recorded on 2026-12-28 from rc.4’s build: nothing it shows has changed since. In the two videos on groups in a shared folder, a small program stands in for the provider’s application, and nothing goes to Google or Microsoft. The walkthrough joins all twenty-one.</p>
   </section>
 
   <section id="privacy" class="wrap">

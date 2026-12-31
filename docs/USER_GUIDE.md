@@ -226,7 +226,12 @@ Nothing stays unless you add it. The services were asked live once during develo
 
 ## Work in a group
 
-A group needs a server that somebody runs. Ask that person for an invitation.
+A group works in one of two ways, and you can be in groups of both kinds:
+
+- **In a shared folder** (no server): Google Drive, OneDrive, SharePoint, another synchronized folder or a network folder carries the group's encrypted files. You join with an invitation code that begins with `rbg1.` and the folder shared with you in your provider: *Sync and storage › Join a group in a shared folder*. Everything about it, for each provider: [SHARED_FOLDER_GROUPS.md](SHARED_FOLDER_GROUPS.md).
+- **On a server** that somebody runs: you join with an invitation link, as below.
+
+Working in the group, sharing papers, notes and files, keeping work offline and settling changes made on two computers are the same in both.
 
 1. *Sync and storage › Join with an invitation*. Paste the invitation link, check the server's address, and continue. Opened in a browser, the link only shows these steps; the invitation in it never reaches the server that way.
    - **A group with a sign-in service:** sign in through your browser.
@@ -241,7 +246,7 @@ Work goes on without the network and is sent later. If two people changed the sa
 
 **When your access ends,** the group's papers leave your computer at the next exchange. Your own words stay: they move to your own library.
 
-**To start a group yourself,** choose *Sync and storage › Create a group on a server*. ResearchBase asks first whether somebody runs a server for you. If not, it leads you through running one: at Cloudflare or on a computer of the group, prepared by ResearchBase without a sign-in provider; for several computers with a sign-in provider you have; or on this computer to try it. It shows each command ready to copy, checks the server from here, and says what to do when the address, the certificate or the sign-in is wrong. Running a server needs a terminal and Node.js. More: [GROUP_ADMIN_GUIDE.md](GROUP_ADMIN_GUIDE.md) and [SELF_HOSTING.md](SELF_HOSTING.md).
+**To start a group yourself** without a server, choose *Sync and storage › Create a group in a shared folder*: make an empty folder in your provider, and ResearchBase guides you in eight steps ([SHARED_FOLDER_GROUPS.md](SHARED_FOLDER_GROUPS.md)). Such a group is in **trusted shared-folder mode**: each computer checks what the others wrote, and anyone who has the folder and a member's computer can read what that member reads. For a server's check of every change, project rules for files and AI, or an access log, choose *Sync and storage › Create a group on a server*. ResearchBase asks first whether somebody runs a server for you. If not, it leads you through running one: at Cloudflare or on a computer of the group, prepared by ResearchBase without a sign-in provider; for several computers with a sign-in provider you have; or on this computer to try it. It shows each command ready to copy, checks the server from here, and says what to do when the address, the certificate or the sign-in is wrong. Running a server needs a terminal and Node.js. More: [GROUP_ADMIN_GUIDE.md](GROUP_ADMIN_GUIDE.md) and [SELF_HOSTING.md](SELF_HOSTING.md).
 
 ## Keep it safe
 

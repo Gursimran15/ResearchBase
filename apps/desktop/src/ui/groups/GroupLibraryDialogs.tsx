@@ -97,9 +97,12 @@ export function PlaceDialog({ view, only, without, start, busy, onChoose, childr
   );
 }
 
-/** A group's name, with its server when another group here has the same name. */
+/** Where a group's data go: its shared folder, or its server's host. A folder group has no origin (ADR 0062). */
+export const groupPlace = (g: GroupView): string => (g.folder !== undefined ? g.folder : new URL(g.origin).host);
+
+/** A group's name, with its server or folder when another group here has the same name. */
 export const groupLabel = (g: GroupView, all: readonly GroupView[]): string =>
-  all.some((x) => x.workspaceId !== g.workspaceId && x.name === g.name) ? `${g.name} (${new URL(g.origin).host})` : g.name;
+  all.some((x) => x.workspaceId !== g.workspaceId && x.name === g.name) ? `${g.name} (${groupPlace(g)})` : g.name;
 
 /** Whether any group here has a project this person may add papers to. */
 export const canShare = (views: GroupLibraries['views']): boolean => [...views.values()].some((v) => editable(v).length > 0);
@@ -154,7 +157,7 @@ export function ShareWithGroupDialog({ core, groups, libraries, workIds, onClose
         </div>
       )}
       <div className="callout callout-info small">
-        The bibliographic details, with the abstract and citation key, are copied to {group ? new URL(group.origin).host : 'the group’s server'} and seen by{' '}
+        The bibliographic details, with the abstract and citation key, are copied to {group?.folder !== undefined ? 'the group’s shared folder, encrypted,' : group ? new URL(group.origin).host : 'the group’s server'} and seen by{' '}
         {seenBy === 'group' ? 'everyone in the group' : seenBy === 'selected' ? 'the members chosen for this project' : 'the project’s owner'}. Your files, notes, highlights, tags and reading progress stay on this computer.
       </div>
     </Frame>

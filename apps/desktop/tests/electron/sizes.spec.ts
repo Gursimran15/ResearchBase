@@ -1,7 +1,8 @@
 /// <reference types="node" />
 // The window sizes the master plan names (section 13), in both themes, with the example as content: nothing is cut off
 // or lies beside the window, and no serious accessibility violation. A display scale makes the window smaller in the
-// page's own units: 1920×1080 at 150 % is 1280×720, 1366×768 at 125 % is 1093×614.
+// page's own units: 1920×1080 at 150 % is 1280×720, 1366×768 at 125 % is 1093×614. Below the window's usual smallest
+// size (960 × 600), the windows a 1024 × 768 screen gives at 150 and 175 % (683 × 470, 585 × 400; R6-5b-04).
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -21,7 +22,7 @@ test.afterEach(async () => {
   removeDir(dataDir);
 });
 
-const SIZES = [[960, 600], [1093, 614], [1180, 900], [1280, 720], [1366, 768], [1440, 900], [1536, 864], [1920, 1080], [2560, 1440]] as const;
+const SIZES = [[585, 400], [683, 470], [960, 600], [1093, 614], [1180, 900], [1280, 720], [1366, 768], [1440, 900], [1536, 864], [1920, 1080], [2560, 1440]] as const;
 const PICTURES = process.env.RB_TEST_PICTURES;
 const AXE = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 

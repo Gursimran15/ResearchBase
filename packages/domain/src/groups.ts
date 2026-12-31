@@ -34,6 +34,103 @@ export interface GroupView {
   key?: boolean;
   /** Another computer signed in with this computer's key since this one last did (ADR52S-01): when, and its name. */
   usedElsewhere?: { at: string; deviceName: string | null };
+  /** A group in a shared folder (ADR 0062, D-182): the folder as the person chose it; `origin` is then empty. */
+  folder?: string;
+  /** On a computer that recovered ownership of a folder group: the owner's other computers not yet cut (§8.6, R6-3-06). */
+  lostComputers?: number;
+  /** On an owner's computer: how many other computers of the owner's still count, any of which can be cut with the code (R6-3b-08). */
+  ownComputers?: number;
+  /** What the last look at that folder found. */
+  folderStatus?: {
+    at: string;
+    complete: boolean;
+    waiting: number;
+    massMissing: boolean;
+    away: boolean;
+    unreadable: number;
+    /** This computer's own files the folder refused at the last look, and why (R6-4-02). */
+    unsent?: number;
+    refused?: 'full' | 'locked' | 'other' | null;
+    message: string | null;
+  };
+}
+
+/**
+ * What cutting the lost owner computers of a folder group would do now (ADR 0062 §8.6, §8.8), decided scope by scope:
+ * scopes whose keys another remaining computer can still give (`waiting`), and scopes with keys no remaining computer
+ * holds (`unreachable`), with how many packs this computer cannot open in them.
+ */
+export interface FolderCutPlan {
+  /** The computers to cut: those recorded as lost when this computer recovered, or those the person chose. */
+  lost: string[];
+  /** Every other computer of this person that still counts as the owner's, by name: what the person can choose from (R6-3b-08). */
+  computers: { device: string; name: string }[];
+  waiting: string[];
+  unreachable: { scope: string; packs: number }[];
+}
+
+/** A person of a group in a shared folder, as its charter has them (ADR 0062 §3). */
+/** A restricted project of a folder group (ADR 0062 §6.2): everyone sees that it exists and who is in it; its name only its members. */
+export interface FolderRestricted {
+  id: string;
+  /** null where this computer does not read the project. */
+  name: string | null;
+  /** The people in it, by key (`FolderPerson.key`). */
+  members: string[];
+  mine: boolean;
+}
+
+/**
+ * A request to join a folder group, as the window lists it (ADR 0062 §7.3). `admitted`: its computer is already in the
+ * group. `spent`: its invitation already let someone in, so it cannot be approved (R6-3c-04).
+ */
+export interface FolderRequest {
+  id: string;
+  name: string;
+  role: 'member' | 'reader' | 'device';
+  admitted: boolean;
+  spent: boolean;
+}
+
+export interface FolderPerson {
+  /** Their stable key (R6-2c-05): what a removal names. */
+  key: string;
+  name: string;
+  role: 'owner' | 'admin' | 'member' | 'reader' | 'unsettled';
+  removed: boolean;
+  computers: number;
+  you: boolean;
+  /**
+   * The owner, an administrator or a former administrator (ADR 0062 §3.6, K-110): only an owner's computer changes
+   * their role, removes them or takes them off a project; an administrator's would be void.
+   */
+  protected?: boolean;
+  /**
+   * Changes this computer cannot read yet, under keys their computers held that another computer can still give it
+   * (ADR 0062 §8.8, R6-3-08): removing them or changing their role now sets those changes aside.
+   */
+  unread?: number;
+  /**
+   * Changes that may be theirs in a restricted project this computer is not in (R6-4f-01): its keys never come here, so
+   * waiting does not help; going on sets them aside for everyone.
+   */
+  outside?: number;
+  /** Their computers that still count (ADR 0062 §3.3, §14.3): one of several can be cut on its own. */
+  devices?: FolderComputer[];
+}
+
+/**
+ * One computer of a person in a folder group. `unread`: as `FolderPerson.unread`, under the keys this computer held; who
+ * wrote a pack is sealed inside it, so these changes may be this computer's, and may be another's that held the keys.
+ */
+export interface FolderComputer {
+  id: string;
+  name: string;
+  /** This computer. */
+  here: boolean;
+  unread?: number;
+  /** As `FolderPerson.outside`, under the keys this computer held. */
+  outside?: number;
 }
 
 /** A computer signed in at a group server with the person's account, as the server lists it. */

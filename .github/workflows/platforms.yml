@@ -43,7 +43,7 @@ jobs:
           if [ "$TESTS" = all ]; then args+=(--all-tests); else args+=(--specs "$TESTS"); fi
           if [ "$RUNNER_OS" = Linux ]; then
             export XDG_CURRENT_DESKTOP=GNOME
-            dbus-run-session -- bash tools/platforms/ci-linux-keyring.sh xvfb-run -a bash tools/platforms/verify-package.sh "${args[@]}"
+            dbus-run-session -- bash tools/platforms/ci-linux-keyring.sh xvfb-run -a -s "-screen 0 1920x1200x24" bash tools/platforms/verify-package.sh "${args[@]}"
           else
             # The Mac's keychain must keep secrets: a test that needs it fails, not skips (R5-7a-j-05).
             RB_EXPECT_KEYRING=1 bash tools/platforms/verify-package.sh "${args[@]}"

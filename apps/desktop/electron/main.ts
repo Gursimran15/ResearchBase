@@ -1,6 +1,6 @@
 // ResearchBase main process (D-49, ADR 0008): windows, security policy and port brokering only. No database, file
 // or network work happens here; the core runs in a utility process and talks to each window over its own port.
-import { app, BrowserWindow, dialog, ipcMain, Menu, MessageChannelMain, protocol, safeStorage, session, shell, utilityProcess, type MenuItemConstructorOptions, type OpenDialogOptions, type Session, type UtilityProcess, type WebContents } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, Menu, MessageChannelMain, protocol, safeStorage, screen, session, shell, utilityProcess, type MenuItemConstructorOptions, type OpenDialogOptions, type Session, type UtilityProcess, type WebContents } from 'electron';
 import fs from 'node:fs';
 import inspector from 'node:inspector';
 import path from 'node:path';
@@ -10,6 +10,8 @@ import { LogFile } from './logFile';
 import { answerHost, type FolderPurpose, type HostRequest } from './hostRequests';
 import { SecretVault } from './secretVault';
 import { DeviceKeys } from './deviceKeys';
+import { FolderKeys } from './folderKeys';
+import { fitWindow } from './windowSize';
 
 const ORIGIN = 'app://rb';
 const PARTITION = 'rb-ui'; // no "persist:" prefix: the renderer session lives in memory only
@@ -93,6 +95,7 @@ const protection = {
 const vault = new SecretVault(path.join(root, 'secrets.json'), protection, (text) => log('main', text));
 /** This computer's keys for group servers without a provider (ADR 0052): beside the vault, in a file of their own. */
 const deviceKeys = new DeviceKeys(root, protection, (text) => log('main', text));
+const folderKeys = new FolderKeys(root, protection, (text) => log('main', text));
 app.setPath('userData', path.join(root, 'electron'));
 app.setPath('sessionData', path.join(root, 'electron', 'session'));
 app.enableSandbox();
@@ -163,7 +166,7 @@ function startCore(): void {
   });
   c.on('message', (m: { type?: string; reason?: FatalReason; message?: string }) => {
     if (m?.type === 'host') {
-      void answerHost(m as HostRequest, { secrets: vault, openBrowser: openSignIn, chooseFolder, log: (text) => log('main', text), keys: deviceKeys }).then((a) => { if (core === c) c.postMessage(a); });
+      void answerHost(m as HostRequest, { secrets: vault, openBrowser: openSignIn, chooseFolder, log: (text) => log('main', text), keys: deviceKeys, folderKeys }).then((a) => { if (core === c) c.postMessage(a); });
     } else if (m?.type === 'ready') { coreReady = true; for (const w of [...waiting]) connect(w); }
     else if (m?.type === 'fatal') {
       const detail = m.reason === 'open-failed' ? ` Details are in the log: ${logFile.file}` : '';
@@ -264,6 +267,9 @@ const FOLDER_WORDS: Record<FolderPurpose, { title: string; buttonLabel: string }
   backups: { title: 'Choose a folder for copies of your backups', buttonLabel: 'Use this folder' },
   server: { title: 'Choose where to prepare the group server (a folder no cloud service synchronises)', buttonLabel: 'Prepare it here' },
   'server-upgrade': { title: 'Choose the folder of the group server you prepared', buttonLabel: 'Upgrade this server' },
+  'group-create': { title: 'Choose a new, empty folder in your Google Drive, OneDrive, SharePoint or other synchronized storage for the group', buttonLabel: 'Create the group here' },
+  'group-join': { title: 'Choose the group\u2019s folder, as it was shared with you', buttonLabel: 'Join the group in this folder' },
+  'group-recover': { title: 'Choose the folder of your group', buttonLabel: 'Recover the group in this folder' },
 };
 
 /** A folder the core asked for (copies of backups, a server to prepare): only this dialog gives it a path. One at a time. */
@@ -305,8 +311,10 @@ async function askAndOpen(win: BrowserWindow | null, url: URL, words: { title: s
 
 function createWindow(): BrowserWindow {
   const ses = session.fromPartition(PARTITION);
+  // Fitted to the screen's work area, so the bottom of the window is never behind the taskbar (REQ-UX-11).
+  const fit = fitWindow(screen.getPrimaryDisplay().workAreaSize);
   const win = new BrowserWindow({
-    width: 1440, height: 900, minWidth: 960, minHeight: 600, show: false, title: 'ResearchBase', backgroundColor: '#f7f7f5',
+    width: fit.size.width, height: fit.size.height, minWidth: fit.min.width, minHeight: fit.min.height, show: false, title: 'ResearchBase', backgroundColor: '#f7f7f5',
     webPreferences: {
       session: ses,
       preload: path.join(__dirname, 'preload.cjs'),

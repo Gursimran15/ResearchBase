@@ -373,7 +373,7 @@ describe('templates, drafts, labels and workshops (Run 4 W1)', () => {
     const m = read({}, [...TITLE, ...BODY.slice(0, 10),
       ['ACM Reference Format:', 9, 400], ['Ana Ruiz, Jan Berg, and Mei Zhou. 2026. Learning Admission Policies for Edge Caches. In The 25th ACM', 9, 388],
       ['Workshop on Hot Topics in Networks (HotNets ’26), November 17–18, 2026, Example City, Country. ACM, New York, NY, USA, 8 pages.', 9, 376],
-      ['https://doi.org/10.5555/3847290.1', 9, 364]]);
+      ['https://doi.org/10.5555/1234567.1', 9, 364]]);
     expect(m).toMatchObject({ venue: 'The 25th ACM Workshop on Hot Topics in Networks (HotNets ’26)', entryType: 'inproceedings', volume: null, year: 2026, status: 'published' });
   });
 

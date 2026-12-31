@@ -1,6 +1,6 @@
 # Backup and recovery
 
-Two things are backed up apart from each other: **your own library** on your computer, and **a group's server**, by whoever runs it. A group's papers and shared notes are in the server's backup, not in yours.
+Two things are backed up apart from each other: **your own library** on your computer, and **a group's server**, by whoever runs it. A group's papers and shared notes are in the server's backup, not in yours. A group in a shared folder has no server: see [below](#a-group-in-a-shared-folder).
 
 ## Your own library
 
@@ -27,7 +27,7 @@ If the disk is not connected, the backup is made all the same and ResearchBase s
 1. Install ResearchBase and start it once.
 2. In *Settings › Backup and restore › Copies in another place* choose the folder with your copies. Under *Use a key file from another computer* choose the key file. Then *Show the copies in the folder* and *Bring here*. Copies in OneDrive come back in the same way.
 3. Restore it.
-4. Sign in to your groups again, and give ResearchBase your keys for AI and search services again. A backup never holds them.
+4. Sign in to your groups again, and give ResearchBase your keys for AI and search services again. A backup never holds them. A group in a shared folder comes back from another computer of yours (*Add another of my computers…*), or, if you had no other, by being invited again; the owner uses the recovery code instead ([below](#a-group-in-a-shared-folder)).
 
 ### To leave ResearchBase
 
@@ -57,6 +57,17 @@ If the disk is not connected, the backup is made all the same and ResearchBase s
 - Nobody is told when a backup was missed. Whoever runs the server looks now and then.
 
 **When the server is gone for good** and there is no backup: every member's computer still has what it kept. Nothing puts a group together again from that. Members can export what they have.
+
+## A group in a shared folder
+
+- **Your backup holds your own library, not the group.** The group is kept by the folder and by every member's computer.
+- **Restoring a backup on this computer keeps the groups it is in.** Each catches up from the folder at its next exchange.
+- **If you lose every computer of yours** and you are the group's owner, the **recovery code** you kept when you created the group makes a new computer the owner's: *Sync and storage › Recover my group with its recovery code…*. Without it, nobody can take the owner's place.
+- **If you are not the owner and lose your only computer,** ask the owner or an administrator to remove you and invite you again, then join from the new computer. Your own library and private notes come back from your backup.
+- **Files deleted from the folder** come back from your provider's recycle bin, on its website.
+- **Not in this version:** a backup of the group itself, restoring it into the folder, and starting a new group from a computer's copy.
+
+More: [SHARED_FOLDER_GROUPS.md](SHARED_FOLDER_GROUPS.md).
 
 ## Try it once
 

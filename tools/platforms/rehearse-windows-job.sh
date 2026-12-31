@@ -15,7 +15,7 @@ cd "$work"
 git checkout -q "$commit"
 echo "commit: $(git rev-parse --short=10 HEAD)"
 step() { echo "=== $1 ($(date -u +%H:%M:%S))"; }
-TESTS="${TESTS:-app.spec.ts release.spec.ts restore.spec.ts backupFolder.spec.ts offline.spec.ts groups.spec.ts reader.spec.ts serve.spec.ts history.spec.ts reliability.spec.ts driverWait.spec.ts launchRetry.spec.ts}"
+TESTS="${TESTS:-app.spec.ts release.spec.ts restore.spec.ts backupFolder.spec.ts offline.spec.ts groups.spec.ts reader.spec.ts serve.spec.ts history.spec.ts reliability.spec.ts driverWait.spec.ts launchRetry.spec.ts folderGroups.spec.ts folderScenario.spec.ts selectDrag.spec.ts zotero.spec.ts}"
 
 step Install
 npm ci --no-audit --no-fund

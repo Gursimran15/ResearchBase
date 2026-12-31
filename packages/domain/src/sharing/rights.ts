@@ -23,6 +23,8 @@ export interface RightsInput {
   projectPolicy: FileSharingPolicy | undefined;
   /** The uploader confirmed that redistribution to this audience is permitted (D-46). */
   uploaderConfirmed: boolean;
+  /** Where the file would be kept: the group's server (the default) or its shared folder (ADR 0062 §8.3). */
+  store?: 'server' | 'folder';
 }
 
 export type RightsOutcome =
@@ -61,7 +63,9 @@ export function decideFileSharing(input: RightsInput): RightsOutcome {
   if (input.unpublished && !input.institutionApprovedExternalStore) {
     return {
       share: 'blocked',
-      explanation: 'Unpublished work needs your institution’s approval before it is stored on the group server. It stays on this computer.',
+      explanation: input.store === 'folder'
+        ? 'Unpublished work needs your institution’s approval before it is stored in the group’s shared folder at your storage provider. It stays on this computer.'
+        : 'Unpublished work needs your institution’s approval before it is stored on the group server. It stays on this computer.',
     };
   }
   const basis = byBasis(input);

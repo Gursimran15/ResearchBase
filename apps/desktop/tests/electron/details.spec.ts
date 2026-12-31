@@ -82,7 +82,7 @@ test('a workshop paper made with a template keeps the template’s sample values
     textBlock('F2', 20, 72, 720, 24, ['Admission Policies for Synthetic Caches']),
     textBlock('F1', 12, 72, 690, 14, ['Ana Ruiz, Jan Berg and Mei Zhou']),
     textBlock('F1', 10, 72, 650, 12, ['Abstract', ...lines]),
-    textBlock('F1', 9, 72, 400, 12, ['ACM Reference Format:', 'Ana Ruiz, Jan Berg, and Mei Zhou. 2026. Admission Policies for Synthetic Caches. In The 25th ACM', "Workshop on Synthetic Networks (SynNets '26), November 17-18, 2026, Example City, Country. ACM, New York, NY, USA, 8 pages.", 'https://doi.org/10.5555/3847290.1']),
+    textBlock('F1', 9, 72, 400, 12, ['ACM Reference Format:', 'Ana Ruiz, Jan Berg, and Mei Zhou. 2026. Admission Policies for Synthetic Caches. In The 25th ACM', "Workshop on Synthetic Networks (SynNets '26), November 17-18, 2026, Example City, Country. ACM, New York, NY, USA, 8 pages.", 'https://doi.org/10.5555/1234567.1']),
     // The fixture's font has no curly quote or en dash: plain ones stand in.
     textBlock('F1', 7, 72, 60, 9, ["Conference acronym 'XX, June 03-05, 2018, Woodstock, NY", '(c) 2018 ACM. ISBN 978-1-4503-XXXX-X/18/06', 'https://doi.org/XXXXXXX.XXXXXXX']),
   ].join('\n') }]);
@@ -108,5 +108,5 @@ test('a workshop paper made with a template keeps the template’s sample values
   await expect(details).not.toContainText('Woodstock');
   await expect(details).not.toContainText('XXXX');
   await expect(details).not.toContainText(/under review|Status not known/i);
-  await expect(details).toContainText('doi:10.5555/3847290.1');
+  await expect(details).toContainText('doi:10.5555/1234567.1');
 });

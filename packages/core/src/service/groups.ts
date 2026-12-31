@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Db } from '../db/sqlite';
+import { FolderGroups, type FolderGroupsHost } from '../folder/groups';
 import { plainHttpHere, syncRoute } from '../net/syncRoute';
 import { GroupServer, GroupServerError, GroupWorkspace, readInvitation, serverKeyOf, type GroupSync, type ServerIdentity } from './groupServer';
 import type { GroupAdminChange, GroupAdminView } from '@researchbase/domain/groupAdmin';
@@ -43,6 +44,10 @@ export interface GroupsHost {
    * Told again until it did not throw, also for papers told of before.
    */
   onGone?: (from: { workspaceId: string; memberId: string; name: string }, papers: readonly Id[] | null) => void;
+  /** This computer's keys for groups in a shared folder (ADR 0062 §8), kept by the main process; without them no folder group opens. */
+  folderKeys?: FolderGroupsHost['keys'];
+  /** Tests only: how a shared folder is reached (a stand-in's faults); the disk otherwise. */
+  folderFs?: FolderGroupsHost['folderFs'];
 }
 
 interface Joined extends ServerIdentity {
@@ -122,7 +127,11 @@ export class Groups {
   /** Another computer used this computer's key at a server, as its last key sign-in said (ADR52S-01), by origin. */
   private readonly usedElsewhere = new Map<string, { at: string; deviceName: string | null }>();
 
+  /** The groups in a shared folder (D-182): listed, opened and exchanged with the others. */
+  readonly folders: FolderGroups | null;
+
   private constructor(private readonly app: Db, private readonly dataDir: string, private readonly host: GroupsHost) {
+    this.folders = host.folderKeys ? new FolderGroups(app, dataDir, { keys: host.folderKeys, ...(host.folderFs ? { folderFs: host.folderFs } : {}), log: host.log, onChange: () => this.changed(), onGone: (from, papers) => this.host.onGone?.(from, papers), defaults: () => this.defaults }) : null;
     const { joined, schedule, keep } = this.known();
     this.choice = schedule ?? AUTOMATIC;
     this.defaults = keep ?? KEEP_DEFAULTS;
@@ -472,6 +481,11 @@ export class Groups {
    * review R4-W5S2-03).
    */
   async remove(workspaceId: string, o: { forgetKey?: boolean } = {}): Promise<void> {
+    if (this.folders?.has(workspaceId)) {
+      await this.folders.forget(workspaceId);
+      this.changedNow();
+      return;
+    }
     const listed = () => this.known().joined.find((j) => j.workspaceId === workspaceId);
     const origin = listed()?.origin;
     if (!origin) throw new GroupServerError('invalid', 'This group is not on this computer any more, so nothing needs removing.');
@@ -535,7 +549,7 @@ export class Groups {
   }
 
   list(): GroupView[] {
-    return this.known().joined.map((j) => this.view(j));
+    return [...this.known().joined.map((j) => this.view(j)), ...(this.folders?.list() ?? [])];
   }
 
   /** For the interface: the same object until something in it changed. */
@@ -551,9 +565,11 @@ export class Groups {
     this.changedNow();
   }
 
-  /** Exchanges now because the person asked; ends when it is over. */
+  /** Exchanges now because the person asked; ends when it is over, its result shown at once, not after the change notice's delay (R6-7, as `changedNow`). */
   async now(): Promise<void> {
-    await Promise.all(this.origins().map((o) => this.scheduleOf(o).now()));
+    await Promise.all([...this.origins().map((o) => this.scheduleOf(o).now()), this.folders?.exchange()]);
+    if (this.telling) { clearTimeout(this.telling); this.telling = null; }
+    this.changedNow();
   }
 
   private origins(): string[] {
@@ -568,7 +584,8 @@ export class Groups {
     const w = this.mustHave(workspaceId);
     w.decide(decision);
     this.changedNow();
-    this.scheduleOf(w.kept.origin).wrote();
+    if (this.folders?.has(workspaceId)) void this.folders.soon(workspaceId).catch((e) => this.host.log(e));
+    else this.scheduleOf(w.kept.origin).wrote();
   }
 
   // ---------------------------------------------------------------- papers
@@ -619,7 +636,8 @@ export class Groups {
   keepDefaults(defaults: KeepDefaults): void {
     this.keep({ ...this.known(), keep: defaults });
     this.defaults = defaults;
-    for (const w of this.open.values()) this.follow(w, w.applyKeeping());
+    // A folder group's too (M5): the computer's defaults are the same for both ways of sharing.
+    for (const w of [...this.open.values(), ...(this.folders?.workspaces() ?? [])]) this.follow(w, w.applyKeeping());
     this.changedNow();
   }
   private follow(w: GroupWorkspace, ask: boolean): void {
@@ -636,7 +654,7 @@ export class Groups {
     this.changed();
   }
   giveBack(workspaceId: string, scope: SharedScope): void {
-    this.open.get(workspaceId)?.giveBack(scope);
+    this.workspace(workspaceId)?.giveBack(scope);
   }
   private keepUp(w: GroupWorkspace): void {
     void w.keepUp(() => this.changed()).catch((e) => { if (!this.closed) this.host.log(e); });
@@ -681,6 +699,11 @@ export class Groups {
     }
   }
   private askSoon({ kept: { origin, workspaceId } }: GroupWorkspace): void {
+    // A folder group has its own loop, which writes at most every five minutes (ADR 0062 §9): no server schedule for it.
+    if (this.folders?.has(workspaceId)) {
+      if (!this.closed) void this.folders.soon(workspaceId).catch((e) => this.host.log(e));
+      return;
+    }
     if (!this.closed && !this.scheduleOf(origin).resting) void this.exchangeWith(origin, workspaceId).catch((e) => this.host.log(e));
   }
 
@@ -706,7 +729,8 @@ export class Groups {
   }
   /** The same, only if it was read before and may be used now by this membership. */
   textHere(workspaceId: string, memberId: string, workId: Id, versionId: Id): PageTextMap | null {
-    const w = this.open.get(workspaceId);
+    // A server's group or a folder group's (M4: a folder group's paper read offline was refused here).
+    const w = this.workspace(workspaceId);
     return w && w.kept.memberId === memberId ? w.textHere(workId, versionId) : null;
   }
   /** Whose copy of a group is open here. */
@@ -716,17 +740,17 @@ export class Groups {
   }
   /** The versions of a paper this membership may open now, as the server last listed them. */
   readable(workspaceId: string, memberId: string, workId: Id): GroupFilesView['versions'] {
-    const w = this.open.get(workspaceId);
+    const w = this.workspace(workspaceId);
     return w && w.kept.memberId === memberId ? w.readable(workId) : [];
   }
   /** Where a model may read a paper, and who says so; null when this membership's copy cannot be used here now. */
   aiRule(workspaceId: string, memberId: string, workId: Id): { mode: AiPrivacyMode; project: string | null } | null {
-    const w = this.open.get(workspaceId);
+    const w = this.workspace(workspaceId);
     return w && w.kept.memberId === memberId ? w.aiRule(workId) : null;
   }
   /** A paper as the group has it now; null while this membership's copy cannot be used here, or does not have it. */
   paperNow(workspaceId: string, memberId: string, workId: Id): Work | null {
-    const w = this.open.get(workspaceId);
+    const w = this.workspace(workspaceId);
     return w && w.kept.memberId === memberId ? w.paperNow(workId) : null;
   }
   withdrawFile(workspaceId: string, grantId: Id): Promise<void> {
@@ -757,12 +781,18 @@ export class Groups {
   }
 
   workspace(workspaceId: string): GroupWorkspace | null {
-    return this.open.get(workspaceId) ?? null;
+    return this.open.get(workspaceId) ?? this.folders?.workspace(workspaceId) ?? null;
   }
 
   /** Exchanges with every server side by side. A workspace approved meanwhile is opened; one's failure never stops another's. */
   async exchange(): Promise<ExchangeResult> {
-    return Object.assign({}, ...(await Promise.all(this.origins().map((o) => this.exchangeWith(o))))) as ExchangeResult;
+    const [servers, folders] = await Promise.all([
+      Promise.all(this.origins().map((o) => this.exchangeWith(o))),
+      this.folders?.exchange() ?? Promise.resolve({} as Record<string, GroupView['last']>),
+    ]);
+    const fromFolders: ExchangeResult = {};
+    for (const [id, last] of Object.entries(folders)) fromFolders[id] = last ? ({ status: last.status, ...(last.message ? { reason: last.message, message: last.message } : {}) } as ExchangeResult[string]) : { status: 'pending' };
+    return Object.assign({}, ...servers, fromFolders) as ExchangeResult;
   }
 
   private async scheduled(origin: string): Promise<RunEnd> {
@@ -853,6 +883,7 @@ export class Groups {
     if (this.telling) clearTimeout(this.telling);
     for (const w of this.open.values()) w.close();
     this.open.clear();
+    this.folders?.close();
   }
 
   // ---------------------------------------------------------------- inside
@@ -870,7 +901,7 @@ export class Groups {
   }
 
   private mustHave(workspaceId: string): GroupWorkspace {
-    const w = this.open.get(workspaceId);
+    const w = this.open.get(workspaceId) ?? this.folders?.workspace(workspaceId);
     if (!w) throw new GroupServerError('invalid', 'This group workspace is not open on this computer. Open it again in Groups.');
     return w;
   }

@@ -31,10 +31,12 @@ Only the latest release candidate is looked after. ResearchBase does not update 
 
 **Groups.**
 
-- **The server:** a group works through a server it chooses. Members sign in with a sign-in provider, or with a key kept on their computer and approved by a check code read out.
+- **Two ways:** a group works through a server it chooses, or, in **trusted shared-folder mode**, through a folder that Google Drive, OneDrive, SharePoint, another synchronized folder or a network folder shares between its computers ([SHARED_FOLDER_GROUPS.md](SHARED_FOLDER_GROUPS.md)).
+- **The server:** members sign in with a sign-in provider, or with a key kept on their computer and approved by a check code read out.
 - **Who sees what:** roles decide what each member may see and do, and the server checks every request.
 - **What stays private:** your own library, private notes and reading status never go to the group.
-- **Ending access:** when a member's access ends, the group's files kept on that computer are deleted with their keys.
+- **Ending access:** when a member's access ends, the group's files kept on that computer are deleted with their keys. In a group in a shared folder that computer does it itself, so a computer altered not to keeps them.
+- **In a shared folder:** the folder never holds a database; each computer keeps its own outside it. The folder holds files sealed with keys that only the group's computers hold, and signed by the computer that wrote them, beside a small marker file that names no one. Each computer joins by an invitation and a check code read out, and checks every statement and change the others wrote against the group's roles. The provider decides who can reach the folder; the group decides who may read and do what.
 
 **Backups** to a folder of your choice are encrypted, with a key file you keep apart.
 
@@ -43,4 +45,11 @@ Only the latest release candidate is looked after. ResearchBase does not update 
 - **Another program running as you on the same computer.** Such a program can read your library's files directly, and the connection file of AI applications; ResearchBase cannot keep it out.
 - **What an AI application or a cloud model does with what it read.** That is under that service's terms.
 - **A server you or your group run.** Its operator can read what members send to it, apart from what each member keeps only on their computer.
+- **In a group in a shared folder** (trusted shared-folder mode), there is no server to refuse a change:
+  - anyone who has the folder and a member's computer can read what that member reads;
+  - roles, removals and restricted projects are judged by every computer, but a rule that only the writing computer can keep (that a comment is changed only by its author, say) does not hold against a computer altered to ignore it, though its changes are signed and attributed;
+  - removing someone does not take back what their computers already received, nor their access to the folder: stop sharing it with them in the provider too;
+  - the recovery code cannot be changed, and whoever learns it controls the group's ownership.
+
+  The full list is under *Limits* in [SHARED_FOLDER_GROUPS.md](SHARED_FOLDER_GROUPS.md). Choose a group on a server when you need a server's check of every change.
 - **Unsigned packages.** ResearchBase is not signed yet: compare each download with `SHA256SUMS.txt` from the release page before the first start ([INSTALL.md](INSTALL.md)).

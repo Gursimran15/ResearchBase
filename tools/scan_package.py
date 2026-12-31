@@ -21,7 +21,17 @@ fails on:
 - private material, as `check_project.py` recognises it: terms of the private term list, exact copies and runs of
   words of the private files. Like that checker, it reads those files mechanically and prints neither their names
   nor their text. The term list may be the file named by RB_PRIVATE_TERMS_FILE outside the repository (D-145); a list
-  that is set but cannot be used fails the scan, with or without `--strict` (review R5-6i-01).
+  that is set but cannot be used fails the scan, with or without `--strict` (review R5-6i-01);
+- an identifier the owner withholds from public versions (REQ-REL-08), whose salted hash is in
+  `tools/public/withheld.txt` (see `tools/withheld.py`): in text, in entry and file names (a name that holds one is
+  shown as `[a file whose name is withheld]`), in the archive's binary entries, and inside archives, base64 and
+  compressed PDF streams (an archive or stream that cannot be read completely fails the scan). A list
+  that is there but cannot be used fails the scan, with or without `--strict`. The list is never public, so in a public
+  clone (the release workflow) it is missing: that is a warning that the check did not run, and a failure with
+  `--strict`, which the release evidence of this repository uses. With `--strict`, every entry of the list must also
+  match one of this repository's never-public files at HEAD, or the scan fails (an entry that matches nothing searches
+  for nothing; see `canary` in `tools/withheld.py`). The snapshot itself is refused without the list
+  (`make_snapshot.py`).
 
 Each run says how many private files and terms it had and how many identity names it searched, and warns when it had
 none: a PASS on a computer without the private folder did not run those checks (review M17-04). With `--strict`, a
@@ -30,7 +40,8 @@ a note instead when a term list was read and there are no private files here, th
 
 Not checked: the content of Electron's other binaries (`.dll`, `.pak`, `.bin`, `.dat` and the like, from Electron's
 release; the packaging script edits only the executable's metadata and fuses), files with a NUL in their first 8 KB
-other than the executable, UTF-16 text without a byte-order mark, and text inside PDFs and images.
+other than the executable, UTF-16 text without a byte-order mark, and text inside PDFs and images (but for the withheld
+identifiers, which are searched for in the archive's binary entries as `tools/withheld.py` says).
 """
 from __future__ import annotations
 
@@ -47,6 +58,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_project as cp  # noqa: E402
+import withheld  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 # What electron/package.mjs stages into the archive.
@@ -80,6 +92,9 @@ class Report:
     # Which term lists were read, by label, never by an outside path (D-145).
     term_sources: list[str] = field(default_factory=list)
     identity_names: int = 0
+    # How many withheld identifiers were searched for (REQ-REL-08), and whether the list was not there at all.
+    withheld_entries: int = 0
+    withheld_missing: bool = False
     # The Git user name and email found in the scanning repository's configuration, or None when the names were given.
     git_names: int | None = None
 
@@ -181,8 +196,11 @@ def git_identity(root: Path) -> list[Name]:
     return out
 
 
-def scan_text(label: str, text: str, private: cp.Private, identity: list[Name], report: Report) -> None:
+def scan_text(label: str, text: str, private: cp.Private, identity: list[Name], report: Report,
+              held: withheld.Withheld) -> None:
     patterns = [(n.source, n.text_pattern()) for n in identity]
+    for number, kind in held.find(text):
+        report.problems.append(f"{label}:{number}: contains {withheld.describe(kind)}")
     for number, line in enumerate(text.splitlines(), 1):
         if any(p.search(line) for p in cp.SECRET_PATTERNS):
             report.problems.append(f"{label}:{number}: looks like a credential")
@@ -213,17 +231,38 @@ def scan_executable(label: str, blob: bytes, identity: list[Name], report: Repor
         report.problems.append(f"{label}: an absolute path into a home folder")
 
 
-def scan_blob(label: str, blob: bytes, private: cp.Private, identity: list[Name], report: Report) -> None:
+def scan_blob(label: str, blob: bytes, private: cp.Private, identity: list[Name], report: Report,
+              held: withheld.Withheld, name: str | None = None) -> None:
+    """`name` is the file's real name when `label` hides it: it decides whether the file is binary."""
     import hashlib
     if private.hashes and hashlib.sha256(blob).hexdigest() in private.hashes:
         report.problems.append(f"{label}: identical to a private reference file")
-    if is_binary(label, blob):
+    if is_binary(name or label, blob):
+        for kind in held.find_bytes(blob):
+            report.problems.append(f"{label}: contains {withheld.describe(kind)}")
         return
     report.scanned += 1
-    scan_text(label, cp.decode(blob)[0], private, identity, report)
+    for kind in held.find_inside(blob):
+        report.problems.append(f"{label}: contains {withheld.describe(kind)}")
+    scan_text(label, cp.decode(blob)[0], private, identity, report, held)
 
 
-def scan(package: Path, root: Path = ROOT, identity: list[Name | str] | None = None) -> Report:
+def named(label: str, held: withheld.Withheld, report: Report) -> str:
+    """The label to report a file by: the hidden one, with a finding, when its name holds a withheld identifier (as
+    make_snapshot.py does)."""
+    kinds = sorted({k for _, k in held.find(label)})
+    for kind in kinds:
+        report.problems.append(f"{cp.HIDDEN}: the name holds {withheld.describe(kind)}")
+    return cp.HIDDEN if kinds else label
+
+
+# The canary's answer for a repository and a list, worked out once per run (it reads every never-public file).
+_CANARY: dict[tuple[str, tuple[tuple[str, str], ...]], str | None] = {}
+
+
+def scan(package: Path, root: Path = ROOT, identity: list[Name | str] | None = None, canary: bool = False) -> Report:
+    """One package. With `canary` (the --strict run), the list's entries are checked against the never-public files of
+    the repository at `root` (its HEAD) too."""
     report = Report()
     auto = identity is None
     private = cp.Private(root)
@@ -235,6 +274,18 @@ def scan(package: Path, root: Path = ROOT, identity: list[Name | str] | None = N
     # review R5-6i-01). Only its label and the kind of problem are said.
     if private.term_list_problem:
         report.problems.append(f"{private.term_list_source} {private.term_list_problem}: the term check cannot run")
+    # The owner's withheld identifiers (REQ-REL-08): a list that cannot be used fails the scan, never skipped.
+    held = withheld.load(root)
+    if held.problem and not held.missing:
+        report.problems.append(held.problem)
+    elif canary and not held.problem:
+        key = (str(root.resolve()), tuple(held.order))
+        if key not in _CANARY:
+            _CANARY[key] = withheld.canary(held, root, "HEAD")
+        if _CANARY[key]:
+            report.problems.append(_CANARY[key])
+    report.withheld_missing = held.missing
+    report.withheld_entries = held.entries
     if auto:
         report.git_names = sum(1 for n in identity if n.source.startswith("Git"))
     archive = package / "resources" / "app.asar"
@@ -250,38 +301,40 @@ def scan(package: Path, root: Path = ROOT, identity: list[Name | str] | None = N
         return report
     for name, blob in entries:
         report.entries += 1
+        label = named(f"app.asar/{name}", held, report)
         if not any(fnmatch.fnmatchcase(name, p) for p in ALLOWED):
-            report.problems.append(f"app.asar/{name}: not staged by the packaging script")
+            report.problems.append(f"{label}: not staged by the packaging script")
         if forbidden(name):
-            report.problems.append(f"app.asar/{name}: must not ship")
+            report.problems.append(f"{label}: must not ship")
         if blob is None:
-            report.problems.append(f"app.asar/{name}: kept outside the archive")
+            report.problems.append(f"{label}: kept outside the archive")
             continue
         if len(blob) > MAX_ENTRY:
-            report.problems.append(f"app.asar/{name}: too large to scan")
+            report.problems.append(f"{label}: too large to scan")
             continue
-        scan_blob(f"app.asar/{name}", blob, private, identity, report)
+        scan_blob(label, blob, private, identity, report, held, name)
     # Files beside the executable, judged by name as archive entries are; then by content, except Electron's binaries.
     for path in sorted(p for p in package.rglob("*") if p.is_file()):
         rel = path.relative_to(package).as_posix()
         if path == archive:
             continue
+        label = named(rel, held, report)
         if forbidden(rel):
-            report.problems.append(f"{rel}: must not ship")
+            report.problems.append(f"{label}: must not ship")
         if rel.lower().endswith((".asar",)):
-            report.problems.append(f"{rel}: another archive")
+            report.problems.append(f"{label}: another archive")
             continue
         if is_executable(package, path):
-            scan_executable(rel, path.read_bytes(), identity, report)
+            scan_executable(label, path.read_bytes(), identity, report)
             continue
         with path.open("rb") as f:
             head = f.read(8192)
         if is_binary(rel, head):
             continue
         if path.stat().st_size > MAX_ENTRY:
-            report.problems.append(f"{rel}: too large to scan")
+            report.problems.append(f"{label}: too large to scan")
             continue
-        scan_blob(rel, path.read_bytes(), private, identity, report)
+        scan_blob(label, path.read_bytes(), private, identity, report, held, rel)
     return report
 
 
@@ -312,7 +365,7 @@ def main(argv: list[str] | None = None) -> int:
     scrub = cp.scrubber(ROOT)
     failed = False
     for package in packages:
-        report = scan(package)
+        report = scan(package, canary=strict)
         shown = package.name if not args else args[0]
         warnings = []
         # Each warning says what did not run: terms come from a term list, copies and runs of words from private files.
@@ -325,6 +378,8 @@ def main(argv: list[str] | None = None) -> int:
         if not report.private_files:
             (notes if report.private_terms else warnings).append(
                 "no private files in references/private/ on this computer: the copy and word-run checks did not run")
+        if report.withheld_missing:
+            warnings.append(f"no withheld-identifier list ({withheld.LIST}, never public): the check did not run")
         if not report.identity_names:
             warnings.append("no identity name found (Git user, account, computer): the identity check did not run")
         elif report.git_names == 0:
@@ -336,7 +391,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[{status}] {scrub(shown)}: {report.entries} archive entries, {report.scanned} text files scanned; "
               f"{report.private_files} private files and {report.private_terms} private terms compared"
               + (f" (from {' and '.join(report.term_sources)})" if report.term_sources else "") + "; "
-              f"{report.identity_names} identity names searched; "
+              f"{report.identity_names} identity names searched; {report.withheld_entries} withheld identifiers searched; "
               "Electron's other binaries, text inside PDFs and images are not checked")
         for w in warnings:
             print(f"  {'FAIL' if strict else 'WARN'} {w}")

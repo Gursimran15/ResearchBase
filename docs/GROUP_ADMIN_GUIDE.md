@@ -1,5 +1,7 @@
 # Running a research group
 
+This guide is for a group **on a server**. A group can also work without any server, through a folder that Google Drive, OneDrive, SharePoint, another synchronized folder or a network folder shares between its computers: see [SHARED_FOLDER_GROUPS.md](SHARED_FOLDER_GROUPS.md), which also says when a server is the better choice.
+
 Two jobs, often done by one person: the **operator** runs the server, and an **administrator** runs the group in ResearchBase.
 
 ## The operator

@@ -11,7 +11,11 @@ import { nearestInColumn, startBeside, type Placed } from './nearest';
  *   (`TextLayerBuilder`, Apache 2.0), without which ResearchBase draws its pages;
  * - nothing outside the pages can be selected (`paper-selecting`, pdf.css);
  * - over empty space the selection goes to the nearest line of its own column (`nearestInColumn`);
- * - one that begins beside a line begins at that line (`startBeside`), not at the end of the page.
+ * - one that begins beside a line begins at that line (`startBeside`), not at the end of the page;
+ * - a selection being made is never dragged away as text. When the first movement crosses empty space, the selection
+ *   taken to the nearest line already covers the place pressed, and Chromium then starts dragging that text instead:
+ *   the release never arrives and nothing can be marked (Run 6, REQ-RDR-14: a running head dragged into a figure).
+ *   Dragging text that was selected before the press stays possible.
  */
 const ends = new Map<HTMLElement, HTMLElement>();
 let stop: AbortController | null = null;
@@ -24,6 +28,8 @@ let drag: {
   anchor: { node: Node; offset: number } | null;
   /** The piece of text the mouse was last on, or was taken to: beyond the window the browser goes on by itself. */
   last: { layer: HTMLElement; item: number } | null;
+  /** The press was not on selected text: this gesture makes a selection, so it drags nothing (R6-5-01). */
+  fresh: boolean;
 } | null = null;
 
 const rest = (end: HTMLElement, layer: HTMLElement) => {
@@ -36,9 +42,15 @@ const finish = () => {
   document.documentElement.classList.remove('paper-selecting');
 };
 
+/**
+ * While a press lasts, a page the selection reaches has its end marker over the whole page, so a movement over empty
+ * space keeps the selection rather than letting it jump. Outside a press the marker rests. Before, a selection change with
+ * no press and no release after it (shown with a selection made by script) left the marker over the page, where it took
+ * the next press beside the text, and that press began no selection at all (R6-5b scenario 5, R6-5c-03).
+ */
 function follow(): void {
   const sel = document.getSelection();
-  const ranges = sel ? Array.from({ length: sel.rangeCount }, (_, i) => sel.getRangeAt(i)).filter((r) => drag || !r.collapsed) : [];
+  const ranges = sel && drag ? Array.from({ length: sel.rangeCount }, (_, i) => sel.getRangeAt(i)) : [];
   for (const [layer, end] of ends) {
     if (ranges.some((r) => r.intersectsNode(layer))) layer.classList.add('selecting');
     else rest(end, layer);
@@ -117,6 +129,29 @@ function reach(e: PointerEvent): void {
   was.item = to.item;
 }
 
+/**
+ * Whether a press is on the text selected now: a press there may drag that text; anywhere else it begins a selection
+ * (R6-5-01). Only the selected part of the piece of text pressed counts: a selection's own rectangles also include the
+ * boxes of whole elements it contains, such as a page's canvas when it runs from one page into the next (R6-5b-01), and a
+ * rectangle of no width or height is no place at all.
+ */
+function onSelected(e: PointerEvent): boolean {
+  const sel = document.getSelection();
+  if (!sel || sel.isCollapsed || !onText(e)) return false;
+  const piece = e.target as Element;
+  const own = document.createRange();
+  own.selectNodeContents(piece);
+  for (let i = 0; i < sel.rangeCount; i++) {
+    const r = sel.getRangeAt(i);
+    if (r.compareBoundaryPoints(Range.END_TO_START, own) >= 0 || r.compareBoundaryPoints(Range.START_TO_END, own) <= 0) continue;
+    const part = own.cloneRange();
+    if (r.compareBoundaryPoints(Range.START_TO_START, own) > 0) part.setStart(r.startContainer, r.startOffset);
+    if (r.compareBoundaryPoints(Range.END_TO_END, own) < 0) part.setEnd(r.endContainer, r.endOffset);
+    for (const b of part.getClientRects()) if (b.width > 0 && b.height > 0 && e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom) return true;
+  }
+  return false;
+}
+
 /** Watches a drawn text layer until the returned function is called. */
 export function watchSelecting(layer: HTMLElement): () => void {
   const end = document.createElement('div');
@@ -133,12 +168,13 @@ export function watchSelecting(layer: HTMLElement): () => void {
       if (!layer) return;
       const o = layer.getBoundingClientRect();
       // Shift extends the selection there is; it does not begin one.
-      drag = { places: new Map(), anchor: null, last: pieceAt(e.target as Element), beside: onText(e) || e.shiftKey || turned(layer) ? null : { layer, x: e.clientX - o.left, y: e.clientY - o.top } };
+      drag = { fresh: !onSelected(e), places: new Map(), anchor: null, last: pieceAt(e.target as Element), beside: onText(e) || e.shiftKey || turned(layer) ? null : { layer, x: e.clientX - o.left, y: e.clientY - o.top } };
       document.documentElement.classList.add('paper-selecting');
     });
     on('pointermove', move);
     on('pointerup', (e) => { move(e); finish(); });
     on('pointercancel', finish);
+    document.addEventListener('dragstart', (e) => { if (drag?.fresh) e.preventDefault(); }, { signal, capture: true });
     window.addEventListener('blur', finish, { signal });
     document.addEventListener('keyup', () => { if (!drag) finish(); }, { signal });
     document.addEventListener('selectionchange', follow, { signal });

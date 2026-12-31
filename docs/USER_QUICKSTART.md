@@ -1,6 +1,6 @@
 # Quickstart: what to click
 
-For version 1.0.0-rc.5. Names in *italics* are what you see on the screen. The full guide, also inside the application under *Help*: [USER_GUIDE.md](USER_GUIDE.md). Each section says how it was checked:
+For version 1.0.0-rc.6. Names in *italics* are what you see on the screen. The full guide, also inside the application under *Help*: [USER_GUIDE.md](USER_GUIDE.md). Each section says how it was checked:
 
 - **Window test:** an automated test does it in the real application, built from the same code; the test file is named.
 - **Stand-in:** the same, with a program on the same computer answering in place of the outside service.
@@ -90,7 +90,17 @@ In Zotero: *Settings › Advanced*, tick *Allow other applications on this compu
 
 ## Groups
 
-### Join (Stand-in: `groups.spec.ts`, `groupKeys.spec.ts`)
+A group works through a folder your storage provider already shares (no server), or through a group server. You can be in groups of both kinds.
+
+### A group in a shared folder (Window tests with a stand-in for the provider: `folderGroups.spec.ts`, `folderScenario.spec.ts`)
+
+- **Create:** make a new, empty folder in Google Drive, OneDrive, a SharePoint library you sync, another synchronized folder or a network folder. *Sync and storage › Create a group in a shared folder*, choose your provider, the group's name and yours, *Choose the folder and create*. Keep the recovery code it shows, on paper. Share the folder with each person in your provider, with edit access, then *Make an invitation* and send the code (`rbg1.…`) by email or chat.
+- **Join:** accept the shared folder in your provider so that it is on your computer and available offline. *Sync and storage › Join a group in a shared folder*, paste the code, type your name, *Choose the folder and ask to join*, and read the check code to the person who invited you, by phone or in person. They approve you under *Requests to join…*.
+- **Another computer of yours:** on a computer already in the group, *Add another of my computers…* › *Make a code for my other computer*. On the new one, *Join a group in a shared folder* with that code: it joins as you, not as a new member. Approve it under *Requests to join…* with the check code it shows.
+
+This is **trusted shared-folder mode**: each computer checks what the others wrote, and anyone who has the folder and a member's computer can read what that member reads. Every step, each provider, and the limits: [SHARED_FOLDER_GROUPS.md](SHARED_FOLDER_GROUPS.md). No test has used Google Drive, OneDrive or SharePoint themselves yet.
+
+### Join a group on a server (Stand-in: `groups.spec.ts`, `groupKeys.spec.ts`)
 
 *Sync and storage › Join with an invitation*, paste the link, *Continue*, and check the server's name with the person who gave it. Then one of two things happens, depending on the server:
 

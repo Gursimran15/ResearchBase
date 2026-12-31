@@ -86,10 +86,12 @@ export function GroupFilesDialog({ core, group, view, paper, onClose }: { core: 
   /** Under “metadata only” a file comes only when it is asked for by name. */
   const asks = keep?.residency === 'metadata';
   const into = projects.filter((p) => mayShareFiles(p.role) && paper.places.some((x) => x.projectId === p.id));
+  // A group in a shared folder (ADR 0062 §8.3) has no server: the same steps, told as they are there.
+  const inFolder = group.folder !== undefined;
   return (
     <Dialog title={`Files of “${paper.title || 'Untitled paper'}”`} size="lg" onClose={onClose} footer={<button type="button" className="btn" onClick={onClose}>Close</button>}>
       <div className="stack-lg">
-        <p className="small" role="status">{note || (files || problem ? '' : 'Asking the group’s server…')}</p>
+        <p className="small" role="status">{note || (files || problem ? '' : inFolder ? 'Looking in the group folder…' : 'Asking the group’s server…')}</p>
         {problem && <div className="callout callout-warn small" role="alert">{problem}</div>}
         {transfers.map((t) => (
           <div key={t.id} className="row-wrap small">
@@ -100,8 +102,8 @@ export function GroupFilesDialog({ core, group, view, paper, onClose }: { core: 
         {files && (
           <section aria-labelledby="gf-files">
             <h3 id="gf-files">Files shared in the group</h3>
-            {!files.asked && <p className="small muted">As the server last listed them. Files not on this computer can be read once the group server is reached again.</p>}
-            {files.versions.length > 0 && <p className="small muted">{keep && `On this computer: ${keepText(keep)} `}{keep && (asks || keep.residency === 'online-only') ? 'A file you open is not kept here afterwards. ' : ''}The group’s server records who fetches a file.</p>}
+            {!files.asked && <p className="small muted">{inFolder ? 'As last listed here. Files not on this computer can be read once the group folder can be read again.' : 'As the server last listed them. Files not on this computer can be read once the group server is reached again.'}</p>}
+            {files.versions.length > 0 && <p className="small muted">{keep && `On this computer: ${keepText(keep)} `}{keep && (asks || keep.residency === 'online-only') ? 'A file you open is not kept here afterwards. ' : ''}{inFolder ? 'Files are encrypted in the group folder; nobody records who opens them.' : 'The group’s server records who fetches a file.'}</p>}
             {files.versions.length === 0 && <p className="muted">There is no file you can open.</p>}
             <ul className="stack" aria-label="Files" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
               {files.versions.map((v) => (
@@ -110,7 +112,7 @@ export function GroupFilesDialog({ core, group, view, paper, onClose }: { core: 
                     <strong>{v.fileName}</strong>
                     <span className="small muted">{[v.label, v.kind === 'supplement' ? 'supplement' : '', size(v.size)].filter(Boolean).join(' · ')}</span>
                     {v.here && <Pill tone="ok">Kept on this computer</Pill>}
-                    {v.kind === 'pdf' && <button type="button" className="btn btn-sm btn-primary" aria-label={`${asks && !v.here ? 'Download and read' : 'Read'} ${v.fileName}`} title={!busy && !files.asked && !v.here ? 'The group server cannot be reached now, and this file is not on this computer.' : undefined} disabled={busy || (!files.asked && !v.here)} onClick={() => read(v)}>{asks && !v.here ? 'Download and read' : 'Read'}</button>}
+                    {v.kind === 'pdf' && <button type="button" className="btn btn-sm btn-primary" aria-label={`${asks && !v.here ? 'Download and read' : 'Read'} ${v.fileName}`} title={!busy && !files.asked && !v.here ? (inFolder ? 'The group folder cannot be read now, and this file is not on this computer.' : 'The group server cannot be reached now, and this file is not on this computer.') : undefined} disabled={busy || (!files.asked && !v.here)} onClick={() => read(v)}>{asks && !v.here ? 'Download and read' : 'Read'}</button>}
                     <button type="button" className="btn btn-sm" disabled={busy || (!files.asked && !v.here)} onClick={() => save(v)}>Save a copy…</button>
                   </div>
                   {v.grants.map((g) => (
@@ -124,16 +126,16 @@ export function GroupFilesDialog({ core, group, view, paper, onClose }: { core: 
             </ul>
             {files.usage && (
               <p className={`small ${files.usage.warning ? '' : 'muted'}`}>
-                The group uses {size(files.usage.usedBytes)} of the server’s {size(files.usage.quotaBytes)}{files.usage.reservedBytes > 0 ? `; ${size(files.usage.reservedBytes)} are kept free for files being sent` : ''}.
+                {files.usage.quotaBytes === 0 ? `The group’s files take ${size(files.usage.usedBytes)} in the shared folder, counted against your storage provider’s space.` : <>The group uses {size(files.usage.usedBytes)} of the server’s {size(files.usage.quotaBytes)}{files.usage.reservedBytes > 0 ? `; ${size(files.usage.reservedBytes)} are kept free for files being sent` : ''}.</>}
                 {files.usage.warning && ' The server’s storage is at least 70 % full: tell the person who runs it.'}
               </p>
             )}
           </section>
         )}
-        {into.length > 0 && paper.unsent && <p className="small">To share a file, exchange with the group first: this paper has changes the server does not have yet.</p>}
+        {into.length > 0 && paper.unsent && <p className="small">To share a file, exchange with the group first: this paper has changes {inFolder ? 'not yet written to the group folder' : 'the server does not have yet'}.</p>}
         {into.length > 0 && !paper.unsent && (
           <ShareForm
-            paper={paper} projects={into} busy={busy}
+            paper={paper} projects={into} busy={busy} inFolder={inFolder}
             onShare={(versionId, o) => void run(async () => {
               const r: GroupShareResult = await core.groupShareVersion(ws, versionId, o);
               if (!r.shared) throw new Error(r.explanation);
@@ -144,14 +146,16 @@ export function GroupFilesDialog({ core, group, view, paper, onClose }: { core: 
       </div>
       {sure && (
         <Confirm title={`Withdraw ${sure.fileName} from ${sure.project}?`} action="Withdraw the file" busy={busy} problem={null} onClose={() => setSure(null)} onYes={() => { const { grantId } = sure; setSure(null); void run(async () => { await core.groupWithdrawGrant(ws, grantId); return 'The file was withdrawn.'; }, true); }}>
-          Members of the project can no longer get it from the server. Copies they saved cannot be taken back. Your own file is not touched.
+          {inFolder
+            ? 'Members of the project can no longer open it from the group folder. Copies they saved, and the encrypted copy members already received, cannot be taken back. Your own file is not touched.'
+            : 'Members of the project can no longer get it from the server. Copies they saved cannot be taken back. Your own file is not touched.'}
         </Confirm>
       )}
     </Dialog>
   );
 }
 
-function ShareForm({ paper, projects, busy, onShare }: { paper: GroupPaper; projects: readonly GroupProject[]; busy: boolean; onShare: (versionId: Id, o: ShareFileInput) => void }) {
+function ShareForm({ paper, projects, busy, onShare, inFolder = false }: { paper: GroupPaper; projects: readonly GroupProject[]; busy: boolean; onShare: (versionId: Id, o: ShareFileInput) => void; inFolder?: boolean }) {
   const snap = useSnap();
   /** The person's own files that are on this computer, those of the same paper first. */
   const own = useMemo(() => {
@@ -212,7 +216,7 @@ function ShareForm({ paper, projects, busy, onShare }: { paper: GroupPaper; proj
               <input className="input" maxLength={200} value={licence} onChange={(e) => { setLicence(e.target.value); setConfirmed(false); }} />
             </label>
           )}
-          {unpublished && <label className="check"><input type="checkbox" checked={approved} onChange={(e) => { setApproved(e.target.checked); setConfirmed(false); }} /> <span>This work is unpublished. My institution approved storing it on the group’s server.</span></label>}
+          {unpublished && <label className="check"><input type="checkbox" checked={approved} onChange={(e) => { setApproved(e.target.checked); setConfirmed(false); }} /> <span>This work is unpublished. My institution approved storing it {inFolder ? 'in the group’s shared folder at our storage provider' : 'on the group’s server'}.</span></label>}
           <div className={`callout small ${decision.share === 'file' ? 'callout-ok' : 'callout-info'}`} role="status">{decision.explanation}</div>
           {asks && <label className="check"><input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} /> <span>I confirm that passing this file on to the members of {project.name} is permitted.</span></label>}
           <div className="row-wrap">

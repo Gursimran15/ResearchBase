@@ -1,5 +1,6 @@
 import { syntheticPdf, tempDir } from '../testing';
-import { LocalCore } from './localCore';
+import { LocalCore, RefusedError } from './localCore';
+import { GroupError } from '../folder/group';
 import { dispatch, RPC_METHODS } from './rpc';
 
 let t: ReturnType<typeof tempDir>;
@@ -349,5 +350,76 @@ describe('rpc dispatch of the lookup and Zotero commands (review M9-09, D-55)', 
     expect(await call('writtenRecords', ['not an id'])).toMatchObject({ ok: false, error: { code: 'invalid' } });
     expect(await call('writtenRecords')).toMatchObject({ ok: false, error: { code: 'invalid' } });
     expect(await call('paperSources', 'not an id')).toMatchObject({ ok: false, error: { code: 'invalid' } });
+  });
+
+  it('a refusal carries its short code to the window, beside its words (R6-3b-15)', async () => {
+    core.folderGroupProjectMember = async () => { throw new RefusedError('Not yet: this computer cannot read some changes that may be theirs.', undefined, 'not-read-yet'); };
+    expect(await call('folderGroupProjectMember', 'ws-1', 'scope-1', 'p-1', false)).toMatchObject({ ok: false, error: { code: 'refused', reason: 'not-read-yet', message: expect.stringMatching(/^Not yet/) } });
+    core.folderGroupProjectMember = async () => { throw new RefusedError('Refused without a code.'); };
+    const plain = await call('folderGroupProjectMember', 'ws-1', 'scope-1', 'p-1', false);
+    expect(plain).toMatchObject({ ok: false, error: { code: 'refused' } });
+    expect((plain as { error: Record<string, unknown> }).error).not.toHaveProperty('reason');
+  });
+
+  it('a request to join carries whether its invitation was already used, through the core\u2019s mapping (R6-3c-04)', async () => {
+    const listed = [
+      { file: 'f1', id: 'req-1', invitation: 'i1', name: 'Grace', device: 'd1', role: 'member', admitted: false, spent: false },
+      { file: 'f2', id: 'req-2', invitation: 'i1', name: 'Mallory', device: 'd2', role: 'member', admitted: false, spent: true },
+    ];
+    // The folder groups' own answer stands in for the folder; the mapping and the call are the core's.
+    (core as unknown as { folderGroups: (f: (g: { requests: () => Promise<typeof listed> }) => Promise<unknown>) => Promise<unknown> }).folderGroups = (f) => f({ requests: async () => listed });
+    expect(await call('folderGroupRequests', 'ws-1')).toMatchObject({ ok: true, value: [
+      { id: 'req-1', name: 'Grace', role: 'member', admitted: false, spent: false },
+      { id: 'req-2', name: 'Mallory', role: 'member', admitted: false, spent: true },
+    ] });
+  });
+
+  it('removing a folder group that still owes the person their notes is refused in its own words (R6-3c-05)', async () => {
+    const said = 'What you wrote about papers of this group could not be moved to your library. Start ResearchBase again and then remove the group.';
+    // The groups of this computer stand in; the translation and the call are the core's.
+    (core as unknown as { groupsHere: unknown }).groupsHere = { close: () => undefined, remove: async () => { throw new GroupError('not-removable', said); } };
+    expect(await call('groupRemove', 'folder-1', false)).toMatchObject({ ok: false, error: { code: 'refused', message: said, reason: 'not-removable' } });
+    // A flow's short note is told by its code.
+    (core as unknown as { groupsHere: unknown }).groupsHere = { close: () => undefined, remove: async () => { throw new GroupError('no-authority', 'this device cannot remove anyone'); } };
+    expect(await call('groupRemove', 'folder-1', false)).toMatchObject({ ok: false, error: { code: 'refused', message: expect.stringMatching(/^Only the group\u2019s owner/) } });
+  });
+
+  it('without the system\u2019s protection, creating, joining or recovering a folder group is refused in plain words before any folder is chosen (R6-6b-01)', async () => {
+    const chosen = vi.fn(async () => 'C:/folder');
+    (core as unknown as { chooseGroupFolder: unknown }).chooseGroupFolder = chosen;
+    const made = vi.fn(async () => { throw Object.assign(new Error('This computer could not do that.'), { code: 'no-protection' }); });
+    (core as unknown as { groupsHere: unknown }).groupsHere = { close: () => undefined, folders: { list: () => [], keysKept: async () => false, create: made, join: made, recover: made } };
+    const plain = { ok: false, error: { code: 'refused', message: expect.stringMatching(/^This computer cannot keep a group\u2019s keys safely: .* is not available here\. Set it up, or use a computer where it is\. Nothing was changed\.$/) } };
+    expect(await call('folderGroupCreate', 'Reading group', 'Ada')).toMatchObject(plain);
+    expect(await call('folderGroupJoin', 'rbg1.x', 'Grace')).toMatchObject(plain);
+    expect(await call('folderGroupRecover', 'code', 'Ada')).toMatchObject(plain);
+    expect(chosen).not.toHaveBeenCalled();
+    expect(made).not.toHaveBeenCalled();
+    // Should the protection go away after the question, the host's refusal is told in the same words, not as a fault.
+    (core as unknown as { groupsHere: unknown }).groupsHere = { close: () => undefined, folders: { list: () => [], keysKept: async () => true, create: made, join: made, recover: made } };
+    expect(await call('folderGroupCreate', 'Reading group', 'Ada')).toMatchObject(plain);
+    expect(chosen).toHaveBeenCalledTimes(1);
+  });
+
+  it('on a computer that already keeps a folder group\u2019s keys, a locked protection is told as locked, with unlocking as the remedy (R6-7-10)', async () => {
+    const chosen = vi.fn(async () => 'C:/folder');
+    (core as unknown as { chooseGroupFolder: unknown }).chooseGroupFolder = chosen;
+    const locked = vi.fn(async () => { throw Object.assign(new Error('This computer could not do that.'), { code: 'no-protection' }); });
+    (core as unknown as { groupsHere: unknown }).groupsHere = { close: () => undefined, folders: { list: () => [{ workspaceId: 'folder-1' }], keysKept: async () => false, create: locked, invite: locked } };
+    const unlock = { ok: false, error: { code: 'refused', message: expect.stringMatching(/^This computer\u2019s keys for groups in a shared folder are kept with .*, which is not available now\. Unlock it, or sign in to this computer as you usually do, then start ResearchBase again\. Nothing was changed\.$/) } };
+    // An invitation in the group already here, refused by the keys' host: locked, not missing.
+    expect(await call('folderGroupInvite', 'folder-1', 'member')).toMatchObject(unlock);
+    // A second group, asked before the folder dialog: the same words, and no folder chosen.
+    expect(await call('folderGroupCreate', 'Another group', 'Ada')).toMatchObject(unlock);
+    expect(chosen).not.toHaveBeenCalled();
+  });
+
+  it('a cut refused for changes in a project this computer is not in reaches the window with its code and the core\u2019s words (R6-4h-05)', async () => {
+    const said = 'One change that may be theirs is in a restricted project this computer is not in. Its keys come only to the project\u2019s members, so waiting does not help.';
+    (core as unknown as { groupsHere: unknown }).groupsHere = { close: () => undefined, folders: { removeComputer: async () => { throw new GroupError('not-in-project', said); } } };
+    expect(await call('folderGroupRemoveComputer', 'folder-1', 'device-1', false, false)).toMatchObject({ ok: false, error: { code: 'refused', reason: 'not-in-project', message: said } });
+    // A short note under the same code is told in the core's own words, which name the way that always exists.
+    (core as unknown as { groupsHere: unknown }).groupsHere = { close: () => undefined, folders: { removeComputer: async () => { throw new GroupError('not-in-project', 'outside'); } } };
+    expect(await call('folderGroupRemoveComputer', 'folder-1', 'device-1', false, false)).toMatchObject({ ok: false, error: { code: 'refused', reason: 'not-in-project', message: expect.stringMatching(/add yourself in Restricted projects to the restricted projects they are in and you are not/) } });
   });
 });

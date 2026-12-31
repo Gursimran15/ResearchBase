@@ -1,6 +1,6 @@
 # Install ResearchBase
 
-Download from the release page, <https://github.com/Gursimran15/ResearchBase/releases>: the file for your system and `SHA256SUMS.txt`. Version 1.0.0-rc.5 is a **release candidate**: try it with papers you also keep elsewhere. No account is needed, at GitHub or anywhere else, to download, install or use it.
+Download from the release page, <https://github.com/Gursimran15/ResearchBase/releases>: the file for your system and `SHA256SUMS.txt`. Version 1.0.0-rc.6 is a **release candidate**: try it with papers you also keep elsewhere. No account is needed, at GitHub or anywhere else, to download, install or use it.
 
 **Nothing is signed.** A signature costs money each year, and ResearchBase has none yet. So each system warns before the first start, as described below. Compare the file's SHA-256 with `SHA256SUMS.txt` before you go past that warning; that is how you know the file is the one GitHub built.
 
@@ -13,7 +13,7 @@ Each package is built by GitHub from the public repository. On each system, a ch
 1. Start it. Windows may say that the publisher is unknown. Compare the file's SHA-256 with `SHA256SUMS.txt` first, then choose *More info › Run anyway*:
 
    ```powershell
-   Get-FileHash .\ResearchBase-1.0.0-rc.5-windows-x64-setup.exe
+   Get-FileHash .\ResearchBase-1.0.0-rc.6-windows-x64-setup.exe
    ```
 
 2. It installs for your account only and needs no administrator. The application goes to `%LOCALAPPDATA%\Programs\ResearchBase`. There is no choice of folder. Another one can be given on the command line (`/D=C:\Apps\ResearchBase`, as the last word); it must be new or empty, because uninstalling removes the whole folder.
@@ -33,13 +33,13 @@ Built on GitHub's Ubuntu machines; each package unpacks to exactly the files the
 First compare the file's SHA-256 with `SHA256SUMS.txt`:
 
 ```sh
-sha256sum ResearchBase-1.0.0-rc.5-linux-amd64.deb
+sha256sum ResearchBase-1.0.0-rc.6-linux-amd64.deb
 ```
 
 **Debian, Ubuntu and their relatives:** `ResearchBase-<version>-linux-amd64.deb`
 
 ```sh
-sudo apt install ./ResearchBase-1.0.0-rc.5-linux-amd64.deb
+sudo apt install ./ResearchBase-1.0.0-rc.6-linux-amd64.deb
 ```
 
 This puts the application in `/opt/ResearchBase`, a `researchbase` command on the path and an entry in the applications menu. It also sets up Chromium's sandbox, and on Ubuntu 24.04 and later its AppArmor profile. `sudo apt remove researchbase` removes it again and leaves your library.
@@ -47,19 +47,19 @@ This puts the application in `/opt/ResearchBase`, a `researchbase` command on th
 **Any other distribution, without installing:** `ResearchBase-<version>-linux-x86_64.AppImage`
 
 ```sh
-chmod +x ResearchBase-1.0.0-rc.5-linux-x86_64.AppImage
-./ResearchBase-1.0.0-rc.5-linux-x86_64.AppImage
+chmod +x ResearchBase-1.0.0-rc.6-linux-x86_64.AppImage
+./ResearchBase-1.0.0-rc.6-linux-x86_64.AppImage
 ```
 
 An AppImage needs FUSE 2 (`libfuse2`, on Ubuntu 24.04 `libfuse2t64`); without it, start it with `--appimage-extract-and-run`. On Ubuntu 24.04 and later the system may refuse its sandbox: use the `.deb` there, which brings the profile that allows it.
 
-**Keys and group joining need a keyring.** ResearchBase keeps tokens and the key of a group membership with the desktop's keyring (GNOME Keyring or KWallet), which every usual desktop has. Without one, for example in WSL or a bare window manager, it keeps them only until it closes: a sign-in or an AI key is asked for again after a restart, and joining a group without a sign-in provider is refused. ResearchBase says so each time.
+**Keys and group joining need a keyring.** ResearchBase keeps tokens and the key of a group membership with the desktop's keyring (GNOME Keyring or KWallet), which every usual desktop has. Without one, for example in WSL or a bare window manager, it keeps them only until it closes: a sign-in or an AI key is asked for again after a restart, and joining a group without a sign-in provider is refused. ResearchBase says so each time. This computer's keys for groups in a shared folder are kept with the same protection, and without a keyring a group in a shared folder can be neither created, joined nor recovered: ResearchBase says so before you choose a folder.
 
 ## macOS
 
 `ResearchBase-<version>-mac-arm64.dmg` is for Apple silicon (M1 and later), `-mac-x64.dmg` for Intel; each is also a `.zip`. Each is built on its own kind of Mac at GitHub: Apple silicon on `macos-latest`, Intel on `macos-15-intel`, GitHub's last Intel image, which GitHub keeps until autumn 2027. **Not installed on a Mac by hand yet.**
 
-1. Compare the SHA-256 with `SHA256SUMS.txt`: `shasum -a 256 ResearchBase-1.0.0-rc.5-mac-arm64.dmg`.
+1. Compare the SHA-256 with `SHA256SUMS.txt`: `shasum -a 256 ResearchBase-1.0.0-rc.6-mac-arm64.dmg`.
 2. Open the `.dmg` and drag ResearchBase to *Applications*.
 3. The application is not signed by a registered Apple developer, so macOS refuses to open it at first. Try to open it once, then choose *System Settings › Privacy & Security › Open Anyway*, and confirm. macOS remembers the choice.
 
@@ -118,7 +118,7 @@ tools/platforms/verify-package.sh            # the last commit
 tools/platforms/verify-package.sh --worktree # with your changes
 ```
 
-It builds the application and packages it. It then makes the AppImage and `.deb` on Linux, or the `.dmg` and `.zip` on macOS, and unpacks and compares each one, file by file. Last, it runs the window tests against the packaged application. It needs Node.js, Git and, on Linux, `dpkg-deb` and a display (or `xvfb-run` around it). It installs nothing, and it works in a new temporary folder whose path it prints.
+It builds the application and packages it. It then makes the AppImage and `.deb` on Linux, or the `.dmg` and `.zip` on macOS, and unpacks and compares each one, file by file. Last, it runs the window tests against the packaged application. It needs Node.js, Git and, on Linux, `dpkg-deb` and a display (or `xvfb-run -a -s "-screen 0 1920x1200x24"` around it: without that screen Xvfb's is 1280 × 1024, and the window tests expect the 1440 × 900 window a larger one gives). It installs nothing, and it works in a new temporary folder whose path it prints.
 
 On a computer without a Mac, the workflow *Platforms* in `.github/workflows/platforms.yml` runs the same script on GitHub's Linux and macOS machines, but only when someone starts it by hand.
 

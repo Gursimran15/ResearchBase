@@ -1,6 +1,6 @@
 /** The frozen object the preload exposes as `window.rb` in the desktop application (ADR 0008). */
 export interface RbBridge {
-  call(method: string, args: unknown[]): Promise<{ t: 'result'; id: number; ok: boolean; value?: unknown; error?: { code: string; message: string } }>;
+  call(method: string, args: unknown[]): Promise<{ t: 'result'; id: number; ok: boolean; value?: unknown; error?: { code: string; message: string; about?: string; reason?: string } }>;
   onEvent(cb: (e: unknown) => void): void;
   openExternal(url: string): Promise<boolean>;
   info(): Promise<unknown>;

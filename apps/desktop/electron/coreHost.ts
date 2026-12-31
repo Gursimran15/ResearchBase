@@ -77,7 +77,7 @@ async function init(dataDir: string, deviceLabel: string, appVersion: string, zo
     backupPlace: oneDrive,
     ...(microsoftApp ? { microsoftApp } : {}),
     ...(serverFiles ? { serverFiles } : {}),
-    host: { secrets: host.secrets, openBrowser: (url, signal) => host.openSignInPage(url, signal), chooseFolder: (purpose) => host.chooseFolder(purpose), deviceKey: host.deviceKey },
+    host: { secrets: host.secrets, openBrowser: (url, signal) => host.openSignInPage(url, signal), chooseFolder: (purpose) => host.chooseFolder(purpose), deviceKey: host.deviceKey, folderKeys: host.folderKeys },
     // Tests only, from an unpacked build (main.ts): a synthetic Zotero on another port of localhost.
     ...(zoteroPort ? { zoteroBase: `http://localhost:${zoteroPort}/api/` } : {}),
     ...(zoteroAttemptMs ? { zoteroAttemptMs } : {}),

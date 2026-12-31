@@ -1,10 +1,13 @@
 import type { SecretStore } from '@researchbase/core/service/serverSession';
 
 /** What a folder is asked for; the dialog's title says it (the core's `FolderPurpose`). */
-export type FolderPurpose = 'backups' | 'server' | 'server-upgrade';
-const FOLDER_PURPOSES: readonly FolderPurpose[] = ['backups', 'server', 'server-upgrade'];
+export type FolderPurpose = 'backups' | 'server' | 'server-upgrade' | 'group-create' | 'group-join' | 'group-recover';
+const FOLDER_PURPOSES: readonly FolderPurpose[] = ['backups', 'server', 'server-upgrade', 'group-create', 'group-join', 'group-recover'];
 import type { DeviceKeyHost } from '@researchbase/core/service/keySignIn';
 import { DeviceKeyError, type DeviceKeys } from './deviceKeys';
+import type { KeyPort } from '@researchbase/core/folder/group';
+import type { WrapPayload } from '@researchbase/core/folder/wrap';
+import { FolderKeyError, type FolderKeys } from './folderKeys';
 
 /**
  * What the core asks of the main process, which alone reaches the operating system (ADR 0008): keep, give or forget a
@@ -27,7 +30,14 @@ export type HostRequest =
   | { type: 'host'; id: number; op: 'key:sign'; origin: string; serverKey: string; proof: string; challenge: string; create: boolean }
   | { type: 'host'; id: number; op: 'key:bind'; serverKey: string; commitment: string; workspaceId: string; memberId: string }
   | { type: 'host'; id: number; op: 'key:value'; serverKey: string; workspaceId: string; memberId: string }
-  | { type: 'host'; id: number; op: 'key:session-set'; serverKey: string; session: string | null };
+  | { type: 'host'; id: number; op: 'key:session-set'; serverKey: string; session: string | null }
+  /** This computer's keys for groups in a shared folder (ADR 0062 §8, `folderKeys.ts`): made, used and forgotten in main. */
+  | { type: 'host'; id: number; op: 'fkey:available' }
+  | { type: 'host'; id: number; op: 'fkey:make' | 'fkey:forget'; group: string }
+  /** `text`: the exact signed text, base64; main signs only this device's own labelled forms. */
+  | { type: 'host'; id: number; op: 'fkey:sign'; device: string; text: string }
+  /** `wrap`: a wrap's bytes, base64; main gives the keys it holds, never the device's private keys. */
+  | { type: 'host'; id: number; op: 'fkey:unwrap'; device: string; wrap: string };
 /** `code`: a refusal of the keys that the core can say in words (`DeviceKeyError`); nothing else is passed on. */
 export type HostAnswer = { type: 'host:answer'; id: number; ok: true; value: string | boolean | null } | { type: 'host:answer'; id: number; ok: false; code?: string };
 
@@ -55,6 +65,18 @@ export class HostClient {
     lastSession: async (serverKey) => str(await this.ask({ op: 'key:session-get', serverKey })),
     setSession: async (serverKey, session) => { await this.ask({ op: 'key:session-set', serverKey, session }); },
     forget: async (serverKey) => { await this.ask({ op: 'key:forget', serverKey }); },
+  };
+
+  /** This computer's keys for groups in a shared folder (`group.ts`'s `KeyPort`), kept and used by main only. */
+  readonly folderKeys: KeyPort & { available(): Promise<boolean>; forget(group: string): Promise<void> } = {
+    available: async () => (await this.ask({ op: 'fkey:available' })) === true,
+    make: async (group) => JSON.parse(str(await this.ask({ op: 'fkey:make', group }))!) as { device: string; keys: { sign: string; box: string } },
+    sign: async (device, text) => str(await this.ask({ op: 'fkey:sign', device, text: text.toString('base64') }))!,
+    unwrap: async (device, wrap) => {
+      const v = str(await this.ask({ op: 'fkey:unwrap', device, wrap: Buffer.from(wrap).toString('base64') }));
+      return v === null ? null : (JSON.parse(v) as WrapPayload);
+    },
+    forget: async (group) => { await this.ask({ op: 'fkey:forget', group }); },
   };
 
   constructor(private readonly post: (m: HostRequest) => void) {}
@@ -114,7 +136,7 @@ const asking = new Map<number, AbortController>();
 /** The main process's side: does what is asked, or says only that it could not. */
 export async function answerHost(
   m: HostRequest,
-  host: { secrets: { get(key: string): string | null; set(key: string, value: string): void; delete(key: string): void }; openBrowser: (url: URL, signal: AbortSignal) => Promise<boolean>; chooseFolder: (purpose: FolderPurpose) => Promise<string | null>; log: (text: string) => void; keys?: DeviceKeys },
+  host: { secrets: { get(key: string): string | null; set(key: string, value: string): void; delete(key: string): void }; openBrowser: (url: URL, signal: AbortSignal) => Promise<boolean>; chooseFolder: (purpose: FolderPurpose) => Promise<string | null>; log: (text: string) => void; keys?: DeviceKeys; folderKeys?: FolderKeys },
 ): Promise<HostAnswer> {
   const done = (value: string | boolean | null): HostAnswer => ({ type: 'host:answer', id: m.id, ok: true, value });
   try {
@@ -179,9 +201,27 @@ export async function answerHost(
           return done(null);
       }
     }
+    const fk = host.folderKeys;
+    if (fk && m.op.startsWith('fkey:')) {
+      switch (m.op) {
+        case 'fkey:available':
+          return done(fk.available());
+        case 'fkey:make':
+          return done(JSON.stringify(fk.make(String(m.group))));
+        case 'fkey:forget':
+          fk.forget(String(m.group));
+          return done(null);
+        case 'fkey:sign':
+          return done(fk.sign(String(m.device), Buffer.from(String(m.text), 'base64')));
+        case 'fkey:unwrap': {
+          const payload = fk.unwrap(String(m.device), Buffer.from(String(m.wrap), 'base64'));
+          return done(payload ? JSON.stringify(payload) : null);
+        }
+      }
+    }
     host.log('the core asked for something this version does not do');
   } catch (e) {
-    if (e instanceof DeviceKeyError) return { type: 'host:answer', id: m.id, ok: false, code: e.code };
+    if (e instanceof DeviceKeyError || e instanceof FolderKeyError) return { type: 'host:answer', id: m.id, ok: false, code: e.code };
     // The name of the failure only: its message could hold an address or a key.
     host.log(`a request of the core failed (${e instanceof Error ? ((e as NodeJS.ErrnoException).code ?? e.name) : 'unknown'})`);
   }

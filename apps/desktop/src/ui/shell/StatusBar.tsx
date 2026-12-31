@@ -44,13 +44,20 @@ export function StatusBar({ onOpenPalette }: { onOpenPalette: () => void }) {
   const running = snap.sync.transfers.filter((x) => x.state === 'running' || x.state === 'paused' || x.state === 'failed');
   const locked = snap.sync.locked.workspaceIds.length > 0;
   const queued = snap.sync.outbox.length;
+  const syncText = locked
+    ? 'Group access ended · locked'
+    : !snap.sync.online
+      ? `Offline · ${queued} queued`
+      : snap.sync.conflicts.length
+        ? `${snap.sync.conflicts.length} conflict to review`
+        : `Synced ${relTime(snap.sync.lastSuccess)}`;
   const groups = snap.groups ? groupsBrief(snap.groups) : null;
 
   return (
     <footer className="statusbar" aria-label="Status">
-      <button type="button" className="status-item" title="Where the current item is stored and who can see it" onClick={() => nav.goArea('sync')}>
+      <button type="button" className="status-item gives" title={`Where the current item is stored and who can see it: ${where}`} onClick={() => nav.goArea('sync')}>
         {whereIcon}
-        {where}
+        <span className="status-text">{where}</span>
       </button>
       <span className="status-item" aria-live="polite" style={{ cursor: 'default' }}>
         {queued ? `Saved locally · ${queued} to send` : 'Saved'}
@@ -58,23 +65,17 @@ export function StatusBar({ onOpenPalette }: { onOpenPalette: () => void }) {
       {snap.members.length > 0 || locked ? (
         <button
           type="button"
-          className={`status-item ${locked ? 'is-danger' : !snap.sync.online ? 'is-warn' : snap.sync.conflicts.length ? 'is-warn' : ''}`}
+          className={`status-item gives ${locked ? 'is-danger' : !snap.sync.online ? 'is-warn' : snap.sync.conflicts.length ? 'is-warn' : ''}`}
           onClick={() => nav.goArea('sync')}
-          title="Synchronization details"
+          title={`Synchronization details: ${syncText}`}
         >
           {locked ? <Lock size={13} aria-hidden /> : snap.sync.online ? <Cloud size={13} aria-hidden /> : <CloudOff size={13} aria-hidden />}
-          {locked
-            ? 'Group access ended · locked'
-            : !snap.sync.online
-              ? `Offline · ${queued} queued`
-              : snap.sync.conflicts.length
-                ? `${snap.sync.conflicts.length} conflict to review`
-                : `Synced ${relTime(snap.sync.lastSuccess)}`}
+          <span className="status-text">{syncText}</span>
         </button>
       ) : groups ? (
-        <button type="button" className={`status-item ${groups.warn ? 'is-warn' : ''}`} onClick={() => nav.goArea('sync')} title="Synchronization details">
+        <button type="button" className={`status-item gives ${groups.warn ? 'is-warn' : ''}`} onClick={() => nav.goArea('sync')} title={`Synchronization details: ${groups.text}`}>
           {groups.warn ? <AlertTriangle size={13} aria-hidden /> : <Cloud size={13} aria-hidden />}
-          {groups.text}
+          <span className="status-text">{groups.text}</span>
         </button>
       ) : (
         <span className="status-item">Sync: not set up</span>
@@ -103,8 +104,8 @@ export function StatusBar({ onOpenPalette }: { onOpenPalette: () => void }) {
       <button type="button" className="status-item" onClick={onOpenPalette} title="Command palette">
         <Search size={13} aria-hidden /> {keys('Ctrl+K')}
       </button>
-      <span className="status-item" style={{ cursor: 'default' }}>
-        {snap.me.name} · {snap.device.label}
+      <span className="status-item gives" style={{ cursor: 'default' }} title={`${snap.me.name} · ${snap.device.label}`}>
+        <span className="status-text">{snap.me.name} · {snap.device.label}</span>
       </span>
     </footer>
   );

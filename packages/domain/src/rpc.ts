@@ -18,7 +18,7 @@ export type RpcErrorCode = 'unavailable' | 'refused' | 'invalid' | 'unknown-meth
 
 export type RpcResult =
   | { t: 'result'; id: number; ok: true; value: unknown }
-  | { t: 'result'; id: number; ok: false; error: { code: RpcErrorCode; message: string; about?: Id } };
+  | { t: 'result'; id: number; ok: false; error: { code: RpcErrorCode; message: string; about?: Id; reason?: string } };
 /** `about`: the paper a refusal names, where the screen can offer something with it. */
 
 export type RpcEvent = { t: 'delta'; delta: ProjectionDelta } | { t: 'ready'; snapshot: CoreSnapshot } | { t: 'fatal'; message: string };

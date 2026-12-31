@@ -105,6 +105,18 @@ describe('Help (U-18)', () => {
     expect(all.filter((s) => s.guide === id && s.heading === heading)).toHaveLength(1);
   });
 
+  it('draws every table of a guide as a table: each run of rows starts with its header and delimiter (R6-6-03)', () => {
+    for (const g of GUIDES) {
+      const lines = guide(g.id).replace(/\r\n?/g, '\n').split('\n');
+      let code = false;
+      for (let i = 0; i < lines.length; i++) {
+        if (lines[i]!.startsWith('```')) code = !code;
+        if (code || !lines[i]!.trim().startsWith('|') || (i > 0 && lines[i - 1]!.trim().startsWith('|'))) continue;
+        expect(lines[i + 1] ?? '', `${g.id}.md line ${i + 1}: rows without a header and a delimiter`).toMatch(/^\|?\s*:?-{2,}/);
+      }
+    }
+  });
+
   it('gives each heading of a guide a place of its own', () => {
     for (const g of GUIDES) { const places = all.filter((s) => s.guide === g.id).map((s) => slug(s.heading)); expect(new Set(places).size, g.id).toBe(places.length); }
   });

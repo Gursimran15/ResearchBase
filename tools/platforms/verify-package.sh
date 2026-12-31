@@ -10,8 +10,9 @@
 # file with the packaged folder), and the window tests against the packaged test build (RB_PACKAGED=1).
 #
 # Nothing is installed: no root, no system package, no change outside that temporary folder. Needs Node.js 22.13 or
-# later on PATH (or NODE_DIR; an absolute path), python3, git and tar; on Linux dpkg-deb and a display (a desktop session, WSLg, or xvfb-run
-# around this script); on macOS hdiutil and ditto, which come with the system.
+# later on PATH (or NODE_DIR; an absolute path), python3, git and tar; on Linux dpkg-deb and a display (a desktop session, WSLg, or
+# xvfb-run -a -s "-screen 0 1920x1200x24" around this script, as the workflows do: Xvfb's own 1280 x 1024 screen makes the
+# window 1280 wide, smaller than the window tests expect); on macOS hdiutil and ditto, which come with the system.
 #
 # Exit status: 0 when every step passed, otherwise the status of the first step that failed. A log of each step is kept
 # in the work folder's logs/ (its path is printed); the folder is deleted at the end unless --keep or a step failed.
@@ -22,7 +23,7 @@ os="$(uname -s)"
 source_mode=head keep=0 tests=1 allow_archive=0
 # The packaged build's own checks, then what a group most relies on: backup and restore, working offline, joining a
 # group, sharing PDFs between computers, and reading.
-specs="app.spec.ts release.spec.ts restore.spec.ts backupFolder.spec.ts offline.spec.ts groups.spec.ts reader.spec.ts serve.spec.ts history.spec.ts reliability.spec.ts driverWait.spec.ts launchRetry.spec.ts"
+specs="app.spec.ts release.spec.ts restore.spec.ts backupFolder.spec.ts offline.spec.ts groups.spec.ts reader.spec.ts serve.spec.ts history.spec.ts reliability.spec.ts driverWait.spec.ts launchRetry.spec.ts folderGroups.spec.ts folderScenario.spec.ts selectDrag.spec.ts zotero.spec.ts"
 while [ $# -gt 0 ]; do
   case "$1" in
     --worktree) source_mode=worktree ;;
@@ -52,7 +53,7 @@ case "$os" in
 esac
 for t in $need; do command -v "$t" >/dev/null || { echo "$t is missing" >&2; exit 69; }; done
 if [ "$os" = Linux ] && [ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && [ "$tests" = 1 ]; then
-  echo "no display: run inside a desktop session or under xvfb-run" >&2; exit 69
+  echo "no display: run inside a desktop session or under xvfb-run -a -s \"-screen 0 1920x1200x24\"" >&2; exit 69
 fi
 
 work="$(mktemp -d "${TMPDIR:-/tmp}/rb-package-XXXXXX")"

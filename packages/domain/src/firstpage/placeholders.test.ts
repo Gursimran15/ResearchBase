@@ -13,7 +13,7 @@ describe('template placeholders are never values (Run 4 W1.1)', () => {
   });
 
   it.each([
-    ['volume', '12'], ['volume', 'XII'], ['year', '2026'], ['doi', '10.1145/3847290.3859934'], ['venue', 'The 25th ACM Workshop on Hot Topics in Networks (HotNets ’26)'],
+    ['volume', '12'], ['volume', 'XII'], ['year', '2026'], ['doi', '10.1145/1234567.7654321'], ['venue', 'The 25th ACM Workshop on Hot Topics in Networks (HotNets ’26)'],
     ['venue', 'Proceedings on Privacy Enhancing Technologies'], ['title', 'Finding TODO Comments in Large Code Bases'], ['title', 'XXL: Extra Large Caches'], ['authors', 'Ana Ruiz'],
     ['venue', 'Woodstock Journal of Music'],
     // Review R4-1-12: real values that the earlier rules took for masks.

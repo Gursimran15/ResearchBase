@@ -3,7 +3,7 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { syntheticPdf, tempDir } from '../testing';
 import { LocalCore, RefusedError } from './localCore';
-import { applyPendingRestore, BackupError, backupDir, cancelRestore, listBackups, pendingRestore, readManifest, RestoreStuckError, stageRestore, PENDING_FILE } from './restore';
+import { applyPendingRestore, BackupError, backupDir, GROUP_LISTS, cancelRestore, listBackups, pendingRestore, readManifest, RestoreStuckError, stageRestore, PENDING_FILE } from './restore';
 
 /** Restoring a backup (REQ-GEN-10, REQ-DATA-04, TC-REC-01): staged, checked, exchanged at start, nothing deleted. */
 let t: ReturnType<typeof tempDir>;
@@ -224,13 +224,13 @@ describe('restoring a backup', () => {
     }
   });
 
-  it('M23-04: the list of groups is this computer’s, not the backup’s; a library that cannot be read leaves the backup’s', async () => {
+  it.each(GROUP_LISTS)('M23-04: the list of groups (%s) is this computer’s, not the backup’s; a library that cannot be read leaves the backup’s', async (key) => {
     const groups = (value?: string | null) => {
       const db = new DatabaseSync(path.join(t.dir, 'app.db'));
       try {
-        if (typeof value === 'string') db.prepare("insert into setting(key, value) values ('groups', ?) on conflict(key) do update set value = excluded.value").run(value);
-        if (value === null) db.prepare("delete from setting where key = 'groups'").run();
-        return (db.prepare("select value from setting where key = 'groups'").get() as { value: string } | undefined)?.value ?? null;
+        if (typeof value === 'string') db.prepare('insert into setting(key, value) values (?, ?) on conflict(key) do update set value = excluded.value').run(key, value);
+        if (value === null) db.prepare('delete from setting where key = ?').run(key);
+        return (db.prepare('select value from setting where key = ?').get(key) as { value: string } | undefined)?.value ?? null;
       } finally {
         db.close();
       }

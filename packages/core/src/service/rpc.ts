@@ -479,6 +479,25 @@ const METHODS: Record<string, Method> = {
   groupComputers: def([str(300)], (c, [o]) => c.groupComputers(o)),
   groupRemoveComputer: def([str(300), id, str(500)], (c, [o, d, p]) => c.groupRemoveComputer(o, d, p)),
   groupRemove: def([id, optional(bool)], (c, [w, f]) => c.groupRemove(w, f === true)),
+  // Groups in a shared folder (D-182): the folder itself is chosen in the main process's dialog, never named here.
+  folderGroupCreate: def([str(200), str(200)], (c, [g, p]) => c.folderGroupCreate(g, p)),
+  folderGroupJoin: def([str(20_000), str(200)], (c, [code, n]) => c.folderGroupJoin(code, n)),
+  folderGroupRecover: def([str(200), str(200)], (c, [code, n]) => c.folderGroupRecover(code, n)),
+  folderGroupCutLost: def([id, str(200), optional(bool), optional(nullable(arr(str(128), 50))), optional(bool)], (c, [w, code, now, devices, readNow]) => c.folderGroupCutLost(w, code, now === true, devices ?? undefined, readNow === true)),
+  folderGroupLostComputers: def([id, optional(arr(str(128), 50))], (c, [w, devices]) => c.folderGroupLostComputers(w, devices ?? undefined)),
+  folderGroupInvite: def([id, oneOf('member', 'reader')], (c, [w, r]) => c.folderGroupInvite(w, r)),
+  folderGroupInviteDevice: def([id], (c, [w]) => c.folderGroupInviteDevice(w)),
+  folderGroupRequests: def([id], (c, [w]) => c.folderGroupRequests(w)),
+  folderGroupApprove: def([id, str(200), str(100)], (c, [w, r, code]) => c.folderGroupApprove(w, r, code)),
+  folderGroupPeople: def([id], (c, [w]) => c.folderGroupPeople(w)),
+  folderGroupRemovePerson: def([id, str(200), optional(bool), optional(bool)], (c, [w, k, now, readNow]) => c.folderGroupRemovePerson(w, k, now === true, readNow === true)),
+  folderGroupRemoveComputer: def([id, str(200), optional(bool), optional(bool)], (c, [w, d, now, readNow]) => c.folderGroupRemoveComputer(w, d, now === true, readNow === true)),
+  folderGroupSetRole: def([id, str(200), oneOf('member', 'reader'), optional(bool), optional(bool)], (c, [w, k, r, now, readNow]) => c.folderGroupSetRole(w, k, r, now === true, readNow === true)),
+  folderGroupSetAdmin: def([id, str(200), bool, optional(bool)], (c, [w, k, admin, readNow]) => c.folderGroupSetAdmin(w, k, admin, readNow === true)),
+  folderGroupCreateProject: def([id, str(300)], (c, [w, n]) => c.folderGroupCreateProject(w, n)),
+  folderGroupRestrictProject: def([id, str(300), arr(str(200), 500)], (c, [w, n, keys]) => c.folderGroupRestrictProject(w, n, keys)),
+  folderGroupRestricted: def([id], (c, [w]) => c.folderGroupRestricted(w)),
+  folderGroupProjectMember: def([id, str(200), str(200), bool, optional(bool), optional(bool)], (c, [w, p, k, m, now, readNow]) => c.folderGroupProjectMember(w, p, k, m, now === true, readNow === true)),
   groupKeysUnreadable: def([], (c) => c.groupKeysUnreadable()),
   groupStartKeysAgain: def([], (c) => c.groupStartKeysAgain()),
   groupCancelSignIn: def([], (c) => c.groupCancelSignIn()),
@@ -531,7 +550,7 @@ export const RPC_METHODS = Object.keys(METHODS);
 
 function errorOf(e: unknown): { code: RpcErrorCode; message: string; about?: string } {
   if (e instanceof UnavailableError) return { code: 'unavailable', message: e.message };
-  if (e instanceof RefusedError) return { code: 'refused', message: e.message, ...(e.about ? { about: e.about } : {}) };
+  if (e instanceof RefusedError) return { code: 'refused', message: e.message, ...(e.about ? { about: e.about } : {}), ...(e.reason ? { reason: e.reason } : {}) };
   if (e instanceof InvalidInput) return { code: 'invalid', message: e.message };
   // Internal errors are reported without stack or paths; details stay in the core's log.
   // Not every operation is a single transaction (backups, files), so nothing is promised about what was saved (review M1-02).

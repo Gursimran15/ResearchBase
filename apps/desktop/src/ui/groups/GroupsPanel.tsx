@@ -10,9 +10,10 @@ import { AttachGroupDialog, CreateGroupDialog, JoinGroupDialog, SignInAgainDialo
 import { GroupComputersDialog } from './GroupComputersDialog';
 import { KeepDefaultsForm } from './GroupKeepDialog';
 import { Confirm } from './GroupLibraryDialogs';
+import { FolderCreateDialog, FolderDeviceDialog, FolderInviteDialog, FolderJoinDialog, FolderPeopleDialog, FolderCutDialog, FolderProjectDialog, FolderRecoverDialog, FolderRequestsDialog, FolderRestrictedDialog, type FolderGroupsCore } from './FolderGroupDialogs';
 
 /** The calls the panel needs, so tests can give their own. */
-export type GroupsCore = Pick<RemoteCore, 'groupLook' | 'groupProviders' | 'groupCheckServer' | 'groupJoin' | 'groupJoinWithKey' | 'groupCheckCode' | 'groupWays' | 'groupRecover' | 'groupCreate' | 'serverPrepared' | 'serverPrepare' | 'serverUpgrade' | 'serverFinish' | 'serverForget' | 'groupSignInAgain' | 'groupAttach' | 'groupSignOut' | 'groupComputers' | 'groupRemoveComputer' | 'groupRemove' | 'groupKeysUnreadable' | 'groupStartKeysAgain' | 'groupCancelSignIn' | 'groupExchange' | 'groupSetSchedule' | 'groupIssues' | 'groupDecide' | 'groupKeepDefaults' | 'groupDropCopies'> & GroupAdminCore;
+export type GroupsCore = Pick<RemoteCore, 'groupLook' | 'groupProviders' | 'groupCheckServer' | 'groupJoin' | 'groupJoinWithKey' | 'groupCheckCode' | 'groupWays' | 'groupRecover' | 'groupCreate' | 'serverPrepared' | 'serverPrepare' | 'serverUpgrade' | 'serverFinish' | 'serverForget' | 'groupSignInAgain' | 'groupAttach' | 'groupSignOut' | 'groupComputers' | 'groupRemoveComputer' | 'groupRemove' | 'groupKeysUnreadable' | 'groupStartKeysAgain' | 'groupCancelSignIn' | 'groupExchange' | 'groupSetSchedule' | 'groupIssues' | 'groupDecide' | 'groupKeepDefaults' | 'groupDropCopies'> & GroupAdminCore & FolderGroupsCore;
 
 const STATE: Record<GroupView['state'], { label: string; tone: 'ok' | 'warn' | 'danger' | 'muted' }> = {
   opening: { label: 'Opening…', tone: 'muted' },
@@ -26,6 +27,7 @@ const STATE: Record<GroupView['state'], { label: string; tone: 'ok' | 'warn' | '
 /** How the group stands, in one sentence. */
 export function groupStatus(g: GroupView): string {
   if (g.state === 'opening') return 'Its copy on this computer is being opened.';
+  if (g.state === 'pending' && g.folder !== undefined) return 'Waiting for approval: read your check code to the person who invited you. The group opens by itself once the approval has arrived through the folder.';
   if (g.state === 'pending') {
     const wait = 'An administrator of the group has to approve you first.';
     switch (g.last?.status) {
@@ -100,7 +102,7 @@ function endedText(e: EndedAccess): string {
 
 /** The groups this computer has joined (REQ-SYNC-09, REQ-SYNC-11): joining, how the exchange stands, and what needs a decision. */
 export function GroupsPanel({ core, view, start, serverFiles = null }: { core: GroupsCore; view: GroupsView; start?: string; serverFiles?: string | null }) {
-  const [dialog, setDialog] = useState<{ kind: 'join' | 'create' | 'attach' } | { kind: 'sign-in' | 'computers'; origin: string } | { kind: 'sign-out' | 'remove' | 'admin'; group: GroupView } | null>(start === 'join' || start === 'create' ? { kind: start } : null);
+  const [dialog, setDialog] = useState<{ kind: 'join' | 'create' | 'attach' | 'folder-create' | 'folder-join' | 'folder-recover' } | { kind: 'sign-in' | 'computers'; origin: string } | { kind: 'sign-out' | 'remove' | 'admin' | 'folder-invite' | 'folder-device' | 'folder-requests' | 'folder-people' | 'folder-project' | 'folder-restricted' | 'folder-cut'; group: GroupView } | null>(start === 'join' || start === 'create' || start === 'folder-create' || start === 'folder-join' ? { kind: start } : null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   // This computer's keys for groups, when they cannot be read here (ADR 0052 §1, review R4-W5S2-01).
@@ -124,7 +126,7 @@ export function GroupsPanel({ core, view, start, serverFiles = null }: { core: G
   return (
     <section aria-labelledby="groups-title">
       <h2 id="groups-title" className="row" style={{ gap: 6 }}><Users size={16} aria-hidden /> Groups</h2>
-      <p className="small">A group’s papers, folders, notes, discussions and pages are exchanged with the server the group chose. Your personal library and your own notes are never part of it. The group’s papers are in the Library, under its name.</p>
+      <p className="small">A group’s papers, folders, notes, discussions and pages are exchanged with the server the group chose, or through a folder its members share in Google Drive, OneDrive, SharePoint or another synchronized storage. Your personal library and your own notes are never part of it. The group’s papers are in the Library, under its name.</p>
       {/* Without the system's protection the keys may be whole: no offer to set them aside (review R4-W5S2b-01). */}
       {unreadable?.reason === 'no-protection' && (
         <div role="alert" className="callout callout-warn">
@@ -146,10 +148,11 @@ export function GroupsPanel({ core, view, start, serverFiles = null }: { core: G
               <div className="row-wrap">
                 <strong>{g.name}</strong>
                 <Pill tone={STATE[g.state].tone}>{STATE[g.state].label}</Pill>
-                <span className="small muted mono">{new URL(g.origin).host}</span>
+                <span className="small muted mono">{g.folder !== undefined ? g.folder : new URL(g.origin).host}</span>
               </div>
               <div className="small" role="status">
                 {groupStatus(g)}
+                {g.folderStatus?.message && ` ${g.folderStatus.message}`}
                 {g.waiting > 0 && ` ${n(g.waiting, 'change waits', 'changes wait')} to be sent.`}
               </div>
               {g.state === 'pending' && g.key && <CheckCode core={core} group={g} />}
@@ -178,6 +181,19 @@ export function GroupsPanel({ core, view, start, serverFiles = null }: { core: G
                 </div>
               )}
               {g.state === 'open' && g.held + g.conflicts > 0 && <Issues core={core} group={g} />}
+              {g.folder !== undefined ? (
+                <div className="row-wrap">
+                  {g.state === 'open' && <button type="button" className="btn btn-sm" onClick={() => setDialog({ kind: 'folder-invite', group: g })}>Invite…</button>}
+                  {g.state === 'open' && <button type="button" className="btn btn-sm" onClick={() => setDialog({ kind: 'folder-requests', group: g })}>Requests to join…</button>}
+                  {g.state === 'open' && <button type="button" className="btn btn-sm" onClick={() => setDialog({ kind: 'folder-people', group: g })}>People…</button>}
+                  {g.state === 'open' && <button type="button" className="btn btn-sm" onClick={() => setDialog({ kind: 'folder-project', group: g })}>New project…</button>}
+                  {g.state === 'open' && <button type="button" className="btn btn-sm" onClick={() => setDialog({ kind: 'folder-restricted', group: g })}>Restricted projects…</button>}
+                  {g.state === 'open' && <button type="button" className="btn btn-sm" onClick={() => setDialog({ kind: 'folder-device', group: g })}>Add another of my computers…</button>}
+                  {(g.lostComputers ?? 0) > 0 ? <button type="button" className="btn btn-sm" onClick={() => setDialog({ kind: 'folder-cut', group: g })}>Cut my lost computers…</button>
+                    : (g.ownComputers ?? 0) > 0 && g.state === 'open' && <button type="button" className="btn btn-sm btn-ghost" onClick={() => setDialog({ kind: 'folder-cut', group: g })}>Cut a lost computer of mine…</button>}
+                  <button type="button" className="btn btn-sm btn-ghost" onClick={() => setDialog({ kind: 'remove', group: g })}>Remove from this computer…</button>
+                </div>
+              ) : (
               <div className="row-wrap">
                 {g.state === 'open' && g.last?.status !== 'signed-out' && <button type="button" className="btn btn-sm" onClick={() => setDialog({ kind: 'admin', group: g })}>Members and projects…</button>}
                 {/* Signing in opens no locked copy (review M25-03). */}
@@ -188,6 +204,7 @@ export function GroupsPanel({ core, view, start, serverFiles = null }: { core: G
                 {!g.key && g.state !== 'locked' && g.last?.status !== 'signed-out' && <button type="button" className="btn btn-sm btn-ghost" onClick={() => setDialog({ kind: 'computers', origin: g.origin })}>Your computers…</button>}
                 <button type="button" className="btn btn-sm btn-ghost" onClick={() => setDialog({ kind: 'remove', group: g })}>Remove from this computer…</button>
               </div>
+              )}
             </li>
           ))}
         </ul>
@@ -196,6 +213,9 @@ export function GroupsPanel({ core, view, start, serverFiles = null }: { core: G
         <button type="button" className="btn" onClick={() => setDialog({ kind: 'join' })}><UserPlus size={13} aria-hidden /> Join with an invitation</button>
         <button type="button" className="btn" onClick={() => setDialog({ kind: 'attach' })}>Add a group you belong to</button>
         <button type="button" className="btn" onClick={() => setDialog({ kind: 'create' })}>Create a group on a server</button>
+        <button type="button" className="btn" onClick={() => setDialog({ kind: 'folder-create' })}>Create a group in a shared folder</button>
+        <button type="button" className="btn" onClick={() => setDialog({ kind: 'folder-join' })}>Join a group in a shared folder</button>
+        <button type="button" className="btn btn-ghost" onClick={() => setDialog({ kind: 'folder-recover' })}>Recover my group with its recovery code…</button>
         {groups.length > 0 && (
           <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void exchange()}>
             <RefreshCw size={13} aria-hidden /> {busy ? 'Exchanging…' : 'Exchange now'}
@@ -228,6 +248,16 @@ export function GroupsPanel({ core, view, start, serverFiles = null }: { core: G
       {dialog?.kind === 'join' && <JoinGroupDialog core={core} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'create' && <CreateGroupDialog core={core} serverFiles={serverFiles} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'attach' && <AttachGroupDialog core={core} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'folder-create' && <FolderCreateDialog core={core} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'folder-join' && <FolderJoinDialog core={core} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'folder-recover' && <FolderRecoverDialog core={core} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'folder-invite' && <FolderInviteDialog core={core} group={dialog.group} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'folder-device' && <FolderDeviceDialog core={core} group={dialog.group} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'folder-requests' && <FolderRequestsDialog core={core} group={dialog.group} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'folder-people' && <FolderPeopleDialog core={core} group={dialog.group} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'folder-project' && <FolderProjectDialog core={core} group={dialog.group} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'folder-restricted' && <FolderRestrictedDialog core={core} group={dialog.group} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'folder-cut' && <FolderCutDialog core={core} group={dialog.group} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'sign-out' && (
         <Sure
           title={`Sign out of ${new URL(dialog.group.origin).host}?`}
@@ -269,6 +299,17 @@ export function GroupsPanel({ core, view, start, serverFiles = null }: { core: G
 
 /** What removing a group's copy means for this person. */
 function removal(g: GroupView): string {
+  if (g.folder !== undefined) {
+    // An unavailable copy could not be opened: what of yours it holds cannot be counted (R6-4b-05). An open one counts
+    // what is lost with it: changes not written yet, and those that wait for a decision, the only place a change of
+    // yours refused as out of date is kept (R6-4c-04).
+    const counted = [g.waiting > 0 && n(g.waiting, 'change that was not written to the folder yet', 'changes that were not written to the folder yet'),
+      g.held > 0 && n(g.held, 'change that waits for your decision', 'changes that wait for your decision'),
+      g.conflicts > 0 && n(g.conflicts, 'conflict of yours not decided yet', 'conflicts of yours not decided yet')].filter(Boolean).join(', ');
+    const lost = g.state === 'unavailable' ? ', with any change of yours that was not written to the folder yet or waits for your decision: this copy could not be opened, so they cannot be counted or brought back'
+      : counted ? `, with ${counted}` : '';
+    return `This computer’s copy of the group and its keys for it are deleted${lost}. The shared folder and the group stay as they are, and your own library is not touched. To come back, join again with a new invitation; if you are the group’s owner, add this computer from another of yours, or, if this was your only one, recover the group with its recovery code.`;
+  }
   if (g.state === 'locked') return 'Your access to this group ended. It is no longer listed here, and what is left of its copy is deleted.';
   if (g.state === 'pending') return 'The group is no longer listed here. Your request to join it stays with its administrators.';
   const unsent = [g.waiting > 0 && n(g.waiting, 'change that was not sent', 'changes that were not sent'), g.held > 0 && n(g.held, 'change that waits for your decision', 'changes that wait for your decision')].filter(Boolean).join(' and ');

@@ -47,6 +47,8 @@ interface Tally { sent: number; received: number; requests: number }
 
 export class SyncEngine {
   private running: { send: boolean; outcome: Promise<SyncOutcome> } | null = null;
+  /** Why the last answer asked to send again, when the other side said (a folder group's link). */
+  private note: string | null = null;
   private readonly path: string;
 
   constructor(private readonly store: SyncStore, private readonly transport: SyncTransport, workspaceId: string, private readonly access?: AccessTold) {
@@ -97,7 +99,7 @@ export class SyncEngine {
       // A server takes as many as it can in one request, the first of them, and the rest goes to it at once (ADR 0038).
       // Asked to send again, or left without an answer in between: later, not in a circle now.
       const first = answers.length > 0 && answers.every((a, i) => a.opId === ops[i]!.opId);
-      if (!first || answers.some((a) => a.status === 'retry')) throw new Stop({ status: 'later', reason: NOT_ALL_TAKEN, retryAfterMs: null });
+      if (!first || answers.some((a) => a.status === 'retry')) throw new Stop({ status: 'later', reason: this.note ?? NOT_ALL_TAKEN, retryAfterMs: null });
     }
     return true;
   }
@@ -122,6 +124,9 @@ export class SyncEngine {
     }
     const answers = r.status === 200 ? readAnswers(r.json, ops) : null;
     if (!answers) throw notUnderstood();
+    // A folder group's link says why it could not write yet (R6-4-10); a server sends no note, and its words stay ours.
+    const note = isObject(r.json) && typeof r.json.note === 'string' ? r.json.note.slice(0, 500) : null;
+    this.note = note && note.trim() ? note : null;
     return answers;
   }
 
@@ -199,7 +204,7 @@ function readTalk(v: Record<string, unknown>, body: Record<string, unknown>): bo
 }
 
 /** A record the interface can show: the fields it reads have the types it expects. */
-function readView(v: unknown): ServerView | null {
+export function readView(v: unknown): ServerView | null {
   if (!isObject(v) || !isId(v.id) || !isVersion(v.version) || typeof v.deleted !== 'boolean' || !isObject(v.body) || !idOrNull(v.projectId)) return null;
   if (v.restoredFrom !== undefined && !isVersion(v.restoredFrom)) return null;
   if (v.restoredBody !== undefined && v.restoredBody !== null && !isObject(v.restoredBody)) return null;

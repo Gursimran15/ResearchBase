@@ -13,6 +13,7 @@
 | Get a PDF | The host that OpenAlex names. You see it first | The request for that file |
 | Ask a model, or an agent | The address you set up | The text you see before it goes |
 | Join a group and share | The group's server, and its sign-in provider through your browser | What you share, and your changes to it |
+| Work in a group in a shared folder | The shared folder, and so your storage provider (Google, Microsoft or another) through its own application | Encrypted files: what you share and your changes to it, and who is in the group. ResearchBase itself never signs in to the provider |
 | Keep backups in OneDrive | Microsoft | Encrypted copies |
 | Keep copies of backups in a folder that a service synchronizes | That service | Encrypted copies |
 | Look up details of papers | Crossref, arXiv, OpenAlex | The DOI or arXiv identifier, or the titles you ticked. You see the list first. Papers marked as unpublished or under review never go |
@@ -42,5 +43,15 @@ Each service also learns your network address and the time, as with any website.
 - The server records who gave or took away access.
 - **Deleting a paper or withdrawing a file** takes it from the members. The server keeps its bytes, and its backups keep them too.
 - What somebody copied, exported or printed cannot be taken back.
+
+## In a group in a shared folder
+
+- **The group's records and files in the folder are encrypted** with keys only the group's computers hold; beside them is a small marker file, `researchbase-group.json`, that names no one. Your provider, and anyone who can open the folder without being in the group, see file names of random letters, sizes rounded up, and when files change; and everyone the folder is shared with can see that a group is there.
+- **Anyone who has the folder and a member's computer can read what that member reads.** There is no server between them.
+- Members see each other's names, roles and numbers of computers.
+- **Removing someone does not take back what their computers already received.** Also stop sharing the folder with them in your provider.
+- Your private notes, reading status and own library never go to the folder.
+
+Every promise and limit of this mode: [SHARED_FOLDER_GROUPS.md](SHARED_FOLDER_GROUPS.md).
 
 More detail, with the threats that were considered: [SECURITY.md](SECURITY.md).

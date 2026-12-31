@@ -31,9 +31,14 @@ describe('dependency rules', () => {
   it('keeps packages/domain free of I/O, Node, DOM and Electron', () => {
     const files = sources(path.join(root, 'packages/domain/src'));
     expect(files.length).toBeGreaterThan(10);
+    // Test code (test files and `testing/` folders, D-174) may use the test libraries; shipped code imports only its own
+    // modules, and never test code.
+    const isTestCode = (f: string) => f.endsWith('.test.ts') || f.includes(`${path.sep}testing${path.sep}`);
     for (const f of files) {
       for (const spec of importsOf(f)) {
-        expect(spec.startsWith('.') ? 'relative' : spec, `${path.relative(root, f)} imports ${spec}`).toBe('relative');
+        const allowed = spec.startsWith('.') || (isTestCode(f) && (spec === 'vitest' || spec === 'fast-check'));
+        expect(allowed ? 'allowed' : spec, `${path.relative(root, f)} imports ${spec}`).toBe('allowed');
+        if (!isTestCode(f)) expect(/(^|\/)testing(\/|$)/.test(spec), `${path.relative(root, f)} imports test code ${spec}`).toBe(false);
       }
       if (!f.endsWith('.test.ts')) expect(fs.readFileSync(f, 'utf8'), path.relative(root, f)).not.toMatch(/\b(process\.|window\.|globalThis\.document|localStorage)/);
     }

@@ -420,6 +420,19 @@ describe('sharing papers with a group', () => {
     expect(button('Copy to the group')).toBeEnabled();
   });
 
+  it('a group in a shared folder, which has no server: the dialog says where the details go, and names the folder beside a group of the same name (M4)', async () => {
+    const core = fake({ groupAddPapers: vi.fn(async () => ({ added: 1, placed: 0, already: 0 })) });
+    const folderGroup = group({ workspaceId: 'ws_2', origin: '', folder: 'C:\\Shared\\Lab' });
+    const second = view({ workspaceId: 'ws_2' });
+    render(<ShareWithGroupDialog core={core} groups={[group(), folderGroup]} libraries={libraries(view(), second)} workIds={['w1']} onClose={() => undefined} />);
+    expect(screen.getByRole('option', { name: 'Synthetic lab (C:\\Shared\\Lab)' })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Group'), { target: { value: 'ws_2' } });
+    expect(screen.getByRole('dialog')).toHaveTextContent('copied to the group’s shared folder, encrypted, and seen by');
+    fireEvent.click(button('Copy to the group'));
+    expect(await screen.findByText('1 paper copied.')).toBeInTheDocument();
+    expect(core.groupAddPapers).toHaveBeenCalledWith('ws_2', ['w1'], 'p1', null);
+  });
+
   it('is offered only where papers may be added', () => {
     expect(canShare(new Map())).toBe(false);
     expect(canShare(new Map([['ws_1', view({ directory: null })]]))).toBe(false);

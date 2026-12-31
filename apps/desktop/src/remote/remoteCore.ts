@@ -18,6 +18,7 @@ import type { ZoteroAllowed, ZoteroProgress, ZoteroCheckView, ZoteroReadProgress
 import type { CompletionPreview, CompletionView } from '@researchbase/domain/library/complete';
 import type { ZoteroReport, ZoteroReportHead } from '@researchbase/domain/biblio/zoteroReport';
 import type { WrittenRecords } from '@researchbase/domain/biblio/written';
+import type { FolderCutPlan, FolderPerson, FolderRequest, FolderRestricted } from '@researchbase/domain/groups';
 import type { PaperDocument } from '@researchbase/domain/document';
 import type { GroupLinks, PaperLinks, Similar } from '@researchbase/domain/graph/links';
 import type { PageTextMap } from '@researchbase/domain/pdftext';
@@ -38,7 +39,8 @@ import type { GeneratedPage, PageOf } from '@researchbase/domain/wiki/generated'
 
 /** A refusal or unavailable feature reported by the core; already shown to the user as a notice. */
 export class CoreError extends Error {
-  constructor(readonly code: string, message: string) { super(message); }
+  /** `reason`: a refusal's short code the screen may act on (R6-3b-15), never shown. */
+  constructor(readonly code: string, message: string, readonly reason?: string) { super(message); }
 }
 
 /** `key`: the server takes this computer's own key, and this computer can keep one (ADR 0052). */
@@ -65,7 +67,7 @@ const IMPORT_PART_BYTES = 8 * 1024 * 1024;
 
 /** Calls whose dialogs show a refusal in place (Zotero import, identifier lookup, first start): no notice repeats it. */
 const SHOWN_IN_DIALOG: ReadonlySet<string> = new Set(['zoteroLibraries', 'planZotero', 'compareZotero', 'applyZotero', 'zoteroProgress', 'stopZotero', 'zoteroCheck', 'networkLog', 'zoteroReadProgress', 'stopZoteroRead', 'zoteroMeasure', 'zoteroReports', 'zoteroReport', 'lookupIdentifier', 'previewCompletion', 'startCompletion', 'completion', 'stopCompletion', 'forgetCompletion', 'completeOnboarding',
-  'groupLook', 'groupProviders', 'groupCheckServer', 'groupJoin', 'groupJoinWithKey', 'groupCheckCode', 'groupWays', 'groupRecover', 'serverPrepared', 'serverPrepare', 'serverUpgrade', 'serverFinish', 'serverForget', 'groupCreate', 'groupSignInAgain', 'groupAttach', 'groupSignOut', 'groupComputers', 'groupRemoveComputer', 'groupRemove', 'groupKeysUnreadable', 'groupStartKeysAgain', 'groupAdmin', 'groupAdminChange', 'groupInvite', 'groupVersions', 'groupShareVersion', 'groupOpenVersion', 'groupRead', 'groupLetPaperGo', 'groupText', 'groupWithdrawGrant', 'groupCancelTransfer', 'groupIssues', 'groupDecide', 'groupLibrary', 'groupLinks', 'groupAddPapers', 'groupCopyToLibrary', 'groupChange', 'groupShared', 'groupOverview', 'groupSharedChange', 'groupKeep', 'groupKeepDefaults', 'groupDropCopies', 'groupBorrow', 'groupGiveBack', 'groupAudit', 'ownAnnotations', 'writtenRecords', 'prepareAi', 'sendAi', 'setAiProvider', 'setAiKey', 'checkAi', 'aiMethod', 'aiMethodCopy',
+  'groupLook', 'groupProviders', 'groupCheckServer', 'groupJoin', 'groupJoinWithKey', 'groupCheckCode', 'groupWays', 'groupRecover', 'serverPrepared', 'serverPrepare', 'serverUpgrade', 'serverFinish', 'serverForget', 'groupCreate', 'folderGroupCreate', 'folderGroupJoin', 'folderGroupRecover', 'folderGroupCutLost', 'folderGroupLostComputers', 'folderGroupInvite', 'folderGroupInviteDevice', 'folderGroupRequests', 'folderGroupApprove', 'folderGroupPeople', 'folderGroupRemovePerson', 'folderGroupRemoveComputer', 'folderGroupSetRole', 'folderGroupSetAdmin', 'folderGroupCreateProject', 'folderGroupRestrictProject', 'folderGroupRestricted', 'folderGroupProjectMember', 'groupSignInAgain', 'groupAttach', 'groupSignOut', 'groupComputers', 'groupRemoveComputer', 'groupRemove', 'groupKeysUnreadable', 'groupStartKeysAgain', 'groupAdmin', 'groupAdminChange', 'groupInvite', 'groupVersions', 'groupShareVersion', 'groupOpenVersion', 'groupRead', 'groupLetPaperGo', 'groupText', 'groupWithdrawGrant', 'groupCancelTransfer', 'groupIssues', 'groupDecide', 'groupLibrary', 'groupLinks', 'groupAddPapers', 'groupCopyToLibrary', 'groupChange', 'groupShared', 'groupOverview', 'groupSharedChange', 'groupKeep', 'groupKeepDefaults', 'groupDropCopies', 'groupBorrow', 'groupGiveBack', 'groupAudit', 'ownAnnotations', 'writtenRecords', 'prepareAi', 'sendAi', 'setAiProvider', 'setAiKey', 'checkAi', 'aiMethod', 'aiMethodCopy',
   'previewDiscovery', 'startDiscovery', 'moreDiscovery', 'expandDiscovery', 'recentDiscovery', 'confirmNamed', 'seeDiscovery', 'planDiscovered', 'getCopy', 'searchWeb', 'setWebSearch', 'setWebSearchKey', 'setDiscoveryKey', 'setCrossrefMailto', 'prepareLookupAi', 'planReferences', 'generatedPage',
   'setOneDrive', 'connectOneDrive', 'disconnectOneDrive', 'backupKey', 'backupKeyKept', 'useBackupKey', 'chooseBackupFolder', 'forgetBackupFolder', 'setBackupFolder', 'copyToBackupFolder', 'backupFolderCopies', 'fetchFromBackupFolder', 'removeFromBackupFolder', 'copyToOneDrive', 'oneDriveCopies', 'fetchFromOneDrive', 'removeFromOneDrive']);
 
@@ -141,7 +143,7 @@ export class RemoteCore implements CoreClient {
   private async call<T>(method: string, args: unknown[]): Promise<T> {
     const r = await this.rb.call(method, args);
     if (r.ok) return r.value as T;
-    const err = new CoreError(r.error?.code ?? 'internal', r.error?.message ?? 'The operation failed.');
+    const err = new CoreError(r.error?.code ?? 'internal', r.error?.message ?? 'The operation failed.', r.error?.reason);
     // A dialog that shows its own refusal in place gets no notice repeating it (review M10-10).
     if (!SHOWN_IN_DIALOG.has(method)) this.notice(err.code === 'unavailable' ? 'info' : 'error', err.message);
     throw err;
@@ -528,6 +530,25 @@ export class RemoteCore implements CoreClient {
   serverFinish(id: string, origin: string, groupName: string, personName: string): Promise<GroupView> { return this.call('serverFinish', [id, origin, groupName, personName]); }
   serverForget(id: string): Promise<void> { return this.call('serverForget', [id]); }
   groupCreate(origin: string, name: string, issuer: string, key?: { creatorCode?: string; personName?: string }): Promise<GroupView> { return this.call('groupCreate', key ? [origin, name, issuer, key] : [origin, name, issuer]); }
+  /** Groups in a shared folder (ADR 0062): the folder is chosen in the system's dialog; null when it was closed. */
+  folderGroupCreate(groupName: string, personName: string): Promise<{ workspaceId: string; recoveryCode: string } | null> { return this.call('folderGroupCreate', [groupName, personName]); }
+  folderGroupJoin(code: string, name: string): Promise<{ workspaceId: string; checkCode: string } | null> { return this.call('folderGroupJoin', [code, name]); }
+  folderGroupRecover(code: string, name: string): Promise<{ workspaceId: string; lost: number } | null> { return this.call('folderGroupRecover', [code, name]); }
+  folderGroupCutLost(workspaceId: string, code: string, now = false, devices?: string[], readNow = false): Promise<void> { return this.call('folderGroupCutLost', readNow ? [workspaceId, code, now, devices ?? null, true] : devices ? [workspaceId, code, now, devices] : [workspaceId, code, now]); }
+  folderGroupLostComputers(workspaceId: string, devices?: string[]): Promise<FolderCutPlan | null> { return this.call('folderGroupLostComputers', devices ? [workspaceId, devices] : [workspaceId]); }
+  folderGroupInvite(workspaceId: string, role: 'member' | 'reader'): Promise<string> { return this.call('folderGroupInvite', [workspaceId, role]); }
+  folderGroupInviteDevice(workspaceId: string): Promise<string> { return this.call('folderGroupInviteDevice', [workspaceId]); }
+  folderGroupRequests(workspaceId: string): Promise<FolderRequest[]> { return this.call('folderGroupRequests', [workspaceId]); }
+  folderGroupApprove(workspaceId: string, requestId: string, checkCode: string): Promise<void> { return this.call('folderGroupApprove', [workspaceId, requestId, checkCode]); }
+  folderGroupPeople(workspaceId: string): Promise<FolderPerson[]> { return this.call('folderGroupPeople', [workspaceId]); }
+  folderGroupRemovePerson(workspaceId: string, personKey: string, now = false, readNow = false): Promise<void> { return this.call('folderGroupRemovePerson', [workspaceId, personKey, now, readNow]); }
+  folderGroupRemoveComputer(workspaceId: string, device: string, now = false, readNow = false): Promise<void> { return this.call('folderGroupRemoveComputer', [workspaceId, device, now, readNow]); }
+  folderGroupSetRole(workspaceId: string, personKey: string, role: 'member' | 'reader', now = false, readNow = false): Promise<void> { return this.call('folderGroupSetRole', [workspaceId, personKey, role, now, readNow]); }
+  folderGroupSetAdmin(workspaceId: string, personKey: string, admin: boolean, readNow = false): Promise<void> { return this.call('folderGroupSetAdmin', [workspaceId, personKey, admin, readNow]); }
+  folderGroupCreateProject(workspaceId: string, name: string): Promise<string> { return this.call('folderGroupCreateProject', [workspaceId, name]); }
+  folderGroupRestrictProject(workspaceId: string, name: string, personKeys: string[]): Promise<string> { return this.call('folderGroupRestrictProject', [workspaceId, name, personKeys]); }
+  folderGroupRestricted(workspaceId: string): Promise<FolderRestricted[]> { return this.call('folderGroupRestricted', [workspaceId]); }
+  folderGroupProjectMember(workspaceId: string, project: string, personKey: string, member: boolean, now = false, readNow = false): Promise<void> { return this.call('folderGroupProjectMember', [workspaceId, project, personKey, member, now, readNow]); }
   groupSignInAgain(origin: string, issuer: string): Promise<void> { return this.call('groupSignInAgain', [origin, issuer]); }
   groupAttach(origin: string, issuer: string): Promise<string[]> { return this.call('groupAttach', [origin, issuer]); }
   groupSignOut(origin: string): Promise<boolean> { return this.call('groupSignOut', [origin]); }

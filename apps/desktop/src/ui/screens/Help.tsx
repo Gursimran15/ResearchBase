@@ -13,6 +13,7 @@ const TEXTS: Record<Guide, () => Promise<{ default: string }>> = {
   PRIVACY: () => import('../../../../../docs/PRIVACY.md?raw'),
   TROUBLESHOOTING: () => import('../../../../../docs/TROUBLESHOOTING.md?raw'),
   GROUP_ADMIN_GUIDE: () => import('../../../../../docs/GROUP_ADMIN_GUIDE.md?raw'),
+  SHARED_FOLDER_GROUPS: () => import('../../../../../docs/SHARED_FOLDER_GROUPS.md?raw'),
   INSTALL: () => import('../../../../../docs/INSTALL.md?raw'),
 };
 
@@ -106,7 +107,8 @@ export function HelpScreen({ params }: { params?: Record<string, string> }) {
             </div>
           ))}
         </nav>
-        <div className="split-main help-text" ref={text}>
+        {/* A region of its own that takes the focus, so Home, End, Page Up and Page Down move it (REQ-UX-11). */}
+        <div className="split-main help-text" ref={text} role="region" aria-label="Guide text" tabIndex={0}>
           {!all ? <p className="muted" role="status">Opening the guides…</p> : found ? (
             <>
               <p className="muted small" role="status">{found.length === 0 ? 'Nothing found.' : `${found.length} place${found.length === 1 ? '' : 's'} found.`}</p>

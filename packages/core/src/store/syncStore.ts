@@ -27,6 +27,8 @@ import type { RecordStore } from './records';
 const WINDOW = 2_000;
 /** Enough to tell the person; a server that sends more of them is not worth a longer list. */
 const PASSED_OVER_MAX = 100;
+/** The conflicts a folder group's link found between a record's heads (R6-4c-01), by id. */
+const HEAD_CONFLICTS = 'folder-head-conflicts';
 const OPEN_CONFLICTS = 'sync_conflict c join record r on r.id = c.record_id where c.resolved_at is null and r.deleted_at is null';
 
 /** A paper needs these to be shown; another program may leave them out of what it sends. */
@@ -603,6 +605,31 @@ export class SyncStore {
   }
 
   /** The person has seen a conflict. To take their own value they change the record, like any edit. */
+  /**
+   * Conflicts a folder group's link found between heads (D-181): noted once for each record, as a merge's are; a record
+   * whose heads became one again has its open ones closed, as the change that joined them settled them.
+   */
+  noteHeads(found: { open: ReadonlyMap<string, readonly FieldConflict[]>; settled: ReadonlySet<string> }): void {
+    if (!found.open.size && !found.settled.size) return;
+    transaction(this.db, () => {
+      // Only conflicts found between heads are settled when the heads become one, or replaced by those found anew. A
+      // change refused as out of date, or merged under one still to be sent, is the person's to decide whatever the
+      // record's heads do (R6-4c-01). Kept by id in `meta`, so the database's schema is unchanged.
+      const heads = new Set((JSON.parse(this.meta(HEAD_CONFLICTS) ?? '[]') as number[]).filter(Number.isSafeInteger));
+      const close = (id: string) => {
+        for (const c of this.db.prepare('select id from sync_conflict where record_id = ? and resolved_at is null').all(id) as { id: number }[]) if (heads.has(c.id)) this.resolveConflict(c.id);
+      };
+      for (const id of found.settled) close(id);
+      for (const [id, conflicts] of found.open) {
+        if (!this.local(id)) continue;
+        close(id);
+        for (const n of this.noteConflicts(id, conflicts)) heads.add(n);
+      }
+      const open = new Set((this.db.prepare('select id from sync_conflict where resolved_at is null').all() as { id: number }[]).map((c) => c.id));
+      this.setMeta(HEAD_CONFLICTS, JSON.stringify([...heads].filter((n) => open.has(n)).sort((x, y) => x - y)));
+    });
+  }
+
   resolveConflict(conflictId: number): void {
     this.db.prepare('update sync_conflict set resolved_at = ? where id = ? and resolved_at is null').run(this.now(), conflictId);
   }
@@ -705,9 +732,9 @@ export class SyncStore {
     }
   }
 
-  private noteConflicts(id: string, conflicts: readonly FieldConflict[]): void {
+  private noteConflicts(id: string, conflicts: readonly FieldConflict[]): number[] {
     const add = this.db.prepare('insert into sync_conflict(record_id, field, base, mine, theirs, at) values (?, ?, ?, ?, ?, ?)');
-    for (const c of conflicts) add.run(id, c.field, pack(c.base), pack(c.mine), pack(c.theirs), this.now());
+    return conflicts.map((c) => Number(add.run(id, c.field, pack(c.base), pack(c.mine), pack(c.theirs), this.now()).lastInsertRowid));
   }
 
   private meta(key: string): string | null {

@@ -14,7 +14,7 @@ import type { EndedAccess, GroupComputers, GroupCopies, GroupDecision, GroupIssu
 import type { GroupFilesView } from '@researchbase/domain/groupFiles';
 import type { PageTextMap } from '@researchbase/domain/pdftext';
 import type { AiPrivacyMode, Id, Role, Work } from '@researchbase/domain/types';
-import { canonical } from '@researchbase/domain/sync/merge';
+import { canonical, type FieldConflict } from '@researchbase/domain/sync/merge';
 import { applyScope, applySignal, INITIAL_ACCESS, offlineAccess, OFFLINE_DAYS, signalFromAnswer, verifyScope, type AccessState, type TransientSignal, type VerifiedRevocation, type VerifySignature } from '@researchbase/domain/sync/revocation';
 import { migrate, WORKSPACE_MIGRATIONS } from '../db/migrations';
 import { openDatabase, transaction, type Db } from '../db/sqlite';
@@ -266,6 +266,18 @@ export type GroupSync =
   /** The server's signed statement ended this member's or this computer's access. The content is locked. */
   | { status: 'locked'; message: string; computerRemoved?: boolean };
 
+/**
+ * What a workspace exchanges with in place of a server: a folder group's link (D-181). Its records answer as a
+ * server's records route does; its statements of removal are checked with `verify`; `conflicts` gives what it found
+ * between heads since the last call.
+ */
+export interface WorkspaceLink {
+  records: SyncTransport;
+  files: FileTransport;
+  verify: VerifySignature;
+  conflicts?: () => { open: ReadonlyMap<string, readonly FieldConflict[]>; settled: ReadonlySet<string> };
+}
+
 /** What is kept here about a workspace besides its records. */
 interface Kept extends ServerIdentity {
   workspaceId: string;
@@ -293,9 +305,10 @@ export class GroupWorkspace {
     this.talk = new GroupShared(db, store, { ...here, disk: { clear: () => writeMeta(db, 'clear-disk', true), settle: () => this.settle() } });
   }
   private keeps!: GroupKeeping;
+  private link: WorkspaceLink | null = null;
 
   /** `kept` is given when the person joins; afterwards it is read back, and must be the same workspace. */
-  static async open(o: { dir: string; kept?: Kept; gateway: GatewayFor; token: (refused: string | null) => Promise<string | null>; now?: () => string; onWrite?: (type: string, id: string) => void; log?: (e: unknown) => void; onGone?: (papers: readonly Id[] | null) => void; defaults?: () => KeepDefaults }): Promise<GroupWorkspace> {
+  static async open(o: { dir: string; kept?: Kept; gateway: GatewayFor; token: (refused: string | null) => Promise<string | null>; now?: () => string; onWrite?: (type: string, id: string) => void; log?: (e: unknown) => void; onGone?: (papers: readonly Id[] | null) => void; defaults?: () => KeepDefaults; link?: WorkspaceLink }): Promise<GroupWorkspace> {
     fs.mkdirSync(o.dir, { recursive: true });
     const db = openDatabase(path.join(o.dir, 'workspace.db'));
     try {
@@ -315,16 +328,18 @@ export class GroupWorkspace {
       const sync = new SyncStore(db, records, { workspaceId: now.workspaceId, memberId: now.memberId, ...(o.now ? { now: o.now } : {}) });
       // One context for the whole workspace: its content may travel to its own server and nowhere else.
       const context = `group:${now.workspaceId}`;
-      const transport = gatewayTransport({ gateway: o.gateway({ sync: syncRoute(now.origin) }), origin: now.origin, memberId: now.memberId, token: o.token, contexts: () => [context] });
+      // A folder group's workspace exchanges with its folder link instead (D-181); nothing of it reaches a network.
+      const transport = o.link?.records ?? gatewayTransport({ gateway: o.gateway({ sync: syncRoute(now.origin) }), origin: now.origin, memberId: now.memberId, token: o.token, contexts: () => [context] });
       const reach = new Reach(db);
       const store = new FileStore(db, path.join(o.dir, 'files'));
       store.removePartial();
-      const files = new GroupFiles(db, store, busyTold(fileTransport({ gateway: o.gateway({ sync: fileRoute(now.origin) }), origin: now.origin, memberId: now.memberId, token: o.token, contexts: () => [context] })), now.workspaceId, (p) => reach.has(p),
+      const files = new GroupFiles(db, store, o.link?.files ?? busyTold(fileTransport({ gateway: o.gateway({ sync: fileRoute(now.origin) }), origin: now.origin, memberId: now.memberId, token: o.token, contexts: () => [context] })), now.workspaceId, (p) => reach.has(p),
         { stays: (workId, kind) => keeps.now()?.file(workId, kind) ?? true, told: (papers) => keeps.told(papers) });
       const keeps: GroupKeeping = new GroupKeeping(db, { workspaceId: now.workspaceId, directory: () => w.directory, defaults: o.defaults ?? (() => KEEP_DEFAULTS) });
       const access: AccessTold = { applied: () => reach.asksFrom, check: (scope) => w.told(scope) };
-      const w: GroupWorkspace = new GroupWorkspace(now, db, records, sync, transport, new SyncEngine(sync, transport, now.workspaceId, access), pinnedVerifier(now.serverKey), o.now ?? (() => new Date().toISOString()), files, o.dir, o.log ?? (() => {}), reach, o.onGone ?? (() => {}));
+      const w: GroupWorkspace = new GroupWorkspace(now, db, records, sync, transport, new SyncEngine(sync, transport, now.workspaceId, access), o.link?.verify ?? pinnedVerifier(now.serverKey), o.now ?? (() => new Date().toISOString()), files, o.dir, o.log ?? (() => {}), reach, o.onGone ?? (() => {}));
       w.keeps = keeps;
+      w.link = o.link ?? null;
       // What an interruption left of a removal is finished before anything is given out.
       if (w.locked) w.wipe();
       else {
@@ -815,6 +830,8 @@ export class GroupWorkspace {
       return { status: 'locked', message: LOCKED };
     }
     const out = await this.engine.run(send);
+    // What the folder found between heads goes to the person as conflicts, as a server's refusals do (D-181).
+    if (this.link?.conflicts) this.syncStore.noteHeads(this.link.conflicts());
     if (out.status === 'done') {
       await this.askDirectory();
       this.letGo(true);

@@ -65,6 +65,9 @@ import { paperMarks, type GroupLibraryChange, type GroupLibraryView } from '@res
 import { WORK_FIELDS } from '@researchbase/domain/sync/client';
 import { computerName, type GroupComputers, type GroupDecision, type GroupIssues, type GroupSchedule, type GroupView } from '@researchbase/domain/groups';
 import { Groups } from './groups';
+import { GroupError, type CutPlan } from '../folder/group';
+import type { FolderGroupsHost, FolderPerson } from '../folder/groups';
+import type { FolderRequest, FolderRestricted } from '@researchbase/domain/groups';
 import { allOwn, groupPaperId, keptNotes, remembering, rememberingRests, type GroupPaperRecord } from './groupReading';
 import { GroupServerError } from './groupServer';
 import type { SecretStore } from './serverSession';
@@ -232,7 +235,7 @@ interface WorkspaceHandle {
 }
 
 /** What a folder is asked for: the main process titles its dialog after it. */
-export type FolderPurpose = 'backups' | 'server' | 'server-upgrade';
+export type FolderPurpose = 'backups' | 'server' | 'server-upgrade' | 'group-create' | 'group-join' | 'group-recover';
 
 export interface OpenOptions {
   /** Root of the application data (ADR 0008: the local, non-roaming application-data folder). */
@@ -267,7 +270,7 @@ export interface OpenOptions {
    * What only the main process can do for groups: keep sign-ins with the operating system's protection, and open the
    * system browser. Without it, or without `network`, groups are unavailable.
    */
-  host?: { secrets: SecretStore; openBrowser: (url: string, signal?: AbortSignal) => Promise<boolean>; /** The system's dialog for a folder, titled for its purpose; null where the person closed it. */ chooseFolder?: (purpose: FolderPurpose) => Promise<string | null>; /** This computer's keys for groups without a sign-in provider (ADR 0052), in the main process. */ deviceKey?: DeviceKeyHost };
+  host?: { secrets: SecretStore; openBrowser: (url: string, signal?: AbortSignal) => Promise<boolean>; /** The system's dialog for a folder, titled for its purpose; null where the person closed it. */ chooseFolder?: (purpose: FolderPurpose) => Promise<string | null>; /** This computer's keys for groups without a sign-in provider (ADR 0052), in the main process. */ deviceKey?: DeviceKeyHost; /** This computer's keys for groups in a shared folder (ADR 0062 §8), in the main process. */ folderKeys?: FolderGroupsHost['keys']; /** Tests only: how a shared folder is reached. */ folderFs?: FolderGroupsHost['folderFs'] };
   /** A place outside for encrypted copies of backups (REQ-MS-01): an adapter from outside the core. */
   backupPlace?: MakePlace;
   /** The application this installation registered at Microsoft, used where the person names none (U-30). */
@@ -403,6 +406,37 @@ const READING_STATUS_LABEL: Record<ReaderState['status'], string> = {
 /** In a backup's settings only: the text of `ai/method.json`. */
 const METHOD_OF_BACKUP = 'ai-method';
 
+/** What a folder group's refusal tells the person, with the next step (U-18); refusals with a message of their own keep it. */
+const FOLDER_REFUSALS: Record<GroupError['code'], string> = {
+  'check-code': 'The check code does not match. Ask the person who wants to join to read it again from their screen, and type it exactly.',
+  'already-admitted': 'This computer is already in the group. Close this request.',
+  spent: 'This invitation was already used to let someone in. Make a new invitation for this person, and ask them to join with it.',
+  'bad-code': 'This is not an invitation code, or part of it is missing. Copy the whole code again from the message you were sent.',
+  'no-request': 'The request could not be read from the folder. Ask the person who wants to join to send it again.',
+  'no-authority': 'Only the group\u2019s owner or an administrator can do this. Ask one of them.',
+  'no-keys': 'This computer does not hold the group\u2019s keys yet. Wait until the approval has arrived through the folder, then try again.',
+  'not-read-yet': 'Not yet: this computer cannot read some changes that may be theirs, under keys another computer of the group still holds. Wait until that computer has exchanged with the group, then try again; or do it now, and what of theirs this computer has not read is set aside for everyone.',
+  'not-in-project': 'Some changes that may be theirs are in a restricted project this computer is not in. Waiting does not help: add yourself in Restricted projects to the restricted projects they are in and you are not, wait until this computer has exchanged with the group, and do this again; or do it now, and those changes are set aside for everyone.',
+  'not-whole': 'Not yet: the group\u2019s files have not all arrived on this computer, so this could set aside for everyone what they hold. Wait until the group\u2019s card no longer says that files are waiting or missing, then try again.',
+  'keys-to-come': 'Not yet: another computer of the group still holds keys your lost computers held. Wait until it has exchanged with the group, then cut them; or cut them now, and what they wrote that this computer has not yet received is set aside.',
+  'not-removable': 'This cannot be done for this person, as the group stands now. Close this window and look again.',
+  'not-written': 'ResearchBase could not write into this folder. Check that your storage provider\u2019s application is running and that you may change this folder, then try again.',
+  'not-this-group': 'This folder is not the group your invitation is for. Choose the folder that was shared with you for this group.',
+};
+
+/** A folder group's refusal in the window's words: the flows' own short notes (lower case) by their code; a sentence kept. */
+const folderRefusal = (e: GroupError) => new RefusedError(/^[a-z]/.test(e.message) ? FOLDER_REFUSALS[e.code] : e.message, undefined, e.code);
+
+/**
+ * A group in a shared folder needs the system's protection for its keys (R6-6b-01); nothing was written or chosen. On a
+ * computer that already keeps such a group's keys the protection is there but locked (R6-7-10): unlocking is the remedy.
+ */
+function folderNoProtection(held: boolean): RefusedError {
+  return new RefusedError(held
+    ? `This computer\u2019s keys for groups in a shared folder are kept with ${keyProtection()}, which is not available now. Unlock it, or sign in to this computer as you usually do, then start ResearchBase again. Nothing was changed.`
+    : `This computer cannot keep a group\u2019s keys safely: ${keyProtection()} is not available here. Set it up, or use a computer where it is. Nothing was changed.`);
+}
+
 export class LocalCore {
   private snap: CoreSnapshot | null = null;
   private rev = 1;
@@ -485,6 +519,7 @@ export class LocalCore {
   private folderHere: SealedCopies<AppSettings['backupFolder']> | null = null;
   private keysHere: BackupKeys | null = null;
   private chooseFolder: (() => Promise<string | null>) | null = null;
+  private chooseGroupFolder: ((purpose: 'group-create' | 'group-join' | 'group-recover') => Promise<string | null>) | null = null;
   private prepsHere: PreparedServers | null = null;
   private daily: ReturnType<typeof setInterval> | null = null;
 
@@ -497,6 +532,8 @@ export class LocalCore {
       return await f(this.groupsHere);
     } catch (e) {
       if (e instanceof GroupServerError || e instanceof SignInError) throw new RefusedError(e.message);
+      // A folder group's refusal reached through a command of both kinds (removing a group, R6-3c-05): told as below.
+      if (e instanceof GroupError) throw folderRefusal(e);
       throw e;
     }
   }
@@ -560,6 +597,74 @@ export class LocalCore {
     return this.group((g) => g.create(origin, name, issuer, o));
   }
   groupSignInAgain(origin: string, issuer: string): Promise<void> { return this.group((g) => g.signInAgain(origin, issuer)); }
+
+  // Groups in a shared folder (ADR 0062, D-182). The folder is chosen in the system's dialog, never typed in the window.
+  /** Creates a group in a new, empty folder of the person's synchronized storage; null when the dialog was closed. */
+  async folderGroupCreate(groupName: string, personName: string): Promise<{ workspaceId: string; recoveryCode: string } | null> {
+    await this.folderKeysKept();
+    const folder = await this.groupFolderChosen('group-create');
+    return folder === null ? null : this.folderGroups((f) => f.create({ folder, groupName, personName }));
+  }
+  /** Asks to join the group in a folder shared with this computer; the check code is read to the approver. Null: closed. */
+  async folderGroupJoin(code: string, name: string): Promise<{ workspaceId: string; checkCode: string } | null> {
+    await this.folderKeysKept();
+    const folder = await this.groupFolderChosen('group-join');
+    return folder === null ? null : this.folderGroups((f) => f.join({ folder, code, name }));
+  }
+  /** Recovers ownership of a group in a folder with its recovery code, when every computer of the owner is lost (ADR 0062 §8.6). */
+  async folderGroupRecover(code: string, name: string): Promise<{ workspaceId: string; lost: number } | null> {
+    await this.folderKeysKept();
+    const folder = await this.groupFolderChosen('group-recover');
+    return folder === null ? null : this.folderGroups((f) => f.recover({ folder, code, name }));
+  }
+  folderGroupCutLost(workspaceId: string, code: string, now = false, devices?: string[], readNow = false): Promise<void> { return this.folderGroups((f) => f.cutLost(workspaceId, code, now, devices, readNow)); }
+  folderGroupLostComputers(workspaceId: string, devices?: string[]): Promise<CutPlan | null> { return this.folderGroups((f) => f.lostComputers(workspaceId, devices)); }
+  folderGroupInvite(workspaceId: string, role: 'member' | 'reader'): Promise<string> { return this.folderGroups((f) => f.invite(workspaceId, role)); }
+  /** An invitation for another computer of this person (ADR 0062 §7.4). */
+  folderGroupInviteDevice(workspaceId: string): Promise<string> { return this.folderGroups((f) => f.inviteDevice(workspaceId)); }
+  async folderGroupRequests(workspaceId: string): Promise<FolderRequest[]> {
+    return (await this.folderGroups((f) => f.requests(workspaceId))).map((r) => ({ id: r.id, name: r.name, role: r.role, admitted: r.admitted, spent: r.spent }));
+  }
+  folderGroupApprove(workspaceId: string, requestId: string, checkCode: string): Promise<void> { return this.folderGroups((f) => f.approve(workspaceId, requestId, checkCode)); }
+  folderGroupPeople(workspaceId: string): Promise<FolderPerson[]> { return this.folderGroups((f) => f.people(workspaceId)); }
+  folderGroupRemovePerson(workspaceId: string, personKey: string, now = false, readNow = false): Promise<void> { return this.folderGroups((f) => f.removePerson(workspaceId, personKey, now, readNow)); }
+  folderGroupRemoveComputer(workspaceId: string, device: string, now = false, readNow = false): Promise<void> { return this.folderGroups((f) => f.removeComputer(workspaceId, device, now, readNow)); }
+  folderGroupSetRole(workspaceId: string, personKey: string, role: 'member' | 'reader', now = false, readNow = false): Promise<void> { return this.folderGroups((f) => f.setRole(workspaceId, personKey, role, now, readNow)); }
+  folderGroupSetAdmin(workspaceId: string, personKey: string, admin: boolean, readNow = false): Promise<void> { return this.folderGroups((f) => f.setAdmin(workspaceId, personKey, admin, readNow)); }
+  folderGroupCreateProject(workspaceId: string, name: string): Promise<string> { return this.folderGroups((f) => f.createProject(workspaceId, name)); }
+  folderGroupRestrictProject(workspaceId: string, name: string, personKeys: string[]): Promise<string> {
+    return this.folderGroups(async (f) => {
+      const id = await f.restrictProject(workspaceId, name);
+      for (const k of personKeys) await f.addProjectMember(workspaceId, id, k);
+      return id;
+    });
+  }
+  folderGroupRestricted(workspaceId: string): Promise<FolderRestricted[]> { return this.folderGroups((f) => f.restricted(workspaceId)); }
+  folderGroupProjectMember(workspaceId: string, project: string, personKey: string, member: boolean, now = false, readNow = false): Promise<void> {
+    return this.folderGroups((f) => (member ? f.addProjectMember(workspaceId, project, personKey) : f.removeProjectMember(workspaceId, project, personKey, now, readNow)));
+  }
+
+  /** Without the system's protection a group's keys cannot be kept: said before the folder dialog, not after (R6-6b-01). */
+  private folderKeysKept(): Promise<void> {
+    return this.folderGroups(async (f) => { if (!(await f.keysKept())) throw folderNoProtection(f.list().length > 0); });
+  }
+  private async groupFolderChosen(purpose: 'group-create' | 'group-join' | 'group-recover'): Promise<string | null> {
+    if (!this.chooseGroupFolder) throw new UnavailableError('Choosing a folder needs the desktop application. Open ResearchBase on your computer.');
+    return this.chooseGroupFolder(purpose);
+  }
+  private async folderGroups<T>(f: (g: NonNullable<Groups['folders']>) => Promise<T>): Promise<T> {
+    return this.group(async (g) => {
+      if (!g.folders) throw new UnavailableError('Groups in a shared folder need the desktop application\u2019s keys. Restart ResearchBase; if this stays, reinstall it.');
+      try {
+        return await f(g.folders);
+      } catch (e) {
+        // The flows' own short notes (lower case) are told in the window's words; a sentence of the manager's is kept.
+        if (e instanceof GroupError) throw folderRefusal(e);
+        if ((e as { code?: unknown } | null)?.code === 'no-protection') throw folderNoProtection(g.folders.list().length > 0);
+        throw e;
+      }
+    });
+  }
   groupAttach(origin: string, issuer: string): Promise<string[]> { return this.group((g) => g.attach(origin, issuer)); }
   groupSignOut(origin: string): Promise<boolean> { return this.group((g) => g.signOut(origin)); }
   /** The person's computers at a group server: asked each time and not kept. */
@@ -5058,6 +5163,7 @@ export class LocalCore {
     this.keysHere = new BackupKeys(host.secrets, (keyKept) => { if (!this.closed) this.setCopies('microsoft', { keyKept }); });
     this.keysHere.start(this.settings().microsoft.keyKept).catch((e: unknown) => this.log(e));
     this.chooseFolder = host.chooseFolder ? () => host.chooseFolder!('backups') : null;
+    this.chooseGroupFolder = host.chooseFolder ? (purpose) => host.chooseFolder!(purpose) : null;
     if (host.chooseFolder) {
       const choose = host.chooseFolder;
       this.prepsHere = new PreparedServers(host.secrets, { files: this.serverFiles, dataDir: this.dataDir, appVersion: this.appVersion, chooseFolder: (purpose) => choose(purpose) });

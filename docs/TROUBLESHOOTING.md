@@ -9,7 +9,7 @@ The log often has the reason: `logs/researchbase.log` in your library's folder (
 | Windows warns of an unknown publisher | The installer is not signed. Compare its SHA-256 first ([INSTALL.md](INSTALL.md#windows)) |
 | macOS refuses to open it, or says it "is damaged" | It is not signed by a registered developer. Compare its SHA-256, then *System Settings › Privacy & Security › Open Anyway* ([INSTALL.md](INSTALL.md#macos)) |
 | On Linux the AppImage does not start | It needs FUSE 2 (`libfuse2`). Without it, start it with `--appimage-extract-and-run`, or install the `.deb` ([INSTALL.md](INSTALL.md#linux)) |
-| On Linux, "cannot keep a key for the group safely", or a sign-in or an AI key is asked for after every start | The desktop has no keyring, such as GNOME Keyring or KDE Wallet. Use a desktop that has one ([INSTALL.md](INSTALL.md#linux)) |
+| On Linux, "cannot keep a key for the group safely" or "cannot keep a group's keys safely", or a sign-in or an AI key is asked for after every start | The desktop has no keyring, such as GNOME Keyring or KDE Wallet. Use a desktop that has one ([INSTALL.md](INSTALL.md#linux)) |
 | Nothing opens | ResearchBase runs only once. Look for its window. Otherwise read the log |
 | It says that the library comes from a newer version | Start the newer version again. An older one never changes such a library |
 | It cannot open the library | Nothing was changed. Close programs that may use the folder, such as a backup program. Then restore the newest backup ([BACKUP_AND_RECOVERY.md](BACKUP_AND_RECOVERY.md)) |
@@ -45,7 +45,7 @@ The log often has the reason: `logs/researchbase.log` in your library's folder (
 | "This link names another server than the invitation inside it" | The link was changed on its way. Nothing was sent. Ask the administrator for a new invitation |
 | "Waiting for approval" | An administrator has to approve you. In a group you joined with this computer, read them the check code shown under the group |
 | "This computer's keys for groups cannot be read here" | The data folder was copied from another computer or account, or the key file is damaged. *Sync and storage › Start again with a new key…* sets the old keys aside; then join each group with a new invitation. Nothing is deleted: in the library's folder ([INSTALL.md](INSTALL.md#where-your-library-is)) the old files are renamed `device-keys.bin.unreadable-<time>`, `device-keys.bin.prev.unreadable-<time>` and `device-sessions.json.unreadable-<time>`. To put them back, for instance because they were readable after all, close ResearchBase, move any newer `device-keys.bin`, `device-keys.bin.prev` and `device-sessions.json` to another folder, remove the `.unreadable-<time>` ending from the old ones, and start ResearchBase again |
-| "This computer's keys for groups are kept with … which is not available now" | The system's protection is locked or declined: on Linux the keyring is not unlocked, or another desktop session is used; on macOS access to the Keychain was declined. The keys are not damaged, and nothing was changed. Unlock the keyring or sign in to the computer as usual, then start ResearchBase again. Do not start again with a new key for this |
+| "This computer's keys for groups are kept with … which is not available now", or "keys for groups in a shared folder are kept with … which is not available now" | The system's protection is locked or declined: on Linux the keyring is not unlocked, or another desktop session is used; on macOS access to the Keychain was declined. The keys are not damaged, and nothing was changed. Unlock the keyring or sign in to the computer as usual, then start ResearchBase again. Do not start again with a new key for this |
 | An owner removed this computer from a group you joined with it | Remove the group with *Also delete this computer's key for this server*, then join with a new invitation |
 | Signed out again and again | Is the computer's clock right? Sign in again under *Sync and storage* |
 | Changes are not sent | *Sync and storage* shows when the last exchange was and what waits. Nothing is lost while it waits |
@@ -53,6 +53,8 @@ The log often has the reason: `logs/researchbase.log` in your library's folder (
 | A file cannot be opened | It was withdrawn, its sharing ended when more people got to see the project, or the server cannot reach its files now |
 | A project or paper is gone | Your access ended. Your own words about it are in your library |
 | The server says that it is closed | Its operator is working on it. Your changes are sent later |
+
+**A group in a shared folder:** what its card says, and what to do, is in [SHARED_FOLDER_GROUPS.md](SHARED_FOLDER_GROUPS.md#if-something-goes-wrong). The first thing to check is always that your provider's application is running, not paused, and shows the folder as up to date; then *Exchange now*.
 
 **For operators:** the server writes the reason for a failed start to its log. At Cloudflare `npx wrangler@4 tail` shows it.
 

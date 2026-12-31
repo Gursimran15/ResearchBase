@@ -1,6 +1,43 @@
 # Changelog
 
-What changed in each version of ResearchBase, newest first. 1.0.0-rc.5 is the first version published, and the section of each version is also its release notes on GitHub; the earlier candidates were tried only by their owner and are summarised once below.
+What changed in each version of ResearchBase, newest first. 1.0.0-rc.5 was the first version published, and the section of each version is also its release notes on GitHub; the earlier candidates were tried only by their owner and are summarised once below.
+
+## 1.0.0-rc.6
+
+A release candidate: a version to try, not yet a final release. The packages are not signed; [INSTALL.md](https://github.com/Gursimran15/ResearchBase/blob/main/docs/INSTALL.md) says what each system asks at the first start. No account is needed, at GitHub or anywhere else, to download, install or use it.
+
+### Groups in a shared folder, without a server
+
+- **Create a group in a folder you already share:** Google Drive, OneDrive, a SharePoint library you sync, another synchronized folder (Dropbox, Nextcloud, Syncthing and the like) or a network folder. No server, Node.js, domain, certificate, sign-in provider or API key. *Sync and storage › Create a group in a shared folder* guides you in eight steps for your provider; your storage provider's own application carries the files, and ResearchBase never signs in to it.
+- **Joining:** an invitation code (`rbg1.…`) sent by email or chat, the shared folder accepted in the provider, and a check code read to the person who invited you. **Another computer of yours** joins as you, not as a new person.
+- **Working together:** projects, papers, PDFs, shared notes, discussions, wiki pages, ideas and reading sessions, as in a group on a server. A PDF goes into the folder encrypted. Work goes on offline; two changes of the same text are both kept, and the person whose change is not shown is asked which to keep. Each computer chooses what it keeps offline.
+- **People:** the owner, administrators, members and readers. The owner makes and ends administrators; an owner or an administrator invites, approves, removes, changes roles and decides who is in a restricted project. A lost computer can be cut while its person stays. A recovery code, shown once, makes a new computer the owner's if every computer of the owner is lost.
+- **Private stays private:** your own library, private notes and reading status never go to the folder; each computer keeps its own database outside it.
+- **Trusted shared-folder mode:** there is no server to refuse a change, so each computer checks what the others wrote. Its limits are listed below and in the [guide](https://github.com/Gursimran15/ResearchBase/blob/main/docs/SHARED_FOLDER_GROUPS.md#limits). For a server's check of every change, project rules for files and AI, or an access log, use a group on a server; both kinds can be used side by side.
+
+### Reading and Help
+
+- **Selecting PDF text across a figure:** a selection whose first movement crossed empty space (from a running head into a figure, for instance) was taken for dragging text, so nothing could be highlighted. It now stays a selection, also across pages and after another passage was selected.
+- **Ctrl+A in the reader** selects the text of the page in view and offers the selection's actions, so `H` highlights it.
+- **Help scrolls** with the mouse wheel and the keys, at every window size tried, and the window fits small screens at high display scales.
+- **Restoring a backup keeps your groups in shared folders.**
+
+### Videos
+
+- **Two new tutorials:** *A group in Google Drive, OneDrive or SharePoint* (making the group, the recovery code, inviting, approving, another computer of your own) and *Working in a group in a shared folder* (sharing a PDF, what each computer keeps, reading offline, a page changed on two computers, roles, backups). In both, a small program stands in for the provider's application.
+- The other videos were recorded again from this version, except *Claude Desktop, ChatGPT desktop and your papers*, which shows nothing that changed. The walkthrough joins all twenty-one.
+
+### Known limitations
+
+- **Not signed.** Windows and macOS warn before the first start; compare the checksum first.
+- **Not installed by a person yet:** nobody has run the Windows installer, or installed by hand on a Mac or a Linux desktop.
+- **A keyring on Linux (B-96).** Without a desktop keyring (GNOME Keyring or KWallet) ResearchBase works, but keeps sign-ins and keys only until it closes, refuses joining a group without a sign-in provider, and refuses creating, joining and recovering a group in a shared folder. The release's Linux tests start GNOME Keyring and must pass with it; a keyring on a Linux desktop was not tried by hand.
+- **A Mac may ask about the keychain** when one unsigned build replaces another. This was not seen on a Mac; allow it only for a ResearchBase whose checksum you compared.
+- **A group on a server was tried on one computer** (several windows and a server), not on two computers over a network.
+- **Groups in a shared folder were tried only with stand-ins:** an ordinary folder, or a program that copies files between folders the way a provider's application does, with three computers' worth of ResearchBase on one machine; never with Google Drive, OneDrive, SharePoint or a network share, and not between two computers.
+- **What trusted shared-folder mode does not do:** anyone who has the folder and a member's computer can read what that member reads; removing someone or cutting a lost computer does not take back what it already received, and does not take away the folder: stop sharing it in your provider too; a computer altered to ignore the group's rules is not stopped by the others, though its changes are signed. Not in this version: invitations that expire, taking back what a cut set aside, a backup of the group itself, and the owner's settling of a computer key used for two requests to join.
+- **Real services were not tried:** Zotero, the scholarly services, AI models, Claude Desktop and ChatGPT desktop, OneDrive, SharePoint, Google Drive, Dropbox, Cloudflare and sign-in providers were tried only with stand-ins.
+- **Not in this version:** recognising text in pictures (OCR).
 
 ## 1.0.0-rc.5
 

@@ -53,6 +53,17 @@ const button = (name: string | RegExp) => screen.getByRole('button', { name });
 const field = (name: string | RegExp) => screen.getByRole('combobox', { name });
 
 describe('the files of a group’s paper', () => {
+  it('a group in a shared folder: no server named; its usage is told as the folder\u2019s, and a withdrawal as what it is there (D-183)', async () => {
+    const core = fake({ groupVersions: vi.fn(async () => files({ usage: { usedBytes: 2_500_900, reservedBytes: 0, quotaBytes: 0, warning: false } })) });
+    renderLib(<GroupFilesDialog core={core} group={{ ...group, origin: '', folder: 'D:\\Shared\\Lab' }} view={library(project())} paper={paper()} onClose={() => undefined} />, own());
+    await screen.findByRole('heading', { name: 'Files shared in the group' });
+    await screen.findByText(/take 2\.5 MB in the shared folder/);
+    expect(screen.getByText(/nobody records who opens them/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Withdraw from Shared/ }));
+    expect(screen.getByRole('dialog', { name: /Withdraw one\.pdf/ })).toHaveTextContent(/no longer open it from the group folder/);
+    expect(document.body.textContent).not.toMatch(/server/i);
+  });
+
   it('lists them with where and by whom they are shared, and saves one', async () => {
     const core = await show();
     const one = screen.getByRole('listitem', { name: 'one.pdf' });

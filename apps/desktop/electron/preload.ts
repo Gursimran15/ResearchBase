@@ -2,7 +2,7 @@
 // the page gets five frozen functions. Results are plain data; nothing else of Electron or Node is reachable.
 import { contextBridge, ipcRenderer } from 'electron';
 
-type Result = { t: 'result'; id: number; ok: boolean; value?: unknown; error?: { code: string; message: string } };
+type Result = { t: 'result'; id: number; ok: boolean; value?: unknown; error?: { code: string; message: string; about?: string; reason?: string } };
 
 let port: MessagePort | null = null;
 let nextId = 1;

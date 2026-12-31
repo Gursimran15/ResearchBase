@@ -392,7 +392,7 @@ function PapersSection({ project }: { project: Project }) {
 
   return (
     <div className="split">
-      <aside className="side-panel side-left" style={{ width: 250 }} aria-label="Folders">
+      <aside className="side-panel side-left project-folders" aria-label="Folders">
         <div className="panel-header">
           Folders
           <span className="spacer" />
@@ -424,7 +424,7 @@ function PapersSection({ project }: { project: Project }) {
         </div>
       </aside>
       <div className="splitter" aria-hidden />
-      <div className="split-main">
+      <div className="split-main project-papers">
         <div className="graph-toolbar">
           <input className="input input-search" placeholder="Filter papers in this folder" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Filter papers" style={{ width: 280 }} />
           <span className="muted small">{plural(works.length, 'paper')}</span>

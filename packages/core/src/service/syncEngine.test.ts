@@ -374,6 +374,15 @@ describe('the sync engine', () => {
     expect(bodies[1]).toBe(bodies[0]);
   });
 
+  it('says why the other side asked to send again when it says (a folder group\u2019s link, R6-4-10), and a server\u2019s own words otherwise', async () => {
+    paper();
+    const why = 'This computer waits for the group\u2019s new keys.';
+    const noted = engine((_m, _p, body) => answer(200, { answers: (body as { ops: PushOp[] }).ops.map((o) => ({ opId: o.opId, status: 'retry' })), note: why }));
+    expect(await noted.run()).toEqual({ status: 'later', reason: why, retryAfterMs: null });
+    const plain = engine((_m, _p, body) => answer(200, { answers: (body as { ops: PushOp[] }).ops.map((o) => ({ opId: o.opId, status: 'retry' })) }));
+    expect(await plain.run()).toMatchObject({ status: 'later', reason: expect.stringContaining('The server has not taken every change yet') });
+  });
+
   it('a change made while its record is being sent is kept and sent after it', async () => {
     paper();
     let edited = false;

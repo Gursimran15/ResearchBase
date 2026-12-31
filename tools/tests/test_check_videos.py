@@ -6,6 +6,7 @@ import io
 import json
 import os
 import re
+import subprocess
 import sys
 import types
 import tempfile
@@ -139,6 +140,7 @@ class CheckVideos(unittest.TestCase):
         class NoIdentity:
             identity: list = []
             private = types.SimpleNamespace(terms=[re.compile("x")], term_sources=["a list"], term_list_problem=None, term_list_source="")
+            held = cv.withheld.parse("number " + "0" * 64 + "\n")
         saved = (cv.tools, cv.Markers, cv.check)
         cv.tools, cv.Markers, cv.check = (lambda: ("ffmpeg", "ffprobe")), NoIdentity, (lambda *a: [])
         try:
@@ -187,6 +189,87 @@ class CheckVideos(unittest.TestCase):
                         self.assertIn(says, out.getvalue())
                         self.assertNotIn("outside", out.getvalue())
                         self.assertNotIn("quorvelle", out.getvalue().lower())
+            finally:
+                cv.ROOT, cv.tools, cv.check = saved
+
+    def test_a_withheld_identifier_is_found_by_kind_and_the_list_decides_the_run(self):
+        # The list of tools/public/withheld.txt, searched in the videos' text; an invented identifier,
+        # in a scratch folder that stands for the repository.
+        doi, number = "10.99991/8810432.8810437", "8810432"
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "videos").mkdir()
+            (Path(d) / "videos" / "00-a.json").write_text("{}", encoding="utf-8")
+            listed = Path(d) / cv.withheld.LIST
+            listed.parent.mkdir(parents=True)
+            listed.write_text(cv.withheld.line("doi", doi) + "\n" + cv.withheld.line("number", number) + "\n", encoding="utf-8")
+            recorder = Path(d) / "apps/desktop/tutorials/privacy.ts"
+            recorder.parent.mkdir(parents=True)
+            recorder.write_bytes((cv.ROOT / "apps/desktop/tutorials/privacy.ts").read_bytes())
+            saved = (cv.ROOT, cv.tools, cv.check)
+            cv.ROOT, cv.tools, cv.check = Path(d), (lambda: ("ffmpeg", "ffprobe")), (lambda *a: [])
+            env = unittest.mock.patch.dict(os.environ, {k: v for k, v in os.environ.items() if k != cp.TERMS_ENV}, clear=True)
+            env.start()
+            try:
+                m = cv.Markers()
+                m.identity = []
+                self.assertEqual(m.kinds(f"see https://doi.org/{doi}"), ["a withheld identifier (a doi)", "a withheld identifier (a number)"])
+                self.assertEqual(m.kinds("Proceedings 18810432"), [])
+                # (the list, --strict, exit code, what the output must say)
+                for content, strict, code, says in ((True, True, None, "2 withheld identifier(s) searched for"),
+                                                    (False, False, None, "0 withheld identifier(s) searched for"),
+                                                    (False, True, 1, "FAIL no withheld-identifier list"),
+                                                    ("# nothing\n", False, 1, "holds no entry")):
+                    with self.subTest(content=content, strict=strict):
+                        if content is False:
+                            listed.unlink(missing_ok=True)
+                        elif isinstance(content, str):
+                            listed.write_text(content, encoding="utf-8")
+                        out = io.StringIO()
+                        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                            got = cv.main([str(Path(d) / "videos")] + (["--strict"] if strict else []))
+                        if code is not None:
+                            self.assertEqual(got, code, out.getvalue())
+                        self.assertIn(says, out.getvalue())
+                        self.assertNotIn(number, out.getvalue())
+            finally:
+                env.stop()
+                cv.ROOT, cv.tools, cv.check = saved
+
+    def test_with_strict_every_entry_must_match_a_never_public_file(self):
+        # An entry that matches none of the repository's never-public files at HEAD searches for nothing: a strict run
+        # fails on it, naming the entry by its place only. An invented identifier, in a scratch repository.
+        doi, number = "10.99991/8810432.8810437", "8810432"
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "videos").mkdir()
+            (root / "videos" / "00-a.json").write_text("{}", encoding="utf-8")
+            listed = root / cv.withheld.LIST
+            listed.parent.mkdir(parents=True)
+            listed.write_text(cv.withheld.line("doi", doi) + "\n" + cv.withheld.line("number", number) + "\n", encoding="utf-8")
+            (root / cv.withheld.ALLOWLIST).write_text("README.md\n", encoding="utf-8")
+            (root / "docs").mkdir()
+            (root / "docs" / "RECORD.md").write_text(f"https://doi.org/{doi}\n", encoding="utf-8")
+            recorder = root / "apps/desktop/tutorials/privacy.ts"
+            recorder.parent.mkdir(parents=True)
+            recorder.write_bytes((cv.ROOT / "apps/desktop/tutorials/privacy.ts").read_bytes())
+            env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.org", "GIT_COMMITTER_NAME": "t",
+                   "GIT_COMMITTER_EMAIL": "t@example.org"}
+            for args in (["init", "--quiet"], ["add", "--all"], ["commit", "--quiet", "-m", "x"]):
+                subprocess.run(["git", "-c", "commit.gpgsign=false", *args], cwd=root, check=True, capture_output=True, env=env)
+            saved = (cv.ROOT, cv.tools, cv.check)
+            cv.ROOT, cv.tools, cv.check = root, (lambda: ("ffmpeg", "ffprobe")), (lambda *a: [])
+            try:
+                def run(*flags: str) -> str:
+                    out = io.StringIO()
+                    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                        cv.main([str(root / "videos"), *flags])
+                    return out.getvalue()
+                self.assertNotIn("match no never-public file", run("--strict"))
+                listed.write_text(cv.withheld.line("doi", doi) + "\nnumber " + "0" * 64 + "\n", encoding="utf-8")
+                said = run("--strict")
+                self.assertIn("FAIL 1 entry (number 2 in the list) match no never-public file", said)
+                self.assertNotIn(number, said)
+                self.assertNotIn("match no never-public file", run())  # without --strict it does not run
             finally:
                 cv.ROOT, cv.tools, cv.check = saved
 

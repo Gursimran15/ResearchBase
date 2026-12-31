@@ -40,7 +40,7 @@ import { blockOffsets, findAll, locateInPiece, markableText, type MarkSpec } fro
 import { sentenceAround } from '@researchbase/domain/sentence';
 import { CONTEXTUAL, SelectionToolbar } from './SelectionToolbar';
 import { readerDefaults } from './layout';
-import { holdsWords, useDocSelection } from './useSelection';
+import { holdsWords, SELECTION_MADE, useDocSelection } from './useSelection';
 import { AddPdf } from '../dialogs/AddPdf';
 import { READER_SHORTCUTS, isTyping, shortcutOf, type ReaderShortcut } from '../shell/shortcuts';
 import { cleanForPrint, MOST_PRINTED_PAGES, paperPrintHtml, textPrintHtml } from './print';
@@ -900,7 +900,7 @@ function ReaderLayout({ tabKey, error, opening, rightTab, jump, splitWorkId, onO
         const s = window.getSelection();
         s?.removeAllRanges();
         s?.addRange(range);
-        document.dispatchEvent(new Event('selectionchange'));
+        document.dispatchEvent(new Event(SELECTION_MADE));
         setStatus(`Selected the text of page ${page.dataset.pdfPage}. Choose an action, or Escape.`);
       },
       next: () => stepPiece(1),

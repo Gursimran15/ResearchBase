@@ -3,6 +3,9 @@ import type { Id } from '@researchbase/domain/types';
 import { readPdfSelection } from './pdf/selection';
 
 /** A rectangle on a page, from its corner, as shares of its width and height (0 to 1). */
+/** Sent on `document` when the reader selects text itself, so that the selection's actions are offered (R6-5c-06). */
+export const SELECTION_MADE = 'researchbase:selection-made';
+
 export interface PageRect { x: number; y: number; w: number; h: number }
 
 /** A text selection inside one block of the document, with exact offsets. */
@@ -117,7 +120,11 @@ export function useDocSelection(root: RefObject<HTMLElement | null>) {
         return readSelection(root.current);
       });
     el.addEventListener('scroll', onScroll, { passive: true });
+    // A selection the reader made itself (Ctrl+A, the page in view): no release of the mouse or of Shift follows it.
+    const onMade = () => setTimeout(() => update(), 0);
+    document.addEventListener(SELECTION_MADE, onMade);
     return () => {
+      document.removeEventListener(SELECTION_MADE, onMade);
       window.removeEventListener('mousedown', onDown, true);
       window.removeEventListener('mouseup', onUp, true);
       el.removeEventListener('keyup', onKeyUp);

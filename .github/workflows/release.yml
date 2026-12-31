@@ -14,7 +14,7 @@ on:
     inputs:
       tests:
         description: Window tests to run against each packaged build ("all" for every one)
-        default: app.spec.ts release.spec.ts restore.spec.ts backupFolder.spec.ts offline.spec.ts groups.spec.ts reader.spec.ts serve.spec.ts history.spec.ts reliability.spec.ts driverWait.spec.ts launchRetry.spec.ts
+        default: app.spec.ts release.spec.ts restore.spec.ts backupFolder.spec.ts offline.spec.ts groups.spec.ts reader.spec.ts serve.spec.ts history.spec.ts reliability.spec.ts driverWait.spec.ts launchRetry.spec.ts folderGroups.spec.ts folderScenario.spec.ts selectDrag.spec.ts zotero.spec.ts
   push:
     tags: ['v*']
 permissions:
@@ -22,7 +22,7 @@ permissions:
 env:
   # The Linux package must name a home page (K-100): the repository's own GitHub Pages site.
   RB_HOMEPAGE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
-  TESTS: ${{ inputs.tests || 'app.spec.ts release.spec.ts restore.spec.ts backupFolder.spec.ts offline.spec.ts groups.spec.ts reader.spec.ts serve.spec.ts history.spec.ts reliability.spec.ts driverWait.spec.ts launchRetry.spec.ts' }}
+  TESTS: ${{ inputs.tests || 'app.spec.ts release.spec.ts restore.spec.ts backupFolder.spec.ts offline.spec.ts groups.spec.ts reader.spec.ts serve.spec.ts history.spec.ts reliability.spec.ts driverWait.spec.ts launchRetry.spec.ts folderGroups.spec.ts folderScenario.spec.ts selectDrag.spec.ts zotero.spec.ts' }}
 jobs:
   windows:
     runs-on: windows-latest
@@ -129,7 +129,7 @@ jobs:
           if [ "$TESTS" = all ]; then args+=(--all-tests); else args+=(--specs "$TESTS"); fi
           if [ "$RUNNER_OS" = Linux ]; then
             export XDG_CURRENT_DESKTOP=GNOME
-            dbus-run-session -- bash tools/platforms/ci-linux-keyring.sh xvfb-run -a bash tools/platforms/verify-package.sh "${args[@]}"
+            dbus-run-session -- bash tools/platforms/ci-linux-keyring.sh xvfb-run -a -s "-screen 0 1920x1200x24" bash tools/platforms/verify-package.sh "${args[@]}"
           else
             # The Mac's keychain must keep secrets: a test that needs it fails, not skips (R5-7a-j-05).
             RB_EXPECT_KEYRING=1 bash tools/platforms/verify-package.sh "${args[@]}"

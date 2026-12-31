@@ -5,7 +5,7 @@ import type { Area } from '../nav';
  * a place or a paper first, it leads to the topic of *Help* that says how. The papers, pages and projects come after.
  */
 export type HelpTopic = keyof typeof TOPICS;
-export type Guide = 'USER_GUIDE' | 'BACKUP_AND_RECOVERY' | 'PRIVACY' | 'TROUBLESHOOTING' | 'GROUP_ADMIN_GUIDE' | 'INSTALL';
+export type Guide = 'USER_GUIDE' | 'BACKUP_AND_RECOVERY' | 'PRIVACY' | 'TROUBLESHOOTING' | 'GROUP_ADMIN_GUIDE' | 'SHARED_FOLDER_GROUPS' | 'INSTALL';
 
 export const GUIDES: readonly { id: Guide; label: string }[] = [
   { id: 'USER_GUIDE', label: 'Using ResearchBase' },
@@ -13,6 +13,7 @@ export const GUIDES: readonly { id: Guide; label: string }[] = [
   { id: 'BACKUP_AND_RECOVERY', label: 'Backup and recovery' },
   { id: 'PRIVACY', label: 'Privacy: what leaves this computer' },
   { id: 'GROUP_ADMIN_GUIDE', label: 'Running a research group' },
+  { id: 'SHARED_FOLDER_GROUPS', label: 'A group in a shared folder' },
   { id: 'INSTALL', label: 'Install, upgrade, remove' },
 ];
 

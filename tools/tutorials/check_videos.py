@@ -28,8 +28,13 @@ For each video `<id>` in the folder (all with a manifest `<id>.json` when no id 
   read is searched the same way. Windows only. Fewer than nine frames in ten with text read fails: an OCR without a
   language reads nothing. OCR does not read blurred regions, can misread, and a frame every 4 s can miss something
   shown for less.
-- The manifest must list the five files of a video. With `--strict`, a run that found no identity name, or no private
-  term to search for, fails.
+- An identifier the owner withholds from public versions (REQ-REL-08), whose salted hash is in
+  `tools/public/withheld.txt` (see `tools/withheld.py`), in the same text and the text read by OCR. The list is never
+  public: without it the check does not run, which `--strict` fails; a list that is there but cannot be used fails the
+  run always. With `--strict`, every entry of the list must also match one of this repository's never-public files at
+  HEAD, or the run fails (an entry that matches nothing searches for nothing; see `canary` in `tools/withheld.py`).
+- The manifest must list the five files of a video. With `--strict`, a run that found no identity name, no private
+  term or no withheld-identifier list to search for, fails.
 - With `--sheets DIR`: contact sheets of a frame every 8 s, 4 x 4 to a sheet, for looking at by eye.
 
 Nothing found is ever printed: only the file or frame time and the kind. Exit status 1 if anything failed.
@@ -51,6 +56,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 import check_project as cp  # noqa: E402
 import scan_package as sp  # noqa: E402
+import withheld  # noqa: E402
 
 FPS = 30
 LOUDNESS = (-20.0, -12.0)  # LUFS; the narration is made at about -16 (rc.3 -16.0 to -17.2)
@@ -118,6 +124,7 @@ class Markers:
         self.identity = sp.git_identity(ROOT)
         self.key = keylike()
         self.private = cp.Private(ROOT)
+        self.held = withheld.load(ROOT)
 
     def kinds(self, line: str) -> list[str]:
         found = []
@@ -135,6 +142,7 @@ class Markers:
             found.append("an e-mail address")
         if self.key.search(line) or any(p.search(line) for p in cp.SECRET_PATTERNS):
             found.append("a key-like string")
+        found += [f"a withheld identifier (a {k})" for k in sorted({k for _, k in self.held.find(line)})]
         return found
 
 
@@ -402,6 +410,14 @@ def main(argv: list[str] | None = None) -> int:
         failed.append(f"{private.term_list_source} {private.term_list_problem}: the term check cannot run")
     elif a.strict and not private.terms:
         failed.append(f"no private term list (references/private/private_terms.txt or {cp.TERMS_ENV}): the term check did not run")
+    held = markers.held
+    print(f"{held.entries} withheld identifier(s) searched for ({withheld.LIST})")
+    if held.problem and not held.missing:
+        failed.append(held.problem)
+    elif held.missing and a.strict:
+        failed.append(f"no withheld-identifier list ({withheld.LIST}, never public): the check did not run")
+    elif a.strict and (dead := withheld.canary(held, ROOT, "HEAD")):
+        failed.append(dead)
     for vid in ids:
         failed += check(a.folder, vid, ffmpeg, ffprobe, markers, a.ocr, a.sheets)
     for f in failed:

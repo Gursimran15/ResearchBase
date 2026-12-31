@@ -60,6 +60,16 @@ describe('the page is filled while text is being selected', () => {
     fireEvent.pointerUp(document.body);
     expect(a).not.toHaveClass('selecting');
     expect(document.documentElement).not.toHaveClass('paper-selecting');
+    // A selection change after the release, or a selection no press made, marks no page: the end marker covering the
+    // page took the next press beside the text, which then began no selection (R6-5b scenario 5, R6-5c-04).
+    document.dispatchEvent(new Event('selectionchange'));
+    expect([a, b].map((x) => x.classList.contains('selecting'))).toEqual([false, false]);
+    const s = document.createRange();
+    s.selectNodeContents(b.firstElementChild!.firstChild!);
+    getSelection()!.removeAllRanges();
+    getSelection()!.addRange(s);
+    document.dispatchEvent(new Event('selectionchange'));
+    expect([a, b].map((x) => x.classList.contains('selecting'))).toEqual([false, false]);
     ends.forEach((f) => f());
     expect(a.querySelector('.endOfContent')).toBeNull();
     a.remove(); b.remove();

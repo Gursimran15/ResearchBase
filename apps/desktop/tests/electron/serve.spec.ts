@@ -139,7 +139,17 @@ test('the extension reads what the rules allow while serving is on, and nothing 
     // On again, then stopped from the status bar.
     await box.click();
     await expect(page.getByRole('group', { name: 'Serving the library' })).toBeVisible();
-    await page.getByRole('group', { name: 'Serving the library' }).getByRole('button', { name: 'Stop' }).click();
+    // Keyboard focus on Stop draws its ring inside the button, which the bar does not cut (R6-5b-02).
+    const stop = page.getByRole('group', { name: 'Serving the library' }).getByRole('button', { name: 'Stop' });
+    await stop.focus();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Shift+Tab');
+    const ring = await stop.evaluate((el) => ({ visible: el.matches(':focus-visible'), offset: parseFloat(getComputedStyle(el).outlineOffset), width: parseFloat(getComputedStyle(el).outlineWidth) }));
+    expect(ring.visible && ring.width > 0 && -ring.offset >= ring.width, JSON.stringify(ring)).toBe(true);
+    await expect(stop).toBeInViewport({ ratio: 1 });
+    expect(await stop.evaluate((el) => el.scrollWidth - el.clientWidth), 'Stop reads whole').toBeLessThanOrEqual(0);
+    if (process.env.RB_SHOT_DIR) await page.locator('.statusbar').screenshot({ path: `${process.env.RB_SHOT_DIR}/statusbar-focus-stop.png`, timeout: 5_000 }).catch((e: Error) => console.log(`[picture skipped] ${e.message.split('\n')[0]}`));
+    await stop.click();
     await expect(page.getByRole('group', { name: 'Serving the library' })).toHaveCount(0);
     expect(fs.existsSync(path.join(dataDir, 'mcp-connection.json'))).toBe(false);
     // Only protocol messages went to standard output.
