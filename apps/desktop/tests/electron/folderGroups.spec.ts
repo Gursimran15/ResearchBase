@@ -552,7 +552,13 @@ test('one of a member\u2019s two computers cut by the owner in People (§14.3, D
   await expect(async () => {
     await button(a.page, /Exchange now/).click();
     await cardA.getByRole('button', { name: 'People…' }).click();
-    await expect(people).toContainText('Grace laptop: member, 2 computers', { timeout: 2_000 });
+    try {
+      await expect(people).toContainText('Grace laptop: member, 2 computers', { timeout: 2_000 });
+    } catch (e) {
+      // The open dialog would cover *Exchange now* on the next try (release run 53012150972, Windows).
+      await people.getByRole('button', { name: 'Close' }).last().click();
+      throw e;
+    }
   }).toPass({ timeout: 60_000 });
   await people.getByRole('button', { name: 'Cut Grace desk…' }).click();
   await expect(people).toContainText(/Cut Grace desk, one of Grace laptop’s computers\?/);

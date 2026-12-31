@@ -48,6 +48,15 @@ test.beforeAll(async () => {
   await page.getByRole('navigation').getByRole('button', { name: 'Library', exact: true }).click();
   await page.locator(`tr[data-id="${id}"]`).dblclick();
   await expect(page.locator('[data-pdf-page="1"]').filter({ visible: true }).first()).toHaveAttribute('data-state', 'drawn', { timeout: 30_000 });
+  // Smaller than the fit to width, so that a drag from the head to the third line has room inside the window whatever
+  // the system's toolbars take: on GitHub's Ubuntu runner, at 129 %, that line lay at the window's bottom edge, where no
+  // move arrived, and the selection stayed in the head (release run 53012150972).
+  const zoom = page.getByRole('toolbar', { name: 'Reader tools' });
+  const fit = await zoom.getByText(/^\d+%$/).textContent();
+  await zoom.getByRole('button', { name: 'Smaller text' }).click();
+  await zoom.getByRole('button', { name: 'Smaller text' }).click();
+  await expect(zoom.getByText(/^\d+%$/)).not.toHaveText(fit!);
+  await expect(page.locator('[data-pdf-page="1"]').filter({ visible: true }).first()).toHaveAttribute('data-state', 'drawn', { timeout: 30_000 });
 });
 
 test.afterAll(async () => {
@@ -57,15 +66,43 @@ test.afterAll(async () => {
 
 const box = (text: string) => page.locator('[data-pdf-page="1"]').filter({ visible: true }).first().locator('.textLayer span').filter({ hasText: text }).first().boundingBox();
 
+/**
+ * The two ends of a drag on page 1, from the middle of the head to the middle of the left column's third line, both
+ * inside the reader's visible part. At a wider reader's fit-to-width zoom (129 % on GitHub's Ubuntu runner, release run
+ * 53012150972) that line lay at the window's bottom edge, where Xvfb delivers no move: the reader is scrolled first.
+ */
+const middle = (b: { y: number; height: number }) => b.y + b.height / 2;
+
+/**
+ * A press held before the move, as a hand does before dragging selected text: on macOS Chromium begins such a drag only
+ * after the press has lasted 0.15 s (Blink's text drag delay), and a quicker move extends the selection instead. Both
+ * Macs' release-run jobs saw no drag without it (release run 53012150972).
+ */
+const holdToDrag = () => page.waitForTimeout(250);
+
+async function headToThirdLine(): Promise<{ from: { x: number; y: number }; to: { x: number; y: number } }> {
+  const scroller = page.locator('.doc-scroll').first();
+  const view = (await scroller.boundingBox())!;
+  const bottom = Math.min(view.y + view.height, page.viewportSize()!.height);
+  // The presses land on the lines' middles.
+  const over = middle((await box(LEFT[2]!))!) + 12 - bottom;
+  if (over > 0) {
+    await scroller.evaluate((el, by) => el.scrollBy({ top: by }), Math.ceil(over));
+    await expect.poll(async () => middle((await box(LEFT[2]!))!) + 12).toBeLessThanOrEqual(bottom);
+  }
+  const head = (await box(HEAD))!;
+  const end = (await box(LEFT[2]!))!;
+  expect(middle(head), 'the head is inside the reader').toBeGreaterThanOrEqual(view.y + 4);
+  expect(middle(end), 'the third line is inside the window').toBeLessThan(bottom - 8);
+  return { from: { x: head.x + head.width / 2, y: head.y + head.height / 2 }, to: { x: end.x + end.width / 2, y: end.y + end.height / 2 } };
+}
+
 // First, on a page without marks: the press then lands on the head's text, not on a mark made by the next test.
 test('the same quick drag while another line is selected begins a new selection; nothing is dragged away (R6-5-01)', async () => {
   let dragged = 0;
   await page.exposeFunction('rbDraggedFirst', () => { dragged++; });
   await page.evaluate(() => document.addEventListener('dragstart', (e) => { if (!e.defaultPrevented) (globalThis as unknown as { rbDraggedFirst: () => void }).rbDraggedFirst(); }));
-  const head = (await box(HEAD))!;
-  const end = (await box(LEFT[2]!))!;
-  const from = { x: head.x + head.width / 2, y: head.y + head.height / 2 };
-  const to = { x: end.x + end.width / 2, y: end.y + end.height / 2 };
+  const { from, to } = await headToThirdLine();
   await page.evaluate((text) => {
     const span = [...document.querySelectorAll('[data-pdf-page="1"] .textLayer span')].find((s) => s.textContent === text)!;
     getSelection()!.selectAllChildren(span);
@@ -158,11 +195,7 @@ test('a press in the margin beside a line, while another line is selected, begin
 });
 
 test('a drag from a running head down across a figure selects and can be highlighted; dragging selected text stays possible', async () => {
-  const head = (await box(HEAD))!;
-  const end = (await box(LEFT[2]!))!;
-  expect(head && end).toBeTruthy();
-  const from = { x: head.x + head.width / 2, y: head.y + head.height / 2 };
-  const to = { x: end.x + end.width / 2, y: end.y + end.height / 2 };
+  const { from, to } = await headToThirdLine();
   let dragged = 0;
   await page.exposeFunction('rbDragged', () => { dragged++; });
   await page.evaluate(() => document.addEventListener('dragstart', (e) => { if (!e.defaultPrevented) (globalThis as unknown as { rbDragged: () => void }).rbDragged(); }));
@@ -189,6 +222,8 @@ test('a drag from a running head down across a figure selects and can be highlig
   // Text that is already selected can still be dragged (to another application, say): only a selection being made is
   // kept from it.
   await page.keyboard.press('Escape');
+  // The fourth line may lie below the window's edge, as the third did (release run 53012150972).
+  await page.locator('[data-pdf-page="1"]').filter({ visible: true }).first().locator('.textLayer span').filter({ hasText: LEFT[3]! }).first().evaluate((el) => el.scrollIntoView({ block: 'center' }));
   const line = (await box(LEFT[3]!))!;
   await page.evaluate((text) => {
     const span = [...document.querySelectorAll('[data-pdf-page="1"] .textLayer span')].find((s) => s.textContent === text)!;
@@ -197,6 +232,7 @@ test('a drag from a running head down across a figure selects and can be highlig
   expect(await page.evaluate(() => getSelection()?.toString())).toBe(LEFT[3]);
   await page.mouse.move(line.x + 8, line.y + line.height / 2);
   await page.mouse.down();
+  await holdToDrag();
   for (let t = 1; t <= 4; t++) await page.mouse.move(line.x + 8 + t * 30, line.y + line.height / 2 + t * 30);
   await page.mouse.up();
   await expect.poll(() => dragged).toBeGreaterThan(0);
@@ -221,6 +257,7 @@ test('a press on the selected part of a partly selected piece, or of a selection
   const line = (await box(LEFT[3]!))!;
   await page.mouse.move(line.x + 6, line.y + line.height / 2);
   await page.mouse.down();
+  await holdToDrag();
   for (let t = 1; t <= 4; t++) await page.mouse.move(line.x + 6 + t * 30, line.y + line.height / 2 + t * 30);
   await page.mouse.up();
   await expect.poll(() => dragged, { message: 'the selected part of a piece drags' }).toBe(1);
@@ -240,6 +277,7 @@ test('a press on the selected part of a partly selected piece, or of a selection
   const head = (await second.locator('.textLayer span').filter({ hasText: HEAD }).first().boundingBox())!;
   await page.mouse.move(head.x + 6, head.y + head.height / 2);
   await page.mouse.down();
+  await holdToDrag();
   for (let t = 1; t <= 4; t++) await page.mouse.move(head.x + 6 + t * 30, head.y + head.height / 2 + t * 30);
   await page.mouse.up();
   await expect.poll(() => dragged, { message: 'the selected part of a selection across pages drags' }).toBe(2);
