@@ -4,11 +4,11 @@ Download from the release page, <https://github.com/Gursimran15/ResearchBase/rel
 
 **Nothing is signed.** A signature costs money each year, and ResearchBase has none yet. So each system warns before the first start, as described below. Compare the file's SHA-256 with `SHA256SUMS.txt` before you go past that warning; that is how you know the file is the one GitHub built.
 
-Each package is built by GitHub from the public repository. On each system, a chosen set of window tests runs against that build before the release is made, and each download is then checked to unpack to exactly the files tested. Nobody has run the Windows installer yet, installed the macOS packages on a Mac by hand, or the Linux packages on a Linux desktop outside a test.
+Each package is built by GitHub from the public repository. On each system, a chosen set of window tests runs against that build before the release is made, and each download is then checked to unpack to exactly the files tested. The author has run the Windows installer by hand for 1.0.0-rc.6. Nobody has installed the macOS packages on a Mac by hand, or the Linux packages on a Linux desktop outside a test, and upgrading and uninstalling were not tried by hand.
 
 ## Windows
 
-**With the installer:** `ResearchBase-<version>-windows-x64-setup.exe`. Nobody has run it yet: the steps below follow its settings and its contents, which were checked against the tested files, not a real installation.
+**With the installer:** `ResearchBase-<version>-windows-x64-setup.exe`. The author ran it by hand for 1.0.0-rc.6. The steps below were written from its settings and its contents, which were checked against the tested files; upgrading and uninstalling have not been tried by hand.
 
 1. Start it. Windows may say that the publisher is unknown. Compare the file's SHA-256 with `SHA256SUMS.txt` first, then choose *More info › Run anyway*:
 

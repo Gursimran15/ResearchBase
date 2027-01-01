@@ -98,7 +98,7 @@ A group works through a folder your storage provider already shares (no server),
 - **Join:** accept the shared folder in your provider so that it is on your computer and available offline. *Sync and storage › Join a group in a shared folder*, paste the code, type your name, *Choose the folder and ask to join*, and read the check code to the person who invited you, by phone or in person. They approve you under *Requests to join…*.
 - **Another computer of yours:** on a computer already in the group, *Add another of my computers…* › *Make a code for my other computer*. On the new one, *Join a group in a shared folder* with that code: it joins as you, not as a new member. Approve it under *Requests to join…* with the check code it shows.
 
-This is **trusted shared-folder mode**: each computer checks what the others wrote, and anyone who has the folder and a member's computer can read what that member reads. Every step, each provider, and the limits: [SHARED_FOLDER_GROUPS.md](SHARED_FOLDER_GROUPS.md). No test has used Google Drive, OneDrive or SharePoint themselves yet.
+This is **trusted shared-folder mode**: each computer checks what the others wrote, and anyone who has the folder and a member's computer can read what that member reads. Every step, each provider, and the limits: [SHARED_FOLDER_GROUPS.md](SHARED_FOLDER_GROUPS.md). By hand it has been tried only with Google Drive: the author created a group in a shared Google Drive folder on one Windows computer and joined it from a second. OneDrive, SharePoint and network shares have not been tried yet.
 
 ### Join a group on a server (Stand-in: `groups.spec.ts`, `groupKeys.spec.ts`)
 

@@ -2,7 +2,7 @@
 
 A group in ResearchBase can work through a folder that your storage provider already shares between the group's computers: Google Drive, OneDrive, SharePoint, another synchronized folder (Dropbox, Nextcloud, Syncthing and the like) or a network folder. You need no server, no Node.js, no domain, no certificate, no sign-in provider and no API key. ResearchBase calls this **trusted shared-folder mode**.
 
-> **Tried with stand-ins only.** ResearchBase's tests use an ordinary folder, or a stand-in that copies files between folders the way a provider's application does. No test has used Google Drive, OneDrive, SharePoint or a network share yet. Please report what you see as an issue at <https://github.com/Gursimran15/ResearchBase/issues>.
+> **Tried by hand with Google Drive only.** The author created a group in a shared Google Drive folder on one Windows computer and joined it from a second. Otherwise ResearchBase's tests use an ordinary folder, or a stand-in that copies files between folders the way a provider's application does: OneDrive, SharePoint and network shares have not been tried yet. Please report what you see as an issue at <https://github.com/Gursimran15/ResearchBase/issues>.
 
 ## How it works
 

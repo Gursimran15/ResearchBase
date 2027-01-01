@@ -1,6 +1,6 @@
 # Changelog
 
-What changed in each version of ResearchBase, newest first. 1.0.0-rc.5 was the first version published, and the section of each version is also its release notes on GitHub; the earlier candidates were tried only by their owner and are summarised once below.
+What changed in each version of ResearchBase, newest first. 1.0.0-rc.5 was the first version published, and the section of each version is also its release notes on GitHub; the earlier candidates were tried only by their owner and are summarised once below. Lines marked *Added after the release* or *Updated after the release* were changed in rc.6's section after it was published; its release notes on GitHub stay as they were published.
 
 ## 1.0.0-rc.6
 
@@ -21,6 +21,7 @@ A release candidate: a version to try, not yet a final release. The packages are
 - **Ctrl+A in the reader** selects the text of the page in view and offers the selection's actions, so `H` highlights it.
 - **Help scrolls** with the mouse wheel and the keys, at every window size tried, and the window fits small screens at high display scales.
 - **Restoring a backup keeps your groups in shared folders.**
+- **The eraser and the scroll bar:** with the eraser on, a press on the reader's scroll bar is left to the bar where the bar takes its own room beside the page: on Windows and Linux, and on a Mac set to show scroll bars always. Where macOS draws its bars over the page, see the known limitations. *Added after the release.*
 
 ### Videos
 
@@ -30,13 +31,14 @@ A release candidate: a version to try, not yet a final release. The packages are
 ### Known limitations
 
 - **Not signed.** Windows and macOS warn before the first start; compare the checksum first.
-- **Not installed by a person yet:** nobody has run the Windows installer, or installed by hand on a Mac or a Linux desktop.
+- **Installed by hand on Windows only:** the author installed this version with the Windows installer; nobody has installed it by hand on a Mac or a Linux desktop, and upgrading from rc.5 and uninstalling were not tried by hand. *Updated after the release.*
 - **A keyring on Linux (B-96).** Without a desktop keyring (GNOME Keyring or KWallet) ResearchBase works, but keeps sign-ins and keys only until it closes, refuses joining a group without a sign-in provider, and refuses creating, joining and recovering a group in a shared folder. The release's Linux tests start GNOME Keyring and must pass with it; a keyring on a Linux desktop was not tried by hand.
 - **A Mac may ask about the keychain** when one unsigned build replaces another. This was not seen on a Mac; allow it only for a ResearchBase whose checksum you compared.
+- **macOS: the eraser and a scroll bar over the page.** When the annotation eraser is on, dragging a scroll bar that macOS draws over the PDF page (the usual setting with a trackpad) may not scroll, and the press may erase a mark under it (⌘Z brings it back). Switch to the *Select* tool (`Esc`) before dragging the bar, or scroll with the trackpad, wheel or keys. Separately, an automated test of dragging the scroll bar failed at times on GitHub's Apple silicon machine. Its cause is still being investigated, and neither has been checked on a Mac by hand yet. *Added after the release.*
 - **A group on a server was tried on one computer** (several windows and a server), not on two computers over a network.
-- **Groups in a shared folder were tried only with stand-ins:** an ordinary folder, or a program that copies files between folders the way a provider's application does, with three computers' worth of ResearchBase on one machine; never with Google Drive, OneDrive, SharePoint or a network share, and not between two computers.
+- **Groups in a shared folder were tried by hand only with Google Drive, between two Windows computers:** the author created a group on one and joined it from the other. OneDrive, SharePoint, other synchronized folders and network shares were tried only with stand-ins, with three computers' worth of ResearchBase on one machine; nothing by hand on a Mac or Linux. *Updated after the release.*
 - **What trusted shared-folder mode does not do:** anyone who has the folder and a member's computer can read what that member reads; removing someone or cutting a lost computer does not take back what it already received, and does not take away the folder: stop sharing it in your provider too; a computer altered to ignore the group's rules is not stopped by the others, though its changes are signed. Not in this version: invitations that expire, taking back what a cut set aside, a backup of the group itself, and the owner's settling of a computer key used for two requests to join.
-- **Real services were not tried:** Zotero, the scholarly services, AI models, Claude Desktop and ChatGPT desktop, OneDrive, SharePoint, Google Drive, Dropbox, Cloudflare and sign-in providers were tried only with stand-ins.
+- **Real services were not tried:** Zotero, the scholarly services, AI models, Claude Desktop and ChatGPT desktop, OneDrive, SharePoint, Dropbox, Cloudflare and sign-in providers were tried only with stand-ins; Google Drive by hand only for a group in a shared folder, on Windows. *Updated after the release.*
 - **Not in this version:** recognising text in pictures (OCR).
 
 ## 1.0.0-rc.5
