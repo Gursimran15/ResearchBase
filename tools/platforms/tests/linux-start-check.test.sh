@@ -95,7 +95,7 @@ expect "a fatal line is said" '^fatal: \(migration\): Updating the data failed$'
 expect "no window is claimed after a fatal line" ! '^window: '
 
 run exits bash "$script" "$w/bin/researchbase"
-expect "a program that ends is no start" '^no start: .*the program ended;'
+expect "a program that ends is no start" '^no start: .*the program ended \(exit status 3\);'
 expect "no window is claimed" ! '^window: '
 
 run old bash "$script" "$w/bin/researchbase"
@@ -103,7 +103,7 @@ expect "without RB_OLD, rc.6's log is no start (no start line)" '^no start: no s
 # The log holds an older 'shell shown' line from before this start; with RB_OLD=1 it alone would claim a start. A
 # program that ends before showing its own must be no start, so only lines after the start are read (review R7-5-05).
 run exits env RB_OLD=1 bash "$script" "$w/bin/researchbase"
-expect "the older line before this start is not read" '^no start: .*the program ended;'
+expect "the older line before this start is not read" '^no start: .*the program ended \(exit status 3\);'
 expect "no window is claimed from the older line" ! '^window: '
 run old env RB_OLD=1 bash "$script" "$w/bin/researchbase"
 expect "with RB_OLD=1, rc.6's shell shown suffices (review R7-4b-01)" '^window: 0x1200003 '

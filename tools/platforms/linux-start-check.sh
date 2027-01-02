@@ -107,10 +107,12 @@ else
   [ -z "$start" ] && [ "$old" != 1 ] && why="no start line in the log;"
   [ -n "$start" ] && [ -z "$opened" ] && [ "$old" != 1 ] && why="$why the core did not say it opened the data folder;"
   [ -z "$shell" ] && why="$why the shell was not shown;"
-  kill -0 "$started" 2>/dev/null || why="$why the program ended;"
+  # How it ended, when it did: its exit status, or the signal that ended it (128 + its number).
+  if ! kill -0 "$started" 2>/dev/null; then wait "$started" 2>/dev/null; why="$why the program ended (exit status $?);"; fi
   echo "no start: ${why# } the log's last lines, then the program's:"
   tail -15 <<<"$lines" | sed 's/^/  log | /'
-  tail -15 "$out" | sed 's/^/  out | /'
+  # Without the AppImage's list of what it unpacked (one path per line), which hides the program's own last words.
+  grep -vE '^/tmp/appimage_extracted_[0-9a-f]+(/[^:]*)?$' "$out" | tail -15 | sed 's/^/  out | /'
 fi
 
 # The program's processes are the one started here and all it started, never this script or its callers, whose command

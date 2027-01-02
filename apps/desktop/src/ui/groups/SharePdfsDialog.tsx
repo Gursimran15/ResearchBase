@@ -143,7 +143,8 @@ export function SharePdfsDialog({ core, group, project, people, papers, personal
   auto?: boolean;
   /** How many papers are on their way (just copied): the automatic share waits until all of them are in `papers`. */
   expected?: number;
-  /** How long the automatic share waits for papers just copied to reach the group, before it goes on without them. */
+  /** How long the automatic share waits for papers just copied to appear and to reach the group. After it, those that
+   * appeared are shared and the rest reported; if some never appeared, the person chooses and shares by hand. */
   sendWaitMs?: number;
   /** What happened just before, told above (the papers copied). */
   before?: string;
@@ -162,6 +163,8 @@ export function SharePdfsDialog({ core, group, project, people, papers, personal
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState('');
   const [results, setResults] = useState<Result[] | null>(null);
+  /** Whether a share has started: the automatic one runs at most once, and never after one by hand. */
+  const started = useRef(false);
   // Ticked: what the person ticked or unticked, else every paper without a file in the group. Worked out on each
   // drawing, since papers just copied reach the group's view after the dialog opens.
   const [picked, setPicked] = useState<ReadonlyMap<Id, boolean>>(() => new Map());
@@ -192,6 +195,8 @@ export function SharePdfsDialog({ core, group, project, people, papers, personal
   const approvalAsked = plan.some((x) => chosen.has(x.p.id) && x.mine && !x.already && !x.p.unsent && (x.p.status === 'unpublished' || (x.p.status === 'under-review' && project.internalReading === true)));
 
   const share = async () => {
+    // Once, whoever starts it: a share by hand ends the automatic one (R7-6c-01).
+    started.current = true;
     setBusy(true);
     const out: Result[] = [];
     for (const x of plan.filter((y) => chosen.has(y.p.id))) {
@@ -219,70 +224,74 @@ export function SharePdfsDialog({ core, group, project, people, papers, personal
     setBusy(false);
   };
 
-  // Under a remembered preference that still holds, the PDFs of papers just added go without asking again.
-  // It also waits until they have reached the group: a paper not sent yet has no place for a file there (found on
-  // GitHub's Macs, whose copies reached the server later). After sendWaitMs it goes on, and the report says which
-  // papers had not arrived, so that an offline group never leaves the dialog waiting.
-  const started = useRef(false);
+  // Under a remembered preference that still holds, the PDFs of papers just added go without asking again (REQ-SHR-15).
+  // It waits until every paper just copied is in the group's view and none is marked as not sent: the view the dialog
+  // opens with can be one read before the copy was acknowledged (seen on GitHub's Macs, R7-6c-02), and a copy can also
+  // be slow to reach the group. After sendWaitMs it goes on and reports what had not arrived, so that an offline group
+  // never leaves the dialog waiting; if some papers never appeared at all, it gives the choice back to the person.
+  // While it waits, the form cannot be changed: what goes is what the person confirmed before (R7-6c-01).
   const [waitedOut, setWaitedOut] = useState(false);
-  const arriving = auto && usable !== null && !waitedOut && papers.some((p) => p.unsent);
+  const complete = papers.length > 0 && papers.length >= expected;
+  const waiting = auto && !!usable && !waitedOut && (!complete || papers.some((p) => p.unsent));
   useEffect(() => {
-    if (!arriving) return;
+    if (!waiting) return;
     const t = setTimeout(() => setWaitedOut(true), sendWaitMs);
     return () => clearTimeout(t);
-  }, [arriving, sendWaitMs]);
+  }, [waiting, sendWaitMs]);
+  const automatic = auto && !!usable && !started.current && (complete || !waitedOut);
   useEffect(() => {
-    if (!auto || !usable || started.current || papers.length === 0 || papers.length < expected || arriving) return;
-    started.current = true;
+    if (!automatic || !complete || waiting) return;
     void share();
   });
+  const locked = busy || automatic;
 
   if (results) return <ShareReport results={results} project={project} remembered={remember} before={before} onClose={onClose} />;
   return (
     <Dialog title={`Share PDFs with ${project.name}`} size="lg" onClose={onClose} footer={<>
       <button type="button" className="btn" onClick={onClose} disabled={busy}>Cancel</button>
-      <button type="button" className="btn btn-primary" disabled={!ready} onClick={() => void share()}>{busy ? 'Sharing…' : `Share ${plural(going.length, 'PDF')}`}</button>
+      <button type="button" className="btn btn-primary" disabled={!ready || automatic} title={automatic ? 'They are shared by themselves under your remembered preference, once they have reached the group.' : undefined} onClick={() => void share()}>{busy ? 'Sharing…' : `Share ${plural(going.length, 'PDF')}`}</button>
     </>}>
       <div className="stack">
         {before && <p role="status">{before}</p>}
-        {auto && usable && <p className="small">{arriving ? `Waiting for the papers to reach the group, then sharing their PDFs under your preference remembered for ${project.name}…` : `Sharing their PDFs under your preference remembered for ${project.name}…`}</p>}
+        {automatic && <p className="small" role="status">{waiting ? `Waiting for the papers to reach the group, then sharing their PDFs under your preference remembered for ${project.name}…` : `Sharing their PDFs under your preference remembered for ${project.name}…`}</p>}
+        {auto && usable && !automatic && !started.current && <p className="small" role="status">Not every paper reached the group within a minute. Choose which PDFs to share, then share them.</p>}
         <p className="small">The group decides again for each file. Your notes and highlights are never sent with them.{group.folder !== undefined ? ' The files are encrypted in the group’s shared folder.' : ''}</p>
         <label className="field">Why may these files be passed on?
-          <select className="select" value={basis} disabled={busy} onChange={(e) => { setBasis(e.target.value as RightsBasis); setConfirmed(false); setInternal(false); }}>
+          <select className="select" value={basis} disabled={locked} onChange={(e) => { setBasis(e.target.value as RightsBasis); setConfirmed(false); setInternal(false); }}>
             {BASES.map((b) => <option key={b.value} value={b.value}>{b.label}</option>)}
           </select>
         </label>
         {(basis === 'open-licence' || basis === 'author-permission') && (
           <label className="field">{basis === 'open-licence' ? 'Licence, for example CC BY 4.0' : 'Where the permission is recorded'}
-            <input className="input" maxLength={200} value={licence} disabled={busy} onChange={(e) => { setLicence(e.target.value); setConfirmed(false); }} />
+            <input className="input" maxLength={200} value={licence} disabled={locked} onChange={(e) => { setLicence(e.target.value); setConfirmed(false); }} />
           </label>
         )}
         {project.internalReading && <div className="callout callout-info small">This project allows Internal Research Group Reading: PDFs you have through your institution’s licence, or whose rights you do not know, can be shared with its members for internal research reading only, if you confirm that they are all authorized users under that licence.</div>}
         <ul aria-label="Papers" className="stack" style={{ listStyle: 'none', margin: 0, padding: 0, maxHeight: 280, overflow: 'auto' }}>
           {plan.map((x) => (
             <li key={x.p.id} aria-label={x.title} className="row-wrap small">
-              <label className="check"><input type="checkbox" disabled={busy} checked={chosen.has(x.p.id)} onChange={(e) => { const on = e.target.checked; setPicked((m) => new Map(m).set(x.p.id, on)); setConfirmed(false); setInternal(false); }} /> <strong>{x.title}</strong></label>
+              <label className="check"><input type="checkbox" disabled={locked} checked={chosen.has(x.p.id)} onChange={(e) => { const on = e.target.checked; setPicked((m) => new Map(m).set(x.p.id, on)); setConfirmed(false); setInternal(false); }} /> <strong>{x.title}</strong></label>
               {x.mine && <span className="muted" data-testid="own-file">{x.mine.fileName}{x.mine.by === 'title' ? ' · found by its title only' : ''}{x.mine.several ? ' · another file could be meant: check it before sharing' : ''}</span>}
               {x.mine && !x.already && !x.p.unsent && (
-                <select className="select select-sm" aria-label={`Why ${x.title} may be passed on`} value={own1.get(x.p.id) ?? ''} disabled={busy || !chosen.has(x.p.id)}
+                <select className="select select-sm" aria-label={`Why ${x.title} may be passed on`} value={own1.get(x.p.id) ?? ''} disabled={locked || !chosen.has(x.p.id)}
                   onChange={(e) => { const v = e.target.value as RightsBasis | ''; setOwn1((m) => { const n = new Map(m); if (v) n.set(x.p.id, v); else n.delete(x.p.id); return n; }); setConfirmed(false); setInternal(false); }}>
                   <option value="">As above</option>
                   {BASES.filter((y) => y.value !== 'open-licence' && y.value !== 'author-permission').map((y) => <option key={y.value} value={y.value}>{y.label}</option>)}
                 </select>
               )}
               {x.asksPublic && chosen.has(x.p.id) && (
-                <label className="check"><input type="checkbox" disabled={busy} checked={checked.has(x.p.id)} onChange={(e) => toggle(setChecked, x.p.id, e.target.checked)} /> <span>I checked: it is published, accepted or a preprint</span></label>
+                <label className="check"><input type="checkbox" disabled={locked} checked={checked.has(x.p.id)} onChange={(e) => toggle(setChecked, x.p.id, e.target.checked)} /> <span>I checked: it is published, accepted or a preprint</span></label>
               )}
               {x.skip === null
                 ? <Pill tone="ok">{x.would?.share === 'file' && x.would.reading === 'internal' ? 'Shared for internal reading' : 'Shared'}</Pill>
-                : <span className="muted">Not shared: {x.skip}</span>}
+                : x.p.unsent && waiting ? <span className="muted">Waiting for it to reach the group…</span> : <span className="muted">Not shared: {x.skip}</span>}
             </li>
           ))}
         </ul>
-        {approvalAsked && <label className="check"><input type="checkbox" checked={approved} disabled={busy} onChange={(e) => setApproved(e.target.checked)} /> <span>The unpublished papers among them{project.internalReading ? ', and those under review,' : ''}: my institution approved storing them {group.folder !== undefined ? 'in the group’s shared folder at our storage provider' : 'on the group’s server'}.</span></label>}
-        <label className="check"><input type="checkbox" checked={confirmed} disabled={busy || going.length === 0} onChange={(e) => setConfirmed(e.target.checked)} /> <span>I confirm that passing these files on to the members of {project.name} is permitted.</span></label>
-        {needsInternal && <label className="check"><input type="checkbox" checked={internal} disabled={busy} onChange={(e) => setInternal(e.target.checked)} /> <span>{INTERNAL_READING_CONFIRMATION}</span></label>}
-        <label className="check"><input type="checkbox" checked={remember} disabled={busy} onChange={(e) => setRemember(e.target.checked)} /> <span>Remember my preference for this project: PDFs of papers I add to it later are shared the same way, until I turn this off in its PDF sharing.</span></label>
+        {approvalAsked && <label className="check"><input type="checkbox" checked={approved} disabled={locked} onChange={(e) => setApproved(e.target.checked)} /> <span>The unpublished papers among them{project.internalReading ? ', and those under review,' : ''}: my institution approved storing them {group.folder !== undefined ? 'in the group’s shared folder at our storage provider' : 'on the group’s server'}.</span></label>}
+        <label className="check"><input type="checkbox" checked={confirmed} disabled={locked || going.length === 0} onChange={(e) => setConfirmed(e.target.checked)} /> <span>I confirm that passing these files on to the members of {project.name} is permitted.</span></label>
+        {needsInternal && <label className="check"><input type="checkbox" checked={internal} disabled={locked} onChange={(e) => setInternal(e.target.checked)} /> <span>{INTERNAL_READING_CONFIRMATION}</span></label>}
+        <label className="check"><input type="checkbox" checked={remember} disabled={locked} onChange={(e) => setRemember(e.target.checked)} /> <span>Remember my preference for this project: PDFs of papers I add to it later are shared the same way, until I turn this off in its PDF sharing.</span></label>
         <p className="small" role="status">{progress}</p>
       </div>
     </Dialog>

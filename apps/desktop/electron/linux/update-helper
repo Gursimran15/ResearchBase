@@ -42,6 +42,9 @@ new=$(dpkg-deb --field "$copy" Version)
 old=$(dpkg-query --showformat='${Version}' --show researchbase 2>/dev/null || true)
 if [ -n "$old" ] && ! dpkg --compare-versions "$new" gt "$old"; then fail 66 "$new is not newer than the installed $old"; fi
 
+# The copy was made private; the installation is not. apt-get, dpkg and the package's scripts run under the usual umask,
+# or the caches they write (the menu's, the icons') are root's alone (release run 53263079474).
+umask 022
 # apt-get waits for no lock: a busy package system is said, and nothing changes.
 set +e
 out=$(DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends -o DPkg::Lock::Timeout=0 "$copy" 2>&1)

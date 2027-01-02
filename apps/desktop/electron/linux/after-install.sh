@@ -6,6 +6,10 @@ set -u
 app='/opt/${sanitizedProductName}'
 exe='${executable}'
 
+# The program's folder is everyone's to read and run. rc.6's package installed it 0700, which only root could use, and
+# dpkg may keep a folder's mode when an upgrade installs over it (release run 53263079474).
+chmod 0755 "$app" || echo "ResearchBase: $app could not be opened to all users" >&2
+
 # The terminal command: a plain link. rc.6 and earlier registered it with update-alternatives, whose removal script
 # takes the entry away during this upgrade; what is left of it is removed here (§6.4).
 if type update-alternatives >/dev/null 2>&1 && update-alternatives --query "$exe" >/dev/null 2>&1; then

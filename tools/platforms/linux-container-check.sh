@@ -54,6 +54,8 @@ version=$(dpkg-query -W -f='${Version}' researchbase 2>/dev/null || echo none)
 echo "== installed version: $version"
 check "its version sorts after 1.0.0~rc.6 and before 1.0.0" bash -c "dpkg --compare-versions '$version' gt 1.0.0~rc.6 && dpkg --compare-versions '$version' lt 1.0.0"
 check "/opt/ResearchBase/researchbase is executable by anyone" bash -c '[ "$(stat -c %a /opt/ResearchBase/researchbase)" = 755 ]'
+check "/opt/ResearchBase is everyone's to read and run (755), so an ordinary user reaches the program" bash -c '[ "$(stat -c %a /opt/ResearchBase)" = 755 ]'
+check "an ordinary user can run the program (its version)" su rb -s /bin/bash -c 'test -x /opt/ResearchBase/researchbase && command -v researchbase >/dev/null'
 check "chrome-sandbox is root's and set-uid (4755)" bash -c '[ "$(stat -c "%U:%G %a" /opt/ResearchBase/chrome-sandbox)" = "root:root 4755" ]'
 check "researchbase on the path is the installed program" bash -c '[ "$(readlink -f "$(command -v researchbase)")" = /opt/ResearchBase/researchbase ]'
 check "the update helper is root's and not writable by others" bash -c '[ "$(stat -c "%U:%G %a" /opt/ResearchBase/resources/update-helper)" = "root:root 755" ]'
@@ -105,6 +107,10 @@ check "the helper installs a newer package that is the checked file (0)" [ "$cod
 check "the newer version is then installed and configured" bash -c "[ \"\$(dpkg-query -W -f='\${Version} \${Status}' researchbase)\" = '${version}+helpertest install ok installed' ]"
 check "after the helper's update, chrome-sandbox is still root's and set-uid" bash -c '[ "$(stat -c "%U:%G %a" /opt/ResearchBase/chrome-sandbox)" = "root:root 4755" ]'
 check "after the helper's update, researchbase on the path is the installed program" bash -c '[ "$(readlink -f "$(command -v researchbase)")" = /opt/ResearchBase/researchbase ]'
+# What the helper's apt-get wrote is everyone's to read: the program's folder and the menu's and icons' caches (the
+# helper's private umask once reached them; release run 53263079474).
+check "after the helper's update, /opt/ResearchBase is everyone's to read and run (755)" bash -c '[ "$(stat -c %a /opt/ResearchBase)" = 755 ]'
+check "after the helper's update, the menu's and icons' caches are readable by others" bash -c 'for f in /usr/share/applications/mimeinfo.cache /usr/share/icons/hicolor/icon-theme.cache; do [ ! -e "$f" ] || [ $(( 0$(stat -c %a "$f") & 4 )) = 4 ] || exit 1; done'
 tail -3 /tmp/helper.log | sed 's/^/   /'
 # Through pkexec as the ordinary user, where no one can answer a password prompt: refused (127), nothing installed.
 # With polkit's service running (on the machine) the action's policy is read too; in a container there is none, and

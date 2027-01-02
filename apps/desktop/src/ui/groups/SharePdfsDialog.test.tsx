@@ -1,13 +1,15 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CoreSnapshot } from '@researchbase/domain/client';
-import type { GroupPaper, GroupProject } from '@researchbase/domain/groupLibrary';
+import type { GroupLibraryView, GroupPaper, GroupProject } from '@researchbase/domain/groupLibrary';
 import type { GroupView } from '@researchbase/domain/groups';
 import { SimulatedCore } from '../../demo/simulatedCore';
 import { renderLib } from '../dialogs/testHarness';
 import { CoreProvider } from '../core';
 import { NavProvider } from '../nav';
 import { READING_ON } from './GroupAdminDialog';
+import type { GroupLibraryCore } from './GroupLibrary';
+import { ShareWithGroupDialog } from './GroupLibraryDialogs';
 import { audienceOf, INTERNAL_READING_CONFIRMATION, PdfSharingDialog, READING_EXPLAINED, prefHolds, readPref, SharePdfsDialog, writePref, type PdfSharingCore, type SharePdfsCore } from './SharePdfsDialog';
 
 // Sharing the PDFs of several papers at once, and a project's PDF sharing (D-235, ADR 0063 §5, TC-SHR-08).
@@ -247,6 +249,104 @@ describe('papers just copied are shared under the preference once they reached t
     expect(report).toHaveTextContent('0 PDFs shared, 1 skipped, 0 failed.');
     expect(report).toHaveTextContent(/Alpha: It has not reached the group yet/);
     expect(offline.groupShareVersion).not.toHaveBeenCalled();
+  });
+
+  const pref = () => writePref('ws_1', 'p1', { basis: 'unknown', licence: '', internalReading: true, words: INTERNAL_READING_CONFIRMATION, audience: audienceOf(project(), people), at: '2027-01-01T00:00:00.000Z' });
+  const sleep = (ms: number) => act(() => new Promise<void>((f) => { setTimeout(f, ms); }));
+
+  it('while it waits the form cannot be changed, each row says it is waiting, and what goes is what was remembered (R7-6c-01, R7-6c-04)', async () => {
+    pref();
+    const own = library(['Alpha']);
+    const core = fake();
+    const ui = (unsent: boolean) => <CoreProvider core={own} demo><NavProvider persist={false}><SharePdfsDialog core={core} group={group} project={project()} people={people} papers={[paper('g1', 'Alpha', { unsent })]} auto expected={1} onClose={() => undefined} /></NavProvider></CoreProvider>;
+    const r = render(ui(true));
+    const dialog = await screen.findByRole('dialog', { name: 'Share PDFs with Reading' });
+    expect(within(dialog).getByRole('combobox', { name: 'Why may these files be passed on?' })).toBeDisabled();
+    expect(row('Alpha').getByRole('checkbox', { name: 'Alpha' })).toBeDisabled();
+    expect(within(dialog).getByRole('checkbox', { name: /Remember my preference/ })).toBeDisabled();
+    expect(within(dialog).getByRole('button', { name: /^Share/ })).toBeDisabled();
+    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeEnabled();
+    expect(row('Alpha').getByText('Waiting for it to reach the group…')).toBeInTheDocument();
+    expect(within(dialog).getAllByRole('status').some((s) => /Waiting for the papers to reach the group/.test(s.textContent ?? ''))).toBe(true);
+    r.rerender(ui(false));
+    await screen.findByRole('dialog', { name: 'PDFs shared with Reading' });
+    expect(core.groupShareVersion).toHaveBeenCalledTimes(1);
+    expect(core.groupShareVersion.mock.calls[0]![2]).toMatchObject({ confirmed: true, internalReading: true, rights: { basis: 'unknown' } });
+  });
+
+  it('two papers, one sent and one not: nothing goes until both have arrived, then each once', async () => {
+    pref();
+    const own = library(['Alpha', 'Beta']);
+    const core = fake();
+    const ui = (unsent: boolean) => <CoreProvider core={own} demo><NavProvider persist={false}><SharePdfsDialog core={core} group={group} project={project()} people={people} papers={[paper('g1', 'Alpha'), paper('g2', 'Beta', { unsent })]} auto expected={2} onClose={() => undefined} /></NavProvider></CoreProvider>;
+    const r = render(ui(true));
+    await screen.findByRole('dialog', { name: 'Share PDFs with Reading' });
+    await sleep(50);
+    r.rerender(ui(true));
+    expect(core.groupShareVersion).not.toHaveBeenCalled();
+    r.rerender(ui(false));
+    expect(await screen.findByRole('dialog', { name: 'PDFs shared with Reading' })).toHaveTextContent('2 PDFs shared, 0 skipped, 0 failed.');
+    r.rerender(ui(false));
+    await sleep(50);
+    expect(core.groupShareVersion).toHaveBeenCalledTimes(2);
+    expect(new Set(core.groupShareVersion.mock.calls.map((c) => c[1]))).toEqual(new Set(['ver0', 'ver1']));
+  });
+
+  it('closed while it waits: nothing is sent, even when the paper arrives or the wait runs out', async () => {
+    pref();
+    const own = library(['Alpha']);
+    const core = fake();
+    const r = render(<CoreProvider core={own} demo><NavProvider persist={false}><SharePdfsDialog core={core} group={group} project={project()} people={people} papers={[paper('g1', 'Alpha', { unsent: true })]} auto expected={1} sendWaitMs={40} onClose={() => undefined} /></NavProvider></CoreProvider>);
+    await screen.findByRole('dialog', { name: 'Share PDFs with Reading' });
+    r.unmount();
+    await sleep(100);
+    expect(core.groupShareVersion).not.toHaveBeenCalled();
+  });
+
+  it('the wait is not started again when the dialog is drawn again with the same papers', async () => {
+    pref();
+    const own = library(['Alpha']);
+    const core = fake();
+    const ui = () => <CoreProvider core={own} demo><NavProvider persist={false}><SharePdfsDialog core={core} group={group} project={project()} people={people} papers={[paper('g1', 'Alpha', { unsent: true })]} auto expected={1} sendWaitMs={120} onClose={() => undefined} /></NavProvider></CoreProvider>;
+    const r = render(ui());
+    await screen.findByRole('dialog', { name: 'Share PDFs with Reading' });
+    // Drawn again every 25 ms for 250 ms: a wait started again on each drawing would never run out in that time.
+    for (let i = 0; i < 10; i += 1) { await sleep(25); r.rerender(ui()); }
+    expect(screen.getByRole('dialog', { name: 'PDFs shared with Reading' })).toHaveTextContent('0 PDFs shared, 1 skipped, 0 failed.');
+  });
+
+  it('a paper that never appeared: after the wait the choice goes back to the person, with the form open again', async () => {
+    pref();
+    const own = library(['Alpha']);
+    const core = fake();
+    const ui = (papers: GroupPaper[]) => <CoreProvider core={own} demo><NavProvider persist={false}><SharePdfsDialog core={core} group={group} project={project()} people={people} papers={papers} auto expected={2} sendWaitMs={40} onClose={() => undefined} /></NavProvider></CoreProvider>;
+    render(ui([paper('g1', 'Alpha')]));
+    const dialog = await screen.findByRole('dialog', { name: 'Share PDFs with Reading' });
+    expect(await within(dialog).findByText(/Not every paper reached the group within a minute/)).toBeInTheDocument();
+    expect(core.groupShareVersion).not.toHaveBeenCalled();
+    expect(within(dialog).getByRole('combobox', { name: 'Why may these files be passed on?' })).toBeEnabled();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Share 1 PDF' }));
+    expect(await screen.findByRole('dialog', { name: 'PDFs shared with Reading' })).toHaveTextContent('1 PDF shared, 0 skipped, 0 failed.');
+    expect(core.groupShareVersion).toHaveBeenCalledTimes(1);
+  });
+
+  it('where it arose: copied, then the share dialog opened on a view read before the copy was acknowledged (R7-6c-02)', async () => {
+    pref();
+    const own = library(['Alpha']);
+    const directory = { projects: [project()], people: people.map((p) => ({ ...p, name: p.id })) };
+    const view = (unsent: boolean) => ({ workspaceId: 'ws_1', memberId: 'm2', directory, folders: [], papers: [paper('g1', 'Alpha', { unsent })], trash: [] }) as unknown as GroupLibraryView;
+    const libraries = (unsent: boolean) => ({ done: true, views: new Map([['ws_1', view(unsent)]]), reload: vi.fn(async () => undefined) });
+    const core = { groupAddPapers: vi.fn(async () => ({ added: 1, placed: 0, already: 0, pairs: [['own0', 'g1']] })), groupExchange: vi.fn(async () => undefined), groupShareVersion: vi.fn(async () => ({ shared: true, versionId: 'v' })) } as unknown as GroupLibraryCore & { groupShareVersion: ReturnType<typeof vi.fn> };
+    const ui = (unsent: boolean) => <CoreProvider core={own} demo><NavProvider persist={false}><ShareWithGroupDialog core={core} groups={[group]} libraries={libraries(unsent)} workIds={['own0']} onClose={() => undefined} /></NavProvider></CoreProvider>;
+    const r = render(ui(true));
+    fireEvent.click(await screen.findByRole('button', { name: 'Copy to the group' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Share PDFs with Reading' });
+    expect(dialog).toHaveTextContent('1 paper copied.');
+    expect(dialog).toHaveTextContent('Waiting for the papers to reach the group');
+    expect(core.groupShareVersion).not.toHaveBeenCalled();
+    r.rerender(ui(false));
+    expect(await screen.findByRole('dialog', { name: 'PDFs shared with Reading' })).toHaveTextContent('1 PDF shared, 0 skipped, 0 failed.');
+    expect(core.groupShareVersion).toHaveBeenCalledTimes(1);
   });
 });
 

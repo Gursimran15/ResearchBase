@@ -34,6 +34,16 @@ apt-get update -q >/dev/null
 fuse=libfuse2; apt-cache show libfuse2t64 >/dev/null 2>&1 && fuse=libfuse2t64
 apt-get install -y -q --no-install-recommends xvfb xauth x11-utils xdotool apparmor procps python3 ca-certificates "$fuse" >/dev/null \
   || { echo "the container's own tools could not be installed" >&2; exit 100; }
+# Every library has STRICT tables, which SQLite reads from 3.37; Ubuntu 20.04's is 3.31 (release run 53263079474:
+# "malformed database schema"). There the check reads with pysqlite3-binary 0.5.4 (published 2024-10-12), a wheel
+# pinned by its SHA-256; elsewhere with the system's own. Only this check uses it; the program has its own SQLite.
+if ! python3 -c 'import sqlite3, sys; sys.exit(0 if sqlite3.sqlite_version_info >= (3, 37) else 1)'; then
+  printf 'pysqlite3-binary==0.5.4 --hash=sha256:a4be1927a02d8079f1bf8e46af641798341e9bd1a3c5e57fa6f83207a0a8fa66\n' > /tmp/sqlite-requirements.txt
+  apt-get install -y -q --no-install-recommends python3-pip >/dev/null \
+    && python3 -m pip install -q --no-cache-dir --require-hashes --only-binary :all: -r /tmp/sqlite-requirements.txt >/dev/null \
+    || { echo "a SQLite that reads STRICT tables could not be installed for the check" >&2; exit 100; }
+  echo "== the system's SQLite $(python3 -c 'import sqlite3; print(sqlite3.sqlite_version)') cannot read STRICT tables; the check reads with pysqlite3-binary 0.5.4 (SQLite $(python3 -c 'import pysqlite3; print(pysqlite3.sqlite_version)'))"
+fi
 id rb >/dev/null 2>&1 || useradd -m -s /bin/bash rb
 data=/home/rb/.local/share/researchbase/data
 rb_log=/home/rb/.local/share/researchbase/logs/researchbase.log
@@ -48,7 +58,11 @@ shared=/home/rb/ResearchBase-group/Group
 put_library() {
   rm -rf /home/rb/.local/share/researchbase /home/rb/ResearchBase-group
   python3 - "$library" "$data" "$shared" <<'PY'
-import base64, gzip, json, os, sqlite3, sys
+import base64, gzip, json, os, sys
+try:
+    import pysqlite3 as sqlite3  # installed below where the system's SQLite cannot read STRICT tables
+except ImportError:
+    import sqlite3
 library, data, shared = sys.argv[1:4]
 files = json.loads(gzip.decompress(open(library, "rb").read()))
 for name, b64 in files.items():
@@ -71,7 +85,11 @@ PY
   chown -R rb:rb /home/rb/.local /home/rb/ResearchBase-group
   # The data format of each database as rc.6 left it, to know which must have been copied before a migration.
   python3 - "$data" > /tmp/formats-before.json <<'PY'
-import glob, json, os, sqlite3, sys
+import glob, json, os, sys
+try:
+    import pysqlite3 as sqlite3  # installed below where the system's SQLite cannot read STRICT tables
+except ImportError:
+    import sqlite3
 data = sys.argv[1]
 out = {}
 for db in [os.path.join(data, "app.db")] + glob.glob(os.path.join(data, "workspaces", "*", "workspace.db")) + glob.glob(os.path.join(data, "groups", "*", "workspace.db")) + glob.glob(os.path.join(data, "folder-groups", "*", "workspace", "workspace.db")):
@@ -97,8 +115,12 @@ formats_of() { sed -nE 's/^opened: .*data formats: app ([0-9]+), library ([0-9]+
 # the data format the new version said it writes (app, library), with a copy made first of each that was migrated; and
 # each group's database and record kept.
 read_library() {
-  python3 - "$data" "$1" "$2" <<'PY'
-import glob, hashlib, json, os, sqlite3, sys
+  python3 - "$data" "${1:-}" "${2:-}" <<'PY'
+import glob, hashlib, json, os, sys
+try:
+    import pysqlite3 as sqlite3  # installed below where the system's SQLite cannot read STRICT tables
+except ImportError:
+    import sqlite3
 data, app_format, library_format = sys.argv[1], int(sys.argv[2] or -1), int(sys.argv[3] or -1)
 expected = json.load(open(os.path.join(data, "expected.json")))
 before = json.load(open("/tmp/formats-before.json"))

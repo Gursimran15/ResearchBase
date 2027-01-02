@@ -116,3 +116,55 @@ describe('Windows and Linux compare with the whole packaged folder', () => {
     expect(compare(wanted, path.join(root, 'deb'), prefix, menu).wrong).toEqual(['LICENSE']);
   });
 });
+
+// @ts-expect-error a script without types
+import { DEB_DEPENDS, missingDepends, openModes, unusableEntries } from './installerCompare.mjs';
+
+describe('a .deb an ordinary user can start (release run 53263079474)', () => {
+  it('finds the private program folder of rc.6 and of rc.7’s first build, and passes a usable listing', () => {
+    const listing = [
+      'drwxr-xr-x 0/0               0 2027-01-02 00:58 ./opt/',
+      'drwx------ 0/0               0 2027-01-02 00:58 ./opt/ResearchBase/',
+      '-rwxr-xr-x 0/0           15216 2027-01-02 00:57 ./opt/ResearchBase/chrome-sandbox',
+      '-rwxr-xr-x 0/0       235674952 2027-01-02 00:57 ./opt/ResearchBase/researchbase',
+      '-rw-r--r-- 0/0            1227 2027-01-02 00:57 ./usr/share/polkit-1/actions/org.researchbase.update.policy',
+      'lrwxrwxrwx 0/0               0 2027-01-02 00:58 ./opt/ResearchBase/libfoo.so -> libfoo.so.1',
+    ].join('\n');
+    expect(unusableEntries(listing)).toEqual(['./opt/ResearchBase/ (drwx------)']);
+    expect(unusableEntries(listing.replace('drwx------', 'drwxr-xr-x'))).toEqual([]);
+    // A file others cannot read, a program they cannot run, and anything they may change.
+    expect(unusableEntries([
+      '-rw------- 0/0 10 2027-01-02 00:57 ./opt/ResearchBase/resources/app.asar',
+      '-rwxr--r-- 0/0 10 2027-01-02 00:57 ./opt/ResearchBase/researchbase',
+      '-rw-rw-rw- 0/0 10 2027-01-02 00:57 ./usr/share/applications/researchbase.desktop',
+      'drwxrwxr-x 0/0 0 2027-01-02 00:57 ./usr/share/doc/researchbase/',
+    ].join('\n'))).toHaveLength(4);
+  });
+
+  it('names what Electron needs that the Depends field leaves out', () => {
+    const builderDefault = 'libgtk-3-0, libnotify4, libnss3, libxss1, libxtst6, xdg-utils, libatspi2.0-0, libuuid1, libsecret-1-0';
+    expect(missingDepends(builderDefault)).toEqual(expect.arrayContaining(['libgbm1', 'libasound2']));
+    expect(missingDepends(DEB_DEPENDS.join(', '))).toEqual([]);
+    expect(missingDepends(`${DEB_DEPENDS.join(', ').replace('libasound2', 'libasound2t64 | libasound2')}`)).toEqual([]);
+  });
+
+  it.skipIf(process.platform === 'win32')('opens a folder made private, keeping which files run', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rb-modes-'));
+    try {
+      const top = path.join(dir, 'ResearchBase-linux-x64');
+      fs.mkdirSync(path.join(top, 'resources'), { recursive: true });
+      fs.writeFileSync(path.join(top, 'researchbase'), 'x');
+      fs.writeFileSync(path.join(top, 'resources', 'app.asar'), 'x');
+      fs.chmodSync(path.join(top, 'researchbase'), 0o700);
+      fs.chmodSync(path.join(top, 'resources', 'app.asar'), 0o600);
+      fs.chmodSync(path.join(top, 'resources'), 0o777);
+      fs.chmodSync(top, 0o700);
+      expect(openModes(top)).toBe(4);
+      const mode = (p: string) => fs.statSync(path.join(top, p)).mode & 0o7777;
+      expect([mode(''), mode('resources'), mode('researchbase'), mode('resources/app.asar')]).toEqual([0o755, 0o755, 0o755, 0o644]);
+      expect(openModes(top)).toBe(0);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});

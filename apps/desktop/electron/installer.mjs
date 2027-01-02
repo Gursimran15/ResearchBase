@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { checkGuard } from './installerGuard.mjs';
-import { differences, digest, DMG_EXTRA, packagedFiles } from './installerCompare.mjs';
+import { DEB_DEPENDS, differences, digest, DMG_EXTRA, missingDepends, openModes, packagedFiles, unusableEntries } from './installerCompare.mjs';
 import { commonJsCache } from './builderCache.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -46,6 +46,11 @@ fs.writeFileSync(path.join(project, 'package.json'), JSON.stringify({
   name: 'researchbase', productName: 'ResearchBase', version: pkg.version, description: 'Collect papers, read them critically and link what you learn', author: 'The ResearchBase Authors', license: 'Apache-2.0', private: true, homepage,
   desktopName: 'researchbase.desktop',
 }));
+
+// An installed program is everyone's to read and run: the packaged folder's top was 0700, as the temporary folder
+// @electron/packager made it in, and the .debs of rc.6 and of rc.7's first build installed /opt/ResearchBase so, which
+// only root could start (release run 53263079474).
+if (process.platform === 'linux') console.log(`packaged folder opened for reading and running: ${openModes(packed)} entries changed`);
 
 // Read before the tool runs: it may add to the folder it is given. On macOS, the bundle's files only (review R5-6-01).
 const wanted = packagedFiles(packed);
@@ -86,6 +91,8 @@ await build({
       // The updater asks for the password through pkexec (ADR 0065 §7.4); 20.04 has it in policykit-1. Recommended, not
       // required: without it the window says so and the person installs by hand.
       recommends: ['pkexec | policykit-1'],
+      // electron-builder's list, and the libraries Electron's program needs that it does not bring (libgbm1, libasound2…).
+      depends: DEB_DEPENDS,
     },
     mac: { target: ['dmg', 'zip'], icon: icon('icon.png'), category: 'public.app-category.education', identity: null },
   },
@@ -151,6 +158,12 @@ if (process.platform === 'linux') {
       const fields = fs.readFileSync(path.join(control, 'control'), 'utf8');
       const postinst = fs.existsSync(path.join(control, 'postinst')) ? fs.readFileSync(path.join(control, 'postinst'), 'utf8') : '';
       if (!/^Package: researchbase$/m.test(fields)) throw new Error(`${name}: its package is not named researchbase`);
+      const missing = missingDepends(/^Depends: (.*)$/m.exec(fields)?.[1]);
+      if (missing.length) throw new Error(`${name}: it does not depend on ${missing.join(', ')}, which the program needs`);
+      // Every folder and file usable by an ordinary user, as dpkg will install them.
+      const unusable = unusableEntries(execFileSync('dpkg-deb', ['-c', path.join(out, name)], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 }));
+      if (unusable.length) throw new Error(`${name}: an ordinary user could not use ${unusable.length} of its entries: ${unusable.slice(0, 5).join(', ')}`);
+      console.log(`${name}: every entry usable by an ordinary user; depends on ${DEB_DEPENDS.length} packages`);
       // The licence the repository states, not "unknown" (review R5-6-04).
       const docs = path.join(scratch, 'usr', 'share', 'doc', 'researchbase');
       const stated = [fields, ...(fs.existsSync(docs) ? fs.readdirSync(docs).filter((f) => !f.endsWith('.gz')).map((f) => fs.readFileSync(path.join(docs, f), 'utf8')) : [])].join('\n');

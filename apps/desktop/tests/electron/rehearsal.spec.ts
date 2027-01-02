@@ -84,8 +84,9 @@ function keptSettings(): { crossrefMailto: unknown; openalexKey: unknown; secret
   const app = new DatabaseSync(path.join(dataDir, 'data', 'app.db'), { readOnly: true });
   try {
     const s = JSON.parse((app.prepare("select value from setting where key = 'settings'").get() as { value: string }).value) as { crossrefMailto?: string; discoveryKeys?: { openalex?: boolean } };
-    const secrets = JSON.parse(fs.readFileSync(path.join(dataDir, 'secrets.json'), 'utf8')) as Record<string, unknown>;
-    return { crossrefMailto: s.crossrefMailto, openalexKey: s.discoveryKeys?.openalex, secret: secrets['discovery-key:openalex'] };
+    // The vault's file: { v: 1, items: { <name>: <encrypted, in base64> } } (electron/secretVault.ts).
+    const secrets = JSON.parse(fs.readFileSync(path.join(dataDir, 'secrets.json'), 'utf8')) as { v?: number; items?: Record<string, unknown> };
+    return { crossrefMailto: s.crossrefMailto, openalexKey: s.discoveryKeys?.openalex, secret: secrets.v === 1 ? secrets.items?.['discovery-key:openalex'] : undefined };
   } finally {
     app.close();
   }
