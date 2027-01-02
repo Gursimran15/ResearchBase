@@ -330,6 +330,25 @@ describe('papers just copied are shared under the preference once they reached t
     expect(core.groupShareVersion).toHaveBeenCalledTimes(1);
   });
 
+  it('after the choice is given back, a paper that arrives late does not start the automatic share (R7-6d-01)', async () => {
+    pref();
+    const own = library(['Alpha', 'Beta']);
+    const core = fake();
+    const ui = (papers: GroupPaper[]) => <CoreProvider core={own} demo><NavProvider persist={false}><SharePdfsDialog core={core} group={group} project={project()} people={people} papers={papers} auto expected={2} sendWaitMs={40} onClose={() => undefined} /></NavProvider></CoreProvider>;
+    const r = render(ui([paper('g1', 'Alpha')]));
+    const dialog = await screen.findByRole('dialog', { name: 'Share PDFs with Reading' });
+    expect(await within(dialog).findByText(/Not every paper reached the group within a minute/)).toBeInTheDocument();
+    const basis = within(dialog).getByRole('combobox', { name: 'Why may these files be passed on?' });
+    fireEvent.change(basis, { target: { value: 'institutional-licence' } });
+    r.rerender(ui([paper('g1', 'Alpha'), paper('g2', 'Beta')]));
+    await sleep(120);
+    expect(core.groupShareVersion).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog', { name: 'Share PDFs with Reading' })).toBeInTheDocument();
+    expect(basis).toBeEnabled();
+    expect(basis).toHaveValue('institutional-licence');
+    expect(within(dialog).getByText(/Not every paper reached the group within a minute/)).toBeInTheDocument();
+  });
+
   it('where it arose: copied, then the share dialog opened on a view read before the copy was acknowledged (R7-6c-02)', async () => {
     pref();
     const own = library(['Alpha']);

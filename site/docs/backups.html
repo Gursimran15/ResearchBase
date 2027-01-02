@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; media-src 'self' https://github.com/Gursimran15/ResearchBase/releases/download/ https://release-assets.githubusercontent.com https://objects.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Backups and recovery · ResearchBase documentation</title>
+<meta name="description" content="Two things are backed up apart from each other: your own library on your computer, and a group's server , by whoever runs it. A group's papers and shared notes…">
+<link rel="icon" href="../favicon.ico?v=5c328fce73" sizes="16x16 32x32 48x48">
+<link rel="icon" href="../favicon.svg?v=3bd31f27ac" type="image/svg+xml">
+<link rel="icon" href="../favicon-16.png?v=9a8f88e04c" type="image/png" sizes="16x16">
+<link rel="icon" href="../favicon-32.png?v=77f59add1e" type="image/png" sizes="32x32">
+<link rel="icon" href="../favicon-48.png?v=233d046c11" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png?v=50d15d5399" sizes="180x180">
+<link rel="stylesheet" href="../style.css?v=bd68e82758">
+<script src="../docs/search-index.js" defer></script>
+<script src="../site.js?v=1aabb58711" defer></script>
+</head>
+<body data-version="1.0.0-rc.7" data-release="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../index.html"><img src="../favicon.svg?v=3bd31f27ac" width="28" height="28" alt=""> ResearchBase</a>
+    <nav aria-label="Site">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#groups">Groups</a>
+      <a href="../tutorials.html">Tutorials</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://github.com/Gursimran15/ResearchBase" class="gh">GitHub</a>
+    </nav>
+    <a class="button small" href="../index.html#download">Download</a>
+  </div>
+</header>
+<main id="main">
+
+  <div class="wrap docs">
+    <button class="docnav-toggle" type="button" aria-expanded="false" aria-controls="docnav" hidden>Contents</button>
+    <div id="docnav"><nav class="docnav" aria-label="Documentation">
+      <form class="search" role="search" hidden><label for="q" class="vh">Search the documentation</label><input id="q" name="q" type="search" placeholder="Search the documentation" autocomplete="off"></form>
+      <p class="group">Get started</p><ul><li><a href="quickstart.html">Quick start</a></li><li><a href="install.html">Install and update</a></li><li><a href="release-status.html">What this release was tested on</a></li><li><a href="changelog.html">Release notes</a></li></ul>
+      <p class="group">Use ResearchBase</p><ul><li><a href="guide.html">User guide</a></li><li><a href="zotero.html">Zotero</a></li><li><a href="backups.html" aria-current="page">Backups and recovery</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul>
+      <p class="group">Research groups</p><ul><li><a href="shared-folder-groups.html">A group in a shared folder</a></li><li><a href="group-admin.html">Running a group on a server</a></li><li><a href="microsoft.html">Microsoft sign-in and storage</a></li></ul>
+      <p class="group">Host a group server</p><ul><li><a href="self-hosting.html">A server of your own</a></li><li><a href="cloudflare.html">A server at Cloudflare</a></li></ul>
+      <p class="group">Privacy and security</p><ul><li><a href="privacy.html">Privacy</a></li><li><a href="security.html">Security</a></li></ul>
+      <p class="group">Developers</p><ul><li><a href="development.html">Building and testing</a></li><li><a href="portable-format.html">The portable library format</a></li><li><a href="dependencies.html">Dependencies</a></li></ul>
+    </nav></div>
+    <article class="doc">
+      <p class="crumb muted small">Use ResearchBase</p>
+      <h1>Backups and recovery</h1>
+      <details class="onpage"><summary>On this page</summary><ul><li><a href="#your-own-library">Your own library</a></li><li><a href="#when-something-is-wrong">When something is wrong</a></li><li><a href="#a-groups-server">A group's server</a></li><li><a href="#a-group-in-a-shared-folder">A group in a shared folder</a></li><li><a href="#try-it-once">Try it once</a></li></ul></details>
+      <div class="prose">
+<p>Two things are backed up apart from each other: <strong>your own library</strong> on your computer, and <strong>a group&#39;s server</strong>, by whoever runs it. A group&#39;s papers and shared notes are in the server&#39;s backup, not in yours. A group in a shared folder has no server: see <a href="#a-group-in-a-shared-folder">below</a>.</p>
+<h2 id="your-own-library"><a class="anchor" href="#your-own-library" aria-hidden="true" tabindex="-1">#</a>Your own library</h2>
+<p><strong>Make a backup:</strong> <em>Settings › Backup and restore › Back up now</em>. It holds the database and your PDF files, with a SHA-256 of each. A damaged file stops the backup with the reason. It goes to <code>backups</code> in your library&#39;s folder (<a href="install.html#where-your-library-is">INSTALL.md</a>).</p>
+<ul>
+<li>Backups are <strong>not made by themselves</strong>. Make one before an upgrade and after much work. After 14 days without one ResearchBase reminds you; <em>Remind me</em> changes that.</li>
+<li>A backup on the same disk does not help when the disk fails. Let it be copied to another place, as follows.</li>
+<li>A backup is not encrypted. Keep it where only you can read it. It holds no passwords and no access to services.</li>
+</ul>
+<p><strong>Copies in a folder of your choice,</strong> such as one on another disk, a USB stick or a network share:</p>
+<ol>
+<li><em>Settings › Backup and restore › Copies in another place › Choose a folder…</em> ResearchBase warns you if it is on the same disk as your library.</li>
+<li><em>Save the backup key…</em> <strong>Keep this file apart from the copies.</strong> Without it nobody can open them, not you either.</li>
+<li>From then on each backup is copied there, encrypted. The newest five stay; you can change that. Other files in the folder are never touched.</li>
+</ol>
+<p>If the disk is not connected, the backup is made all the same and ResearchBase says that the copy is missing.</p>
+<p><strong>Copies in OneDrive,</strong> if an application is registered for it (<a href="microsoft.html">MICROSOFT_SETUP.md</a>): <em>Settings › Zotero and Microsoft</em>. They are encrypted in the same way, and the same key file opens them.</p>
+<p><strong>Restore:</strong> choose a backup under <em>Settings › Backup and restore</em>. ResearchBase checks it whole, shows what it holds, and replaces the library at the next start. The library you had until then stays in <code>replaced</code> in the library&#39;s folder. Delete it yourself when you are sure that you do not need it.</p>
+<h3 id="on-a-new-computer"><a class="anchor" href="#on-a-new-computer" aria-hidden="true" tabindex="-1">#</a>On a new computer</h3>
+<ol>
+<li>Install ResearchBase and start it once.</li>
+<li>In <em>Settings › Backup and restore › Copies in another place</em> choose the folder with your copies. Under <em>Use a key file from another computer</em> choose the key file. Then <em>Show the copies in the folder</em> and <em>Bring here</em>. Copies in OneDrive come back in the same way.</li>
+<li>Restore it.</li>
+<li>Sign in to your groups again, and give ResearchBase your keys for AI and search services again. A backup never holds them. A group in a shared folder comes back from another computer of yours (<em>Add another of my computers…</em>), or, if you had no other, by being invited again; the owner uses the recovery code instead (<a href="#a-group-in-a-shared-folder">below</a>).</li>
+</ol>
+<h3 id="to-leave-researchbase"><a class="anchor" href="#to-leave-researchbase" aria-hidden="true" tabindex="-1">#</a>To leave ResearchBase</h3>
+<p><em>Settings › Backup and restore › Export everything…</em> writes your papers, files, notes and pages as ordinary files: PDF, Markdown, BibTeX and JSON (<a href="portable-format.html">PORTABLE_FORMAT.md</a>). That is for other programs. To move to another computer use a backup.</p>
+<h2 id="when-something-is-wrong"><a class="anchor" href="#when-something-is-wrong" aria-hidden="true" tabindex="-1">#</a>When something is wrong</h2>
+<div class="table"><table><thead><tr><th scope="col">What happened</th><th scope="col">What to do</th></tr></thead><tbody><tr><td>A paper, page or folder was deleted</td><td>Papers are in <em>Library › Trash</em> (what was deleted for good is only in a backup), pages under the deleted pages of the wiki. Ideas, tables and open problems are erased at once: only a backup has them</td></tr>
+<tr><td>Two papers were merged by mistake</td><td>Restore the other paper from <em>Library › Trash</em>. That undoes the merge</td></tr>
+<tr><td>ResearchBase ended in the middle of an import</td><td>Start it again. What was finished is there; import the other files again</td></tr>
+<tr><td>ResearchBase cannot open the library</td><td>It says why and changes nothing. The reason is also in <code>logs/researchbase.log</code> in the library&#39;s folder. Restore the newest backup</td></tr>
+<tr><td>The program&#39;s settings file was lost</td><td>ResearchBase rebuilds what it needs from your library and says so</td></tr>
+<tr><td>A restore was the wrong one</td><td>Restore another backup. The library before the restore is in <code>replaced</code></td></tr></tbody></table></div>
+<h2 id="a-groups-server"><a class="anchor" href="#a-groups-server" aria-hidden="true" tabindex="-1">#</a>A group&#39;s server</h2>
+<div class="table"><table><thead><tr><th scope="col">The server runs</th><th scope="col">Backup</th><th scope="col">Restore</th></tr></thead><tbody><tr><td>On your own computer</td><td><code>node server.mjs backup</code> (<a href="self-hosting.html#back-it-up">SELF_HOSTING.md</a>)</td><td><a href="self-hosting.html#restore">SELF_HOSTING.md</a></td></tr>
+<tr><td>At Cloudflare</td><td><code>node server.mjs backup --hosted</code> (<a href="cloudflare.html">CLOUDFLARE_SETUP.md</a>)</td><td>Going back in time, or moving the group: the same guide</td></tr></tbody></table></div>
+<ul>
+<li>These backups are encrypted. Keep the key, the server&#39;s signing key and the access ledger apart from them.</li>
+<li><strong>The access ledger</strong> remembers who lost access. With it, a restore gives nobody back what was taken away after the backup.</li>
+<li>After a restore everyone signs in again. Their computers send what the backup did not have yet.</li>
+<li>Nobody is told when a backup was missed. Whoever runs the server looks now and then.</li>
+</ul>
+<p><strong>When the server is gone for good</strong> and there is no backup: every member&#39;s computer still has what it kept. Nothing puts a group together again from that. Members can export what they have.</p>
+<h2 id="a-group-in-a-shared-folder"><a class="anchor" href="#a-group-in-a-shared-folder" aria-hidden="true" tabindex="-1">#</a>A group in a shared folder</h2>
+<ul>
+<li><strong>Your backup holds your own library, not the group.</strong> The group is kept by the folder and by every member&#39;s computer.</li>
+<li><strong>Restoring a backup on this computer keeps the groups it is in.</strong> Each catches up from the folder at its next exchange.</li>
+<li><strong>If you lose every computer of yours</strong> and you are the group&#39;s owner, the <strong>recovery code</strong> you kept when you created the group makes a new computer the owner&#39;s: <em>Sync and storage › Recover my group with its recovery code…</em>. Without it, nobody can take the owner&#39;s place.</li>
+<li><strong>If you are not the owner and lose your only computer,</strong> ask the owner or an administrator to remove you and invite you again, then join from the new computer. Your own library and private notes come back from your backup.</li>
+<li><strong>Files deleted from the folder</strong> come back from your provider&#39;s recycle bin, on its website.</li>
+<li><strong>Not in this version:</strong> a backup of the group itself, restoring it into the folder, and starting a new group from a computer&#39;s copy.</li>
+</ul>
+<p>More: <a href="shared-folder-groups.html">SHARED_FOLDER_GROUPS.md</a>.</p>
+<h2 id="try-it-once"><a class="anchor" href="#try-it-once" aria-hidden="true" tabindex="-1">#</a>Try it once</h2>
+<p>A backup that was never restored is a hope. Restore one into an empty library: set <code>RB_DATA_DIR</code> to a new folder, start ResearchBase, copy the backup into its <code>backups</code> folder, and restore it. Your real library is not touched by this.</p>
+
+      </div>
+      <section class="videos" aria-labelledby="watch"><h2 id="watch">Watch it</h2><h3>Backups, restoring, and moving to a new computer</h3><figure class="player">
+        <video controls preload="none" poster="../media/12-backups.jpg" width="1920" height="1080">
+          <source src="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-12-backups.mp4" type="video/mp4">
+          <track kind="captions" srclang="en" label="English" src="../media/12-backups.en.vtt" default>
+        </video>
+        <figcaption><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-12-backups.mp4">Download the video</a> (MP4, with captions and chapters inside) · 2:37</figcaption>
+      </figure>
+<h3>When something goes wrong</h3><figure class="player">
+        <video controls preload="none" poster="../media/14-recovery.jpg" width="1920" height="1080">
+          <source src="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-14-recovery.mp4" type="video/mp4">
+          <track kind="captions" srclang="en" label="English" src="../media/14-recovery.en.vtt" default>
+        </video>
+        <figcaption><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-14-recovery.mp4">Download the video</a> (MP4, with captions and chapters inside) · 1:43</figcaption>
+      </figure></section>
+      <p class="source small muted">This page is made from <a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/BACKUP_AND_RECOVERY.md">docs/BACKUP_AND_RECOVERY.md</a> on GitHub.</p>
+      <nav class="pager" aria-label="Previous and next">
+        <a class="prev" href="zotero.html"><span class="muted small">Previous</span>Zotero</a>
+        <a class="next" href="troubleshooting.html"><span class="muted small">Next</span>Troubleshooting</a>
+      </nav>
+    </article>
+  </div>
+</main>
+<footer class="foot">
+  <div class="wrap cols">
+    <div><p class="brand"><img src="../favicon.svg?v=3bd31f27ac" width="22" height="22" alt=""> ResearchBase</p><p class="muted">A research library for your own computer, and a shared workspace for research groups. Free and open source under the <a href="https://github.com/Gursimran15/ResearchBase/blob/main/LICENSE">Apache License 2.0</a>.</p></div>
+    <div><h2>Product</h2><ul><li><a href="../index.html#download">Download</a></li><li><a href="../tutorials.html">Tutorials</a></li><li><a href="../docs/changelog.html">Release notes</a></li><li><a href="../docs/release-status.html">What was tested</a></li></ul></div>
+    <div><h2>Documentation</h2><ul><li><a href="../docs/quickstart.html">Quick start</a></li><li><a href="../docs/install.html">Install and update</a></li><li><a href="../docs/guide.html">User guide</a></li><li><a href="../docs/shared-folder-groups.html">Research groups</a></li></ul></div>
+    <div><h2>Project</h2><ul><li><a href="https://github.com/Gursimran15/ResearchBase">Source on GitHub</a></li><li><a href="https://github.com/Gursimran15/ResearchBase/issues/new">Report a problem</a></li><li><a href="../docs/security.html">Security</a></li><li><a href="../docs/privacy.html">Privacy</a></li></ul></div>
+  </div>
+  <div class="wrap fine"><p>Version 1.0.0-rc.7. This site sets no cookies and has no analytics; GitHub serves it, under <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</a>. Inspired by <a href="https://github.com/HongyuHe/Paperbraid">Paperbraid</a> and <a href="https://scholaris.study/">Scholaris</a>; no code or assets are copied from either.</p></div>
+</footer>
+</body>
+</html>

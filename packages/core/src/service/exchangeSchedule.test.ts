@@ -159,7 +159,48 @@ describe('when to exchange (REQ-SYNC-11)', () => {
     expect(n).toBe(2);
   });
 
-  it('a change during an exchange is sent after it; asking twice runs once', async () => {
+  it('a change during an exchange is sent after it', async () => {
+    let release!: () => void;
+    hold = new Promise((r) => { release = r; });
+    make('automatic').start();
+    await pass(0);
+    s.wrote();
+    await pass(MIN);
+    expect(runs).toEqual([0]);
+    release();
+    hold = null;
+    await pass(AFTER_WRITE_MS);
+    expect(runs).toEqual([0, MIN + AFTER_WRITE_MS]);
+  });
+
+  it('asking during an exchange runs once more right after it, once for every ask meanwhile, and answers after that run', async () => {
+    let release!: () => void;
+    hold = new Promise((r) => { release = r; });
+    make('manual');
+    const first = s.now();
+    await pass(0);
+    let answered = 0;
+    void s.now().then(() => { answered = Date.now() - t0; });
+    void s.now();
+    await pass(MIN);
+    expect(runs).toEqual([0]);
+    const releaseFirst = release;
+    hold = new Promise<void>((r) => { release = r; });
+    // The first run ends; the second begins at once and is still running: the asks made meanwhile are not answered yet.
+    releaseFirst();
+    await first;
+    await pass(0);
+    expect(runs).toEqual([0, MIN]);
+    expect(answered).toBe(0);
+    await pass(MIN);
+    release();
+    hold = null;
+    await pass(0);
+    expect(answered).toBe(2 * MIN);
+    expect(runs).toEqual([0, MIN]);
+  });
+
+  it('a change during an exchange is not sent twice when a person\'s ask already runs after it', async () => {
     let release!: () => void;
     hold = new Promise((r) => { release = r; });
     make('automatic').start();
@@ -167,11 +208,51 @@ describe('when to exchange (REQ-SYNC-11)', () => {
     s.wrote();
     void s.now();
     await pass(MIN);
-    expect(runs).toEqual([0]);
     release();
     hold = null;
-    await pass(AFTER_WRITE_MS);
-    expect(runs).toEqual([0, MIN + AFTER_WRITE_MS]);
+    await pass(AFTER_WRITE_MS + MIN);
+    expect(runs).toEqual([0, MIN]);
+  });
+
+  it('stopped while a follow-up waits: the ask is answered and nothing more runs (review R7-6e-05)', async () => {
+    let release!: () => void;
+    hold = new Promise((r) => { release = r; });
+    make('manual');
+    const first = s.now();
+    await pass(0);
+    let answered = false;
+    void s.now().then(() => { answered = true; });
+    s.stop();
+    release();
+    hold = null;
+    await first;
+    await pass(0);
+    expect(answered).toBe(true);
+    expect(runs).toEqual([0]);
+  });
+
+  it('a person who asked while a run ended with a server\'s wish is not made to wait; once it works, no rest is left', async () => {
+    let release!: () => void;
+    hold = new Promise((r) => { release = r; });
+    make('automatic');
+    end = { ok: false, retryAfterMs: 20 * MIN };
+    const first = s.now();
+    await pass(0);
+    const asked = s.now();
+    await pass(MIN);
+    const releaseFirst = release;
+    hold = null;
+    releaseFirst();
+    await first;
+    expect(s.resting).toBe(true);
+    end = { ok: true, retryAfterMs: 0 };
+    await asked;
+    expect(runs).toEqual([0, MIN]);
+    expect(s.resting).toBe(false);
+    await pass(AUTOMATIC_MS - 1);
+    expect(runs).toEqual([0, MIN]);
+    await pass(1);
+    expect(runs).toEqual([0, MIN, MIN + AUTOMATIC_MS]);
   });
 
   it('a run that throws counts as a failure; after the end nothing runs', async () => {

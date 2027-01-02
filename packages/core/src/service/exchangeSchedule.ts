@@ -27,6 +27,8 @@ export class ExchangeSchedule {
   private failures = 0;
   private restUntil = 0;
   private running: Promise<void> | null = null;
+  /** The run that follows the one running, for the people who asked meanwhile (shared by all of them). */
+  private next: Promise<void> | null = null;
   private stopped = false;
 
   /** `lastDone`: when the last exchange was completed, as a date in milliseconds; null when there was none. */
@@ -53,10 +55,20 @@ export class ExchangeSchedule {
     if (this.schedule.frequency === 'automatic') this.at(performance.now() + AFTER_WRITE_MS);
   }
 
-  /** The person asked, or the schedule did. A call while one runs waits for that one. */
+  /**
+   * The person asked, or the schedule did. A call while one runs gets a new run right after it, since the running one
+   * may have begun before what the person just changed, or before the server could be reached (release rehearsal of
+   * 2027-01-02); every call made meanwhile shares that one run.
+   */
   now(): Promise<void> {
     if (this.stopped) return Promise.resolve();
-    this.running ??= this.once().finally(() => { this.running = null; });
+    if (this.running) {
+      // Also after a run that failed: `once` does not throw today, and the follow-up must not hang on it if it ever does.
+      const follow = (): Promise<void> => { this.next = null; return this.now(); };
+      this.next ??= this.running.then(follow, follow);
+      return this.next;
+    }
+    this.running = this.once().finally(() => { this.running = null; });
     return this.running;
   }
 
@@ -106,8 +118,9 @@ export class ExchangeSchedule {
     this.timer = setTimeout(() => {
       this.timer = null;
       this.due = Infinity;
-      // While one runs, what is due now may not be in it: it comes after.
-      if (this.running) void this.running.then(() => this.wrote());
+      // While one runs, what is due now may not be in it: it comes after, unless a run that began later is already
+      // under way (one a person asked for meanwhile), which has it.
+      if (this.running) void this.running.then(() => { if (!this.running) this.wrote(); });
       else void this.now();
     }, Math.max(0, Math.ceil(due - performance.now())));
     // It never keeps the process alive by itself.

@@ -1,107 +1,71 @@
-# Zotero integration
+# Zotero
 
-## Connection
+ResearchBase can import your papers from the Zotero desktop application running on the same computer. It reads Zotero and never writes to it, and it never opens Zotero's database file.
 
-Zotero offers a local interface through its desktop application and a web API for online libraries. The local one is preferred because it works offline and needs no key. File import (BibTeX, RIS, Zotero RDF) is the fallback.
+> **Not tried with a real Zotero.** The import is tested with a stand-in built from Zotero's public source, with invented libraries and real files. If your Zotero behaves differently from this page, please report it as an issue at <https://github.com/Gursimran15/ResearchBase/issues>.
 
-What Phase 0 found on 2026-12-17 (answers Q-05 in part):
+## Before you start
 
-| Fact | Source |
+- **Zotero 7 or later,** running on this computer. Zotero 6 has no interface for other programs; update it first.
+- In Zotero's settings, under *Advanced*, tick *Allow other applications on this computer to communicate with Zotero*. Keep Zotero open while you import.
+- Make a backup first: *Settings › Backup and restore › Back up now*.
+
+## Import
+
+*Library › Import › Import from Zotero…* (or *Connect Zotero* at the first start).
+
+1. **Choose what to import.** Pick the *Library*: your own, or a group library you have in Zotero; each library is imported by itself. Tick collections, or *The whole library*. A ticked collection brings the collections below it. Under *Bring along*, choose what comes with the details, and under *Add to*, where it goes: in a project, Zotero's folders are kept; without one, the papers go to your library without Zotero's folders. Then *Preview*.
+2. **Allow the folders.** ResearchBase lists the folders the files lie in, with their number of files. Zotero's own storage is ticked; folders of files that Zotero only links to are not, unless you tick them. Nothing in a folder is read before you allow it, and nothing is changed. Choose *Allow and go on*, or *Go on without files*: you can import again later and allow them then.
+3. **Decide about papers you may have already.** *Merge the … that match surely* does the clear ones at once. For the others choose *Import as a new paper*, *Leave out* or *Decide later*. What you do not decide waits, and is asked again at the next import. Merging fills only the details the paper in your library lacks, except where its details were guessed from its PDF and not yet checked: then Zotero's replace them.
+4. **Import.** You can close the window and go on working. If you stop it, it goes on where it was at the next import, and nothing comes twice.
+5. **Read the report.** One line for every entry of Zotero you chose, with what became of it and why. *To look at* shows what is missing, with the reason. *Save as CSV* keeps a copy. The last ten reports are kept under *Import from Zotero*.
+
+## What comes across
+
+- **Details and citation keys,** always. Each record passes the same checks as a record from a BibTeX file: an invalid DOI or arXiv identifier is left out, and over-long fields are cut. The preview says so.
+- **PDFs,** copied into ResearchBase; Zotero keeps its own. The same file in two papers is stored once.
+- **Further files** of a paper, such as appendices and data.
+- **Highlights and notes made on the pages** become your private notes at the same place in the PDF, with their colour. Annotations in web pages or e-books have no place in a PDF and are named in the report, not imported.
+- **Notes,** as plain text and private. A note that belongs to no paper becomes a wiki page.
+- **Tags,** if you choose them; those Zotero took from catalogues and web pages only if you also tick that.
+- **Collections** become folders of the project, empty ones too.
+- **A PDF without a record** becomes a paper of its own, with details read from its first page. Check them.
+
+## Citation keys
+
+ResearchBase takes the key Zotero has: from Zotero's own citation key field first, otherwise from a `Citation Key:` line in the *Extra* field, where Better BibTeX and earlier Zotero versions kept it. If both exist and differ, Zotero's field is used and the other is kept as an alias. A key is kept from then on, also when you correct the paper's details.
+
+## Importing again
+
+Zotero is not watched: importing the same again is the update. Nothing comes twice.
+
+- A field changed in Zotero is updated, unless you corrected it in ResearchBase. Your correction is kept, and Zotero's value is shown beside it.
+- A note or annotation changed in Zotero is updated, unless you changed it in ResearchBase.
+- An item deleted in Zotero, or moved to Zotero's trash, is marked as removed there; the paper and your notes on it stay. This is found only when you import the whole library: from chosen collections, nothing is marked as removed.
+- An item whose paper is in ResearchBase's *Trash* is left out unless you restore the paper. One you deleted for good stays away unless you tick it.
+- An item moved in Zotero follows within the collections you chose. One moved out of all of them stays in the project.
+
+## What it does not do
+
+- It does not watch Zotero for new items, and it does not send changes back to Zotero.
+- Single papers cannot be chosen: only collections or the whole library.
+- A library of more than 100,000 entries (items, notes and attachments together) cannot be read at once. Choose some collections instead, or export a BibTeX or RIS file from Zotero and use *Import references*.
+- Files on a network drive or another computer are named in the report, not copied. Add such a PDF by hand.
+- Group libraries have not been tried with a real Zotero either.
+
+## If something goes wrong
+
+| You see | Do this |
 |---|---|
-| The desktop application serves a read copy of the Web API at `http://localhost:23119/api/`, including collections, subcollections and items per collection. Reads need no key | <https://www.zotero.org/support/dev/web_api/v3/local_api> |
-| It must be enabled under "Allow other applications on this computer to communicate with Zotero" and only runs while Zotero is open; requests must use a `localhost` host header | Same page; Zotero forums |
-| Writes exist from Zotero 10 with a local key the user approves. ResearchBase does not use them (one-way modes never change Zotero) | Same page |
-| Zotero 8 added a native citation-key field and migrated Better BibTeX keys from the Extra field; new keys are still generated by Better BibTeX. Keys in the native field do not sync to Zotero 7 | Zotero forums, <https://forums.zotero.org/discussion/129821/> (not official documentation) |
+| Zotero is not reachable | Start Zotero, and tick *Allow other applications on this computer to communicate with Zotero* in its settings, under *Advanced*. Then *Check again* |
+| Zotero is running, but its local API is off | The same setting. Zotero 6 does not have it: update Zotero |
+| Zotero did not answer in time, or answers slowly | It may be busy syncing or indexing. Wait until its sync icon stops, then check again. *Zotero slow? Measure each request* times each request without importing anything, for a report |
+| The library changed while it was read | Zotero may be syncing. Wait until it stops, then *Try again*. What was read is kept |
+| Files are *Not on this computer* | Zotero has not downloaded them. Open each once in Zotero, then import the same again |
+| A file was not copied because it lies on a network drive, or at the top of a drive | Move it into a folder of its own in Zotero, or add the PDF to the paper by hand |
 
-Still to establish: attachment file access, annotation items, group libraries and change detection through the local API. Citation keys are read from the native field first, then from Better BibTeX's `Citation Key:` line in Extra for older versions.
+More cases: [TROUBLESHOOTING.md](TROUBLESHOOTING.md#papers-and-pdfs).
 
-ResearchBase never reads or writes Zotero's database file directly.
+## Privacy
 
-## Choosing what to import
-
-The user sees personal and group libraries as a collection tree with checkboxes, and selects single papers, collections, or collections with all subcollections. Options: metadata, available PDFs, tags, notes, annotations where supported, hierarchy, existing citation keys, and watching for new items. A preview shows counts, duplicates and the destination. Personal collections go to a private workspace unless the user chooses otherwise.
-
-## Modes
-
-| Mode | Behaviour | When |
-|---|---|---|
-| One-time import | Copies the selection | Phase 2 |
-| Linked collection | Retrieves new and changed items periodically or on request | Phase 2 |
-| Two-way | Sends supported changes back | Optional, later |
-
-The first two modes never change anything in Zotero. Two-way synchronization is postponed because of conflicts and the risk of unwanted deletion.
-
-## Mapping
-
-| Zotero | ResearchBase |
-|---|---|
-| Library, group | Import source |
-| Collection | Collection, with parent |
-| Item | Paper, with external identifier and version |
-| Attachment | PDF or further file of the paper, identified by content hash |
-| Note, tag, annotation | Note, tag, annotation with origin; a note of its own becomes a wiki page |
-| Citation key | Citation key, unchanged |
-
-## Rules for linked collections
-
-- An item already present is linked, not duplicated.
-- A field the user corrected in ResearchBase is not overwritten; the difference is shown.
-- An item deleted in Zotero is marked as removed at the source. The local paper and its notes stay.
-- A moved item updates its place in the hierarchy.
-- An interrupted import can be repeated without creating duplicates.
-- A missing PDF is reported per item and does not stop the import.
-
-## Tests
-
-Automated tests use a simulated interface and synthetic libraries. A test with a real personal library is a manual step chosen by the user, on a copy.
-
-## Corrections after Phase 0 review (2026-12-17)
-
-Review P1-7.
-
-- **Adapter order.** Start with a read-only adapter for the Zotero local API over loopback only, with bounded pages and supported versions. Zotero must run with local access enabled. Zotero RDF export with files and notes is the hierarchy fallback, used only after testing it. A live Zotero database is never opened. Zotero authorization is never imported as ResearchBase rights.
-- **Identity mapping.** Instance, library type and ID, collection key, parent key, item key and membership edges are mapped separately. Local and web cursors are kept apart; a profile change is detected.
-- **Updates.** Source version and last imported values are compared before updating; corrections, missing attachments and tombstones are preserved.
-- **Duplicates.** Candidates by source ID, then normalized identifiers, exact file hash, then title, author and year. Distinct versions sharing a DOI stay distinct. Merges are reversible and keep all memberships.
-- **Citation keys.** Native Zotero keys, legacy pinned keys in Extra and user-supplied Better BibTeX exports are all read; disagreements are shown and a chosen key is never silently replaced. A key and its aliases persist across edits, subset exports and sync. Collisions are resolved explicitly in the target bibliography while original mappings are kept. A key never changes because the selection order changed.
-- **Bibliography tooling.** Existing parsers and serializers (Citation.js and other maintained JavaScript libraries; Rust `biblatex` no longer applies after D-49) are compared against reference output before writing our own; a custom writer covers only demonstrated gaps (D-27 revised). Raw import and unknown fields are kept for fidelity with a separate safe export path. Imported TeX is never executed.
-
-## In the application (D-55, D-107)
-
-The core does this in `packages/core/src/service/` (`zotero.ts` reads and plans, `zoteroImport.ts` runs, `zoteroRun.ts` writes, `zoteroFiles.ts` copies, `zoteroReports.ts` accounts). It asks through the read-only adapter `zoteroLocal.ts` and the gateway's `zotero-loopback` route.
-
-**Not tried with a running Zotero.** Everything below is tested against a stand-in built from Zotero's public source.
-
-### The steps
-
-1. **Choose** a library, its collections or all of it, what comes along, and where it goes. The project of the last import is preselected, otherwise a new project *Zotero*. The personal library alone can be chosen.
-2. **Allow the folders.** Every folder with files is shown with their number. Zotero's own storage is ticked; folders of linked files are not. Nothing in a folder is read before.
-3. **Decide.** New, updated, and what may be here already.
-4. **Import**, with progress. It can be stopped, and goes on with the next import.
-5. **Read the report.** One line for every entry of the chosen part: what became of it, why, and what can be done. It can be searched and saved as CSV. The last ten are kept.
-
-### The rules
-
-- **Reading.** A plan reads the whole library in pages of 100, trashed items included, so an item moved to Zotero's trash counts as removed. An item linked earlier and absent now was deleted at the source.
-- **Selection.** A chosen collection brings every collection below it.
-- **Papers.** A new item becomes a paper with its details, its citation key as Zotero has it (native field first, then Extra; a different key in Extra becomes an alias) and, if chosen, its tags. A private source link records the library, the item key, its version and the values imported. A PDF without a record becomes a paper with the details read from its first page, unchecked.
-- **Checks.** Every record passes the checks a bibliography file's records pass: an invalid DOI or arXiv identifier is left out, over-long fields are cut, and the preview says so (review M10-03).
-- **Possible duplicates** wait for a decision; the import leaves them out and the report names them. Signs are the DOI, the arXiv identifier, the same file, and title with author and year. *Merge the … that match surely* joins at once those where one paper fits one item. Merging fills only empty details, except where nobody had checked the paper's details (D-52).
-- **In Trash.** An item whose paper is in Trash is left out unless you restore it there. One that was **deleted for good** is named and stays away unless you ask for it (M51-09).
-- **Updates.** A field changed in Zotero is updated unless you corrected it here; that is kept and shown with Zotero's value. A note, page or annotation changed in Zotero is updated unless you changed it here.
-- **Folders.** Each selected collection becomes a folder, also an empty one, under its parent when the parent is selected too. A moved item follows Zotero within the selection; one moved out of every selected collection stays in the project (review M10-08).
-- **Removed in Zotero.** The paper stays. Its details say when it was removed there.
-- **Files.** The main PDF becomes the paper's PDF, others its further files. The same file in two papers is stored once. What is not on this computer, was refused or is only a link is named in the report.
-- **Notes.** A child note becomes a private note, as plain text. A note of its own becomes a wiki page.
-- **Annotations** become private notes at their place in the PDF, in their colour. Drawings are named, not imported.
-
-### Limits
-
-- A collection is not watched; importing again is the update. Single papers cannot be chosen.
-- Every import reads the whole library. One of more than 100,000 entries cannot be imported.
-- Files on a network drive are named, not copied.
-- Anything that answers on Zotero's port is believed to be Zotero for records and notes. For files the rules of ADR 0042 hold.
-
-### Tests
-
-`zoteroImport.test.ts` and `zotero.test.ts` ask a synthetic library over real loopback HTTP, with real files. Electron `zotero.spec.ts` imports through the window, from a stand-in on a free port that only an unpacked build reads (`RB_TEST_ZOTERO_PORT`). A packaged build reads `localhost:23119` only; there the test is skipped if anything listens. Never a real library.
+The import talks only to Zotero on this computer, and only reads. Nothing leaves the computer. Files are copied only from the folders you allowed. ResearchBase takes whatever answers on Zotero's port on this computer to be Zotero, for records and notes.

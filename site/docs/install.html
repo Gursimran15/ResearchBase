@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; media-src 'self' https://github.com/Gursimran15/ResearchBase/releases/download/ https://release-assets.githubusercontent.com https://objects.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Install and update · ResearchBase documentation</title>
+<meta name="description" content="Download from the release page, https://github.com/Gursimran15/ResearchBase/releases : the file for your system and SHA256SUMS.txt . Version 1.0.0-rc.7 is a…">
+<link rel="icon" href="../favicon.ico?v=5c328fce73" sizes="16x16 32x32 48x48">
+<link rel="icon" href="../favicon.svg?v=3bd31f27ac" type="image/svg+xml">
+<link rel="icon" href="../favicon-16.png?v=9a8f88e04c" type="image/png" sizes="16x16">
+<link rel="icon" href="../favicon-32.png?v=77f59add1e" type="image/png" sizes="32x32">
+<link rel="icon" href="../favicon-48.png?v=233d046c11" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png?v=50d15d5399" sizes="180x180">
+<link rel="stylesheet" href="../style.css?v=bd68e82758">
+<script src="../docs/search-index.js" defer></script>
+<script src="../site.js?v=1aabb58711" defer></script>
+</head>
+<body data-version="1.0.0-rc.7" data-release="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../index.html"><img src="../favicon.svg?v=3bd31f27ac" width="28" height="28" alt=""> ResearchBase</a>
+    <nav aria-label="Site">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#groups">Groups</a>
+      <a href="../tutorials.html">Tutorials</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://github.com/Gursimran15/ResearchBase" class="gh">GitHub</a>
+    </nav>
+    <a class="button small" href="../index.html#download">Download</a>
+  </div>
+</header>
+<main id="main">
+
+  <div class="wrap docs">
+    <button class="docnav-toggle" type="button" aria-expanded="false" aria-controls="docnav" hidden>Contents</button>
+    <div id="docnav"><nav class="docnav" aria-label="Documentation">
+      <form class="search" role="search" hidden><label for="q" class="vh">Search the documentation</label><input id="q" name="q" type="search" placeholder="Search the documentation" autocomplete="off"></form>
+      <p class="group">Get started</p><ul><li><a href="quickstart.html">Quick start</a></li><li><a href="install.html" aria-current="page">Install and update</a></li><li><a href="release-status.html">What this release was tested on</a></li><li><a href="changelog.html">Release notes</a></li></ul>
+      <p class="group">Use ResearchBase</p><ul><li><a href="guide.html">User guide</a></li><li><a href="zotero.html">Zotero</a></li><li><a href="backups.html">Backups and recovery</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul>
+      <p class="group">Research groups</p><ul><li><a href="shared-folder-groups.html">A group in a shared folder</a></li><li><a href="group-admin.html">Running a group on a server</a></li><li><a href="microsoft.html">Microsoft sign-in and storage</a></li></ul>
+      <p class="group">Host a group server</p><ul><li><a href="self-hosting.html">A server of your own</a></li><li><a href="cloudflare.html">A server at Cloudflare</a></li></ul>
+      <p class="group">Privacy and security</p><ul><li><a href="privacy.html">Privacy</a></li><li><a href="security.html">Security</a></li></ul>
+      <p class="group">Developers</p><ul><li><a href="development.html">Building and testing</a></li><li><a href="portable-format.html">The portable library format</a></li><li><a href="dependencies.html">Dependencies</a></li></ul>
+    </nav></div>
+    <article class="doc">
+      <p class="crumb muted small">Get started</p>
+      <h1>Install and update</h1>
+      <details class="onpage"><summary>On this page</summary><ul><li><a href="#windows">Windows</a></li><li><a href="#linux">Linux</a></li><li><a href="#macos">macOS</a></li><li><a href="#where-your-library-is">Where your library is</a></li><li><a href="#upgrade">Upgrade</a></li><li><a href="#uninstall">Uninstall</a></li><li><a href="#make-the-installer">Make the installer</a></li><li><a href="#run-it-without-packaging">Run it without packaging</a></li></ul></details>
+      <div class="prose">
+<p>Download from the release page, <a href="https://github.com/Gursimran15/ResearchBase/releases">https://github.com/Gursimran15/ResearchBase/releases</a>: the file for your system and <code>SHA256SUMS.txt</code>. Version 1.0.0-rc.7 is a <strong>release candidate</strong>: try it with papers you also keep elsewhere. No account is needed, at GitHub or anywhere else, to download, install or use it.</p>
+<p><strong>The packages are not code-signed.</strong> A code signature costs money each year, and ResearchBase has none yet. So each system warns before the first start, as described below. Compare the file&#39;s SHA-256 with <code>SHA256SUMS.txt</code> before you go past that warning; that is how you know the file is the one GitHub built. (From 1.0.0-rc.7 the release&#39;s list of files is also signed for the updater, see <a href="#upgrade">Upgrade</a>; that does not stop these warnings.)</p>
+<p>Each package is built by GitHub from the public repository. On each system, a chosen set of window tests runs against that build before the release is made, and each download is then checked to unpack to exactly the files tested. The author has run the Windows installer by hand for 1.0.0-rc.6. Nobody has installed the macOS packages on a Mac by hand. The author reported that rc.6, on an Ubuntu 20.04 computer, did not start normally without <code>sudo</code>, <code>chmod</code>, <code>gtk-launch</code> or turning Chromium&#39;s sandbox off; this version was made to remove that and has not been tried on a Linux desktop by hand. Upgrading and uninstalling were not tried by hand. What was tested, system by system: <a href="release-status.html">RELEASE_STATUS.md</a>.</p>
+<h2 id="windows"><a class="anchor" href="#windows" aria-hidden="true" tabindex="-1">#</a>Windows</h2>
+<p><strong>With the installer:</strong> <code>ResearchBase-&lt;version&gt;-windows-x64-setup.exe</code>. Not yet run by hand for 1.0.0-rc.7 (see above); the steps below were written from the installer&#39;s settings and contents, which were checked against the tested files.</p>
+<ol>
+<li><p>Start it. Windows may say that the publisher is unknown. Compare the file&#39;s SHA-256 with <code>SHA256SUMS.txt</code> first, then choose <em>More info › Run anyway</em>:</p>
+<pre><code class="language-powershell">Get-FileHash .\ResearchBase-1.0.0-rc.7-windows-x64-setup.exe
+</code></pre>
+</li>
+<li><p>It installs for your account only and needs no administrator. The application goes to <code>%LOCALAPPDATA%\Programs\ResearchBase</code>. There is no choice of folder. Another one can be given on the command line (<code>/D=C:\Apps\ResearchBase</code>, as the last word); it must be new or empty, because uninstalling removes the whole folder.</p>
+</li>
+</ol>
+<p><strong>Without installing:</strong> unpack <code>ResearchBase-&lt;version&gt;-windows-x64.zip</code> into a folder of its own and start <code>ResearchBase.exe</code>. Windows gives the same warning about the publisher the first time. Running it from a USB stick or a network folder was not tried.</p>
+<p><strong>If Windows refuses with no <em>Run anyway</em>:</strong> on a Windows 11 computer with <em>Smart App Control</em> on, Windows blocks applications that are not signed, and gives no way past it. ResearchBase cannot be installed or started on such a computer until it is signed. Smart App Control can be turned off in <em>Windows Security › App &amp; browser control</em>. On many versions of Windows it cannot be turned on again without reinstalling Windows, so do not turn it off for ResearchBase alone. Use another computer, or wait for a signed version.</p>
+<p>Both bring the group server&#39;s files in <code>resources\server</code> (<code>server.mjs</code>, <code>trial.mjs</code>, <code>worker.mjs</code>, the wizard&#39;s <code>cloudflare</code> folder and their licences), for running a group server: <a href="cloudflare.html">CLOUDFLARE_SETUP.md</a>, <a href="self-hosting.html">SELF_HOSTING.md</a>.</p>
+<p>At the first start choose <em>Continue locally</em>. It needs no account, no network and no AI. <em>Look at an example</em> on Home adds a small invented project, and one button removes it again.</p>
+<h2 id="linux"><a class="anchor" href="#linux" aria-hidden="true" tabindex="-1">#</a>Linux</h2>
+<p>Built on GitHub&#39;s Ubuntu machines; each package unpacks to exactly the files the tests ran on, and since 2026-12-28 the Linux tests run with Chromium&#39;s sandbox on (earlier versions were also checked on Ubuntu 22.04 in WSL 2, with the sandbox off). Not yet tried on a Linux desktop by hand (see above).</p>
+<p>First compare the file&#39;s SHA-256 with <code>SHA256SUMS.txt</code>:</p>
+<pre><code class="language-sh">sha256sum ResearchBase-1.0.0-rc.7-linux-amd64.deb
+</code></pre>
+<p><strong>Debian, Ubuntu and their relatives:</strong> <code>ResearchBase-&lt;version&gt;-linux-amd64.deb</code></p>
+<pre><code class="language-sh">sudo apt install ./ResearchBase-1.0.0-rc.7-linux-amd64.deb
+</code></pre>
+<p>This is built to put the application in <code>/opt/ResearchBase</code>, a <code>researchbase</code> command on the path, and <em>ResearchBase</em> in the applications menu (under <em>Science</em>) with its icon. You start it from the menu or with <code>researchbase</code> in a terminal, as yourself: no <code>sudo</code>, no <code>chmod</code>, no <code>gtk-launch</code> and no <code>--no-sandbox</code>. The package sets up Chromium&#39;s sandbox, with the helper it needs where ordinary programs may not use user namespaces, and on Ubuntu 24.04 and later the AppArmor profile. It installs over an earlier version without removing it first, and keeps your library. <code>sudo apt remove researchbase</code> removes it again and leaves your library. <strong>This is the package we recommend on Ubuntu:</strong> it keeps the sandbox on, and it updates itself through your system&#39;s password prompt.</p>
+<p>What of this is shown (<a href="release-status.html">RELEASE_STATUS.md</a>): the release&#39;s automatic checks install the package with <code>apt</code> and start it as an ordinary user in Ubuntu 20.04, 22.04 and 24.04 containers and on GitHub&#39;s Ubuntu 22.04 and 24.04 machines, with no desktop; the menu is checked through its files, and the password prompt is never answered by a test.</p>
+<p><strong>Any other distribution, without installing:</strong> <code>ResearchBase-&lt;version&gt;-linux-x86_64.AppImage</code></p>
+<pre><code class="language-sh">chmod +x ResearchBase-1.0.0-rc.7-linux-x86_64.AppImage
+./ResearchBase-1.0.0-rc.7-linux-x86_64.AppImage
+</code></pre>
+<p>An AppImage needs FUSE 2 (<code>libfuse2</code>, on Ubuntu 24.04 <code>libfuse2t64</code>); without it, start it with <code>--appimage-extract-and-run</code>. It also uses the system&#39;s own graphics and sound libraries, which every desktop has; on a minimal system without a desktop it ends at once, naming the missing library (for example <code>libgbm.so.1</code>), and the <code>.deb</code> brings them. A browser saves it without permission to run, hence the <code>chmod</code> once; a new version that ResearchBase downloads itself keeps it. At its first start it offers to add itself to your applications menu with its icon; <em>File › Add to the applications menu</em> or <em>Remove from the applications menu</em> does it at any time. If you move the file, start it once from its new place and the menu follows.</p>
+<p><strong>The AppImage and Chromium&#39;s sandbox.</strong> The sandbox needs either user namespaces for ordinary programs or a helper that belongs to the administrator. An AppImage cannot bring that helper. So where the system refuses user namespaces, as Ubuntu 24.04 and later do by default, an AppImage cannot use the sandbox. ResearchBase then does not start silently without it. It says why and recommends the <code>.deb</code>, with a button that opens the download page. You may also choose to start without the sandbox this time; it asks again at every start. On Ubuntu 20.04 and 22.04 the AppImage normally keeps the sandbox on.</p>
+<p><strong>Keys and group joining need a keyring.</strong> ResearchBase keeps tokens and the key of a group membership with the desktop&#39;s keyring (GNOME Keyring or KWallet), which every usual desktop has. Without one, for example in WSL or a bare window manager, it keeps them only until it closes: a sign-in or an AI key is asked for again after a restart, and joining a group without a sign-in provider is refused. ResearchBase says so each time. This computer&#39;s keys for groups in a shared folder are kept with the same protection, and without a keyring a group in a shared folder can be neither created, joined nor recovered: ResearchBase says so before you choose a folder.</p>
+<h2 id="macos"><a class="anchor" href="#macos" aria-hidden="true" tabindex="-1">#</a>macOS</h2>
+<p><code>ResearchBase-&lt;version&gt;-mac-arm64.dmg</code> is for Apple silicon (M1 and later), <code>-mac-x64.dmg</code> for Intel; each is also a <code>.zip</code>. Both need macOS 13 (Ventura) or later, as Electron, on which ResearchBase is built, does. Each is built on its own kind of Mac at GitHub: Apple silicon on <code>macos-latest</code>, Intel on <code>macos-15-intel</code>, GitHub&#39;s last Intel image, which GitHub keeps until autumn 2027. <strong>Not installed on a Mac by hand yet.</strong></p>
+<ol>
+<li><p>Compare the SHA-256 with <code>SHA256SUMS.txt</code>: <code>shasum -a 256 ResearchBase-1.0.0-rc.7-mac-arm64.dmg</code>.</p>
+</li>
+<li><p>Open the <code>.dmg</code> and drag ResearchBase to <em>Applications</em>.</p>
+</li>
+<li><p>The application is not signed by a registered Apple developer, so macOS refuses to open it at first. Try to open it once, then choose <em>System Settings › Privacy &amp; Security › Open Anyway</em>, and confirm. macOS remembers the choice.</p>
+<p>If macOS says instead that the application &quot;is damaged&quot; and offers no <em>Open Anyway</em>, do not go around it: download it again, compare the checksum, and if it still says so, report it as an issue on GitHub.</p>
+</li>
+</ol>
+<p>On a Mac the keys are shown with ⌘, ⇧ and ⌥ (⌘K for the command palette). ⌘Delete moves papers to Trash. Keys and tokens are kept in the macOS Keychain.</p>
+<h2 id="where-your-library-is"><a class="anchor" href="#where-your-library-is" aria-hidden="true" tabindex="-1">#</a>Where your library is</h2>
+<div class="table"><table><thead><tr><th scope="col">System</th><th scope="col">Folder</th></tr></thead><tbody><tr><td>Windows</td><td><code>%LOCALAPPDATA%\ResearchBase</code></td></tr>
+<tr><td>macOS</td><td><code>~/Library/Application Support/ResearchBase</code></td></tr>
+<tr><td>Linux</td><td><code>~/.local/share/researchbase</code></td></tr></tbody></table></div>
+<p>The application and your library are in different folders. <strong>Never put the library in a folder that OneDrive, Dropbox or a similar service synchronizes.</strong> Such a service can damage an open database. For copies elsewhere use backups: <a href="backups.html">BACKUP_AND_RECOVERY.md</a>.</p>
+<p>To use another folder, set the environment variable <code>RB_DATA_DIR</code> before the start.</p>
+<h2 id="upgrade"><a class="anchor" href="#upgrade" aria-hidden="true" tabindex="-1">#</a>Upgrade</h2>
+<h3 id="from-the-application-100-rc7-and-later"><a class="anchor" href="#from-the-application-100-rc7-and-later" aria-hidden="true" tabindex="-1">#</a>From the application (1.0.0-rc.7 and later)</h3>
+<p><em>Settings › Updates</em>, or <em>Check for updates</em> in <em>Help</em>, asks GitHub whether a newer release exists. Nothing is asked until you press <em>Check for updates</em>, unless you turn on automatic checks there, which run at most once a day. Only which releases exist is asked; nothing of your library is sent.</p>
+<ul>
+<li><strong>Channels.</strong> <em>Stable</em> offers finished versions only. <em>Prerelease</em> also offers release candidates, which may still change. A release candidate uses <em>Prerelease</em> until you choose otherwise.</li>
+<li><strong>Before anything is installed,</strong> ResearchBase checks the release&#39;s signature against the two keys it carries. It then checks the downloaded file&#39;s size and SHA-256 against the signed list, twice: after the download and just before the file is used. A file that does not match is not used and nothing is installed; after the download it is also deleted, and just before use it is left for the next check to download anew.</li>
+<li><strong>Then it makes a backup of your library,</strong> as <em>Back up now</em> does: a <code>backup-&lt;time&gt;</code> folder among your backups, with a file <code>update.json</code> that names the update. <em>Restore</em> lists it as any other backup. Your PDFs, annotations, settings, sign-ins, groups and synchronization settings are not touched by the update.</li>
+</ul>
+<p>What happens next depends on how ResearchBase was installed:</p>
+<ul>
+<li><strong>Windows, with the installer:</strong> ResearchBase closes, the installer replaces the old version without uninstalling it, and ResearchBase starts again. If the update did not take place, the next start says so. <em>Install</em> then uses the same checked file again.</li>
+<li><strong>Windows, from the zip:</strong> the new version is shown in its folder. Close ResearchBase and put the new folder in place of the old one.</li>
+<li><strong>macOS:</strong> the new version&#39;s disk image opens. Quit ResearchBase, drag ResearchBase into <em>Applications</em> and choose to replace it. Before its first window, macOS may ask whether the new ResearchBase may use the key the old one kept in the keychain. If it does, choose <em>Allow</em> or <em>Always Allow</em>, but only for a ResearchBase whose checksum you compared. Nobody has seen this question yet, on a Mac by hand or in the release&#39;s tests: it is what a test&#39;s log points to.</li>
+<li><strong>Linux, the AppImage:</strong> the new AppImage takes the old one&#39;s place under the same name, and the old one is kept beside it as <code>.previous</code>. If the folder cannot be written, ResearchBase says so, and the downloaded file stays in its data folder for you to move.</li>
+<li><strong>Linux, the .deb:</strong> your system asks for the administrator&#39;s password, then installs the new package over the old one, and ResearchBase starts again. If you cancel the password prompt, or another installation is running, ResearchBase says so and nothing is installed; choose <em>Install…</em> again later. It uses <code>pkexec</code>, which Ubuntu desktops have; without it, ResearchBase says so and you install the new <code>.deb</code> as below.</li>
+</ul>
+<p>At its first start the new version brings every database up to date: the library, its settings and each group&#39;s copy. If one of them fails, every one is put back as it was, and the start says so. Install the version you used before; it opens your library as it is. If one could not be put back, for example because the disk is full, the start says which, and puts it back at the next start. Until then, do not install another version. If the next start cannot either, it names the copy to put in its place by hand.</p>
+<h3 id="by-hand-and-once-from-100-rc6-and-earlier"><a class="anchor" href="#by-hand-and-once-from-100-rc6-and-earlier" aria-hidden="true" tabindex="-1">#</a>By hand, and once from 1.0.0-rc.6 and earlier</h3>
+<p>Versions before 1.0.0-rc.7 have no <em>Check for updates</em>. Install 1.0.0-rc.7 by hand once; later versions then come from the application. The same steps install any version by hand:</p>
+<ol>
+<li>Make a backup: <em>Settings › Backup and restore › Back up now</em>.</li>
+<li>Close ResearchBase. An installer that finds it open ends it at once, and the last words you typed can be lost.</li>
+<li>Start the new installer, or unpack the new zip into a new folder.</li>
+</ol>
+<p>You do not need to uninstall the older version first: the Windows installer replaces it, and the <code>.deb</code> is installed over it with <code>sudo apt install ./ResearchBase-….deb</code>.</p>
+<p>Your library stays where it is. The new version brings it up to date when it opens it. <strong>An older version does not open it afterwards:</strong> it stops at the start and asks for the newer one. Make a backup with the older version before you upgrade (<em>Settings › Backup and restore › Back up now</em>); a backup made by the newer one is too new for the older one. Before the change, the newer version also keeps a copy of the old database beside it: in your library&#39;s folder (<a href="#where-your-library-is">Where your library is</a>), under <code>data/workspaces/&lt;number&gt;/backups/</code>, named <code>workspace-schema…db</code>.</p>
+<p>To go back: close ResearchBase; rename your library&#39;s folder (<a href="#where-your-library-is">Where your library is</a>), for example to <code>ResearchBase newer</code>, so that nothing is lost; install the older version, which then starts with an empty library; and restore with it the backup you made before upgrading, from the renamed folder or wherever you kept it.</p>
+<p>Where the newer version did not change the library&#39;s structure, as from 1.0.0-rc.2 to 1.0.0-rc.3, the older version opens the library again without a backup. Going back was tried only with packaged test builds (rc.3 to rc.2, 2026-12-23), <strong>not yet with the installers</strong>. Going back to rc.2 can forget the keys for OpenAlex and Semantic Scholar entered in rc.3, and the creator&#39;s code of a server prepared in rc.3 and not yet used to create its group: create the group, and note the keys, before going back.</p>
+<h2 id="uninstall"><a class="anchor" href="#uninstall" aria-hidden="true" tabindex="-1">#</a>Uninstall</h2>
+<p>Close ResearchBase first.</p>
+<ul>
+<li><strong>Windows:</strong> <em>Windows Settings › Apps › ResearchBase › Uninstall</em> removes the application. Your library stays: it is in another folder, which the uninstaller refuses to remove. Not tried by hand.</li>
+<li><strong>macOS:</strong> drag ResearchBase from <em>Applications</em> to the Trash. Not tried by hand.</li>
+<li><strong>Linux, the <code>.deb</code>:</strong> <code>sudo apt remove researchbase</code>. The release&#39;s automatic checks show that it removes the program, its command and its menu entry and keeps your library; not tried by hand.</li>
+<li><strong>Linux, the AppImage:</strong> <em>File › Remove from the applications menu</em> in ResearchBase, then delete the file. Not tried by hand.</li>
+</ul>
+<p>Your library is never removed with the application. Delete its folder (<a href="#where-your-library-is">Where your library is</a>) yourself if you no longer want it. The backups are inside it.</p>
+<h2 id="make-the-installer"><a class="anchor" href="#make-the-installer" aria-hidden="true" tabindex="-1">#</a>Make the installer</h2>
+<p>You need Node.js 22.13 or later. On Windows:</p>
+<pre><code class="language-powershell">npm ci
+npm run electron:install -w @researchbase/desktop
+npm run build -w @researchbase/desktop
+npm run build:electron -w @researchbase/desktop
+npm run build -w @researchbase/server
+npm run package -w @researchbase/desktop
+npm run installer -w @researchbase/desktop
+</code></pre>
+<p>The result is in <code>apps/desktop/release/installer/</code>, with <code>SHA256SUMS.txt</code>. The last command downloads the tools that build installers (NSIS and 7-Zip) into the project&#39;s own folder. It then tries the installer&#39;s rules about folders, without installing anything, unpacks each result and compares it, file by file, with the packaged application that the tests use.</p>
+<p><strong>Linux and macOS.</strong> Run the same commands on that system, or let one script do all of it from a clean copy of the repository:</p>
+<pre><code class="language-sh">tools/platforms/verify-package.sh            # the last commit
+tools/platforms/verify-package.sh --worktree # with your changes
+</code></pre>
+<p>It builds the application and packages it. It then makes the AppImage and <code>.deb</code> on Linux, or the <code>.dmg</code> and <code>.zip</code> on macOS, and unpacks and compares each one, file by file. Last, it runs the window tests against the packaged application. It needs Node.js, Git and, on Linux, <code>dpkg-deb</code> and a display (or <code>xvfb-run -a -s &quot;-screen 0 1920x1200x24&quot;</code> around it: without that screen Xvfb&#39;s is 1280 × 1024, and the window tests expect the 1440 × 900 window a larger one gives). It installs nothing, and it works in a new temporary folder whose path it prints.</p>
+<p>On a computer without a Mac, the workflow <em>Platforms</em> in <code>.github/workflows/platforms.yml</code> runs the same script on GitHub&#39;s Linux and macOS machines, but only when someone starts it by hand.</p>
+<p>On Linux, set <code>RB_HOMEPAGE</code> to the address where ResearchBase is published, because a <code>.deb</code> must name one.</p>
+<h2 id="run-it-without-packaging"><a class="anchor" href="#run-it-without-packaging" aria-hidden="true" tabindex="-1">#</a>Run it without packaging</h2>
+<pre><code class="language-powershell">npm ci
+npm run electron:install -w @researchbase/desktop
+npm run start -w @researchbase/desktop
+</code></pre>
+<p>This uses the same library as the installed application. To try something out, set <code>RB_DATA_DIR</code> to an empty folder first.</p>
+
+      </div>
+      <section class="videos" aria-labelledby="watch"><h2 id="watch">Watch it</h2><h3>The first start</h3><figure class="player">
+        <video controls preload="none" poster="../media/01-first-start.jpg" width="1920" height="1080">
+          <source src="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-01-first-start.mp4" type="video/mp4">
+          <track kind="captions" srclang="en" label="English" src="../media/01-first-start.en.vtt" default>
+        </video>
+        <figcaption><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-01-first-start.mp4">Download the video</a> (MP4, with captions and chapters inside) · 1:12</figcaption>
+      </figure>
+<h3>Keeping ResearchBase up to date</h3><figure class="player">
+        <video controls preload="none" poster="../media/22-updates.jpg" width="1920" height="1080">
+          <source src="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-22-updates.mp4" type="video/mp4">
+          <track kind="captions" srclang="en" label="English" src="../media/22-updates.en.vtt" default>
+        </video>
+        <figcaption><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-22-updates.mp4">Download the video</a> (MP4, with captions and chapters inside) · 3:02</figcaption>
+      </figure></section>
+      <p class="source small muted">This page is made from <a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/INSTALL.md">docs/INSTALL.md</a> on GitHub.</p>
+      <nav class="pager" aria-label="Previous and next">
+        <a class="prev" href="quickstart.html"><span class="muted small">Previous</span>Quick start</a>
+        <a class="next" href="release-status.html"><span class="muted small">Next</span>What this release was tested on</a>
+      </nav>
+    </article>
+  </div>
+</main>
+<footer class="foot">
+  <div class="wrap cols">
+    <div><p class="brand"><img src="../favicon.svg?v=3bd31f27ac" width="22" height="22" alt=""> ResearchBase</p><p class="muted">A research library for your own computer, and a shared workspace for research groups. Free and open source under the <a href="https://github.com/Gursimran15/ResearchBase/blob/main/LICENSE">Apache License 2.0</a>.</p></div>
+    <div><h2>Product</h2><ul><li><a href="../index.html#download">Download</a></li><li><a href="../tutorials.html">Tutorials</a></li><li><a href="../docs/changelog.html">Release notes</a></li><li><a href="../docs/release-status.html">What was tested</a></li></ul></div>
+    <div><h2>Documentation</h2><ul><li><a href="../docs/quickstart.html">Quick start</a></li><li><a href="../docs/install.html">Install and update</a></li><li><a href="../docs/guide.html">User guide</a></li><li><a href="../docs/shared-folder-groups.html">Research groups</a></li></ul></div>
+    <div><h2>Project</h2><ul><li><a href="https://github.com/Gursimran15/ResearchBase">Source on GitHub</a></li><li><a href="https://github.com/Gursimran15/ResearchBase/issues/new">Report a problem</a></li><li><a href="../docs/security.html">Security</a></li><li><a href="../docs/privacy.html">Privacy</a></li></ul></div>
+  </div>
+  <div class="wrap fine"><p>Version 1.0.0-rc.7. This site sets no cookies and has no analytics; GitHub serves it, under <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</a>. Inspired by <a href="https://github.com/HongyuHe/Paperbraid">Paperbraid</a> and <a href="https://scholaris.study/">Scholaris</a>; no code or assets are copied from either.</p></div>
+</footer>
+</body>
+</html>

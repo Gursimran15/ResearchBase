@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; media-src 'self' https://github.com/Gursimran15/ResearchBase/releases/download/ https://release-assets.githubusercontent.com https://objects.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>A server of your own · ResearchBase documentation</title>
+<meta name="description" content="A small computer that is always on is enough. It needs Node 22.13 or later and one file, packages/server/dist/server.mjs . Records are kept in SQLite, files in…">
+<link rel="icon" href="../favicon.ico?v=5c328fce73" sizes="16x16 32x32 48x48">
+<link rel="icon" href="../favicon.svg?v=3bd31f27ac" type="image/svg+xml">
+<link rel="icon" href="../favicon-16.png?v=9a8f88e04c" type="image/png" sizes="16x16">
+<link rel="icon" href="../favicon-32.png?v=77f59add1e" type="image/png" sizes="32x32">
+<link rel="icon" href="../favicon-48.png?v=233d046c11" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png?v=50d15d5399" sizes="180x180">
+<link rel="stylesheet" href="../style.css?v=bd68e82758">
+<script src="../docs/search-index.js" defer></script>
+<script src="../site.js?v=1aabb58711" defer></script>
+</head>
+<body data-version="1.0.0-rc.7" data-release="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../index.html"><img src="../favicon.svg?v=3bd31f27ac" width="28" height="28" alt=""> ResearchBase</a>
+    <nav aria-label="Site">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#groups">Groups</a>
+      <a href="../tutorials.html">Tutorials</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://github.com/Gursimran15/ResearchBase" class="gh">GitHub</a>
+    </nav>
+    <a class="button small" href="../index.html#download">Download</a>
+  </div>
+</header>
+<main id="main">
+
+  <div class="wrap docs">
+    <button class="docnav-toggle" type="button" aria-expanded="false" aria-controls="docnav" hidden>Contents</button>
+    <div id="docnav"><nav class="docnav" aria-label="Documentation">
+      <form class="search" role="search" hidden><label for="q" class="vh">Search the documentation</label><input id="q" name="q" type="search" placeholder="Search the documentation" autocomplete="off"></form>
+      <p class="group">Get started</p><ul><li><a href="quickstart.html">Quick start</a></li><li><a href="install.html">Install and update</a></li><li><a href="release-status.html">What this release was tested on</a></li><li><a href="changelog.html">Release notes</a></li></ul>
+      <p class="group">Use ResearchBase</p><ul><li><a href="guide.html">User guide</a></li><li><a href="zotero.html">Zotero</a></li><li><a href="backups.html">Backups and recovery</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul>
+      <p class="group">Research groups</p><ul><li><a href="shared-folder-groups.html">A group in a shared folder</a></li><li><a href="group-admin.html">Running a group on a server</a></li><li><a href="microsoft.html">Microsoft sign-in and storage</a></li></ul>
+      <p class="group">Host a group server</p><ul><li><a href="self-hosting.html" aria-current="page">A server of your own</a></li><li><a href="cloudflare.html">A server at Cloudflare</a></li></ul>
+      <p class="group">Privacy and security</p><ul><li><a href="privacy.html">Privacy</a></li><li><a href="security.html">Security</a></li></ul>
+      <p class="group">Developers</p><ul><li><a href="development.html">Building and testing</a></li><li><a href="portable-format.html">The portable library format</a></li><li><a href="dependencies.html">Dependencies</a></li></ul>
+    </nav></div>
+    <article class="doc">
+      <p class="crumb muted small">Host a group server</p>
+      <h1>A server of your own</h1>
+      <details class="onpage"><summary>On this page</summary><ul><li><a href="#set-it-up">Set it up</a></li><li><a href="#files-in-the-groups-shared-storage">Files in the group's shared storage</a></li><li><a href="#back-it-up">Back it up</a></li><li><a href="#restore">Restore</a></li><li><a href="#upgrade">Upgrade</a></li><li><a href="#move-to-cloudflare">Move to Cloudflare</a></li></ul></details>
+      <div class="prose">
+<p>A small computer that is always on is enough. It needs Node 22.13 or later and one file, <code>packages/server/dist/server.mjs</code>. Records are kept in SQLite, files in a folder.</p>
+<blockquote>
+<p><strong>What was tried.</strong> The server runs and is tested on Windows. On Linux it ran in the window tests of groups, started with <code>node server.mjs</code> on Ubuntu 22.04 in WSL. The set-ups below for systemd and Caddy follow their documentation and were not run.</p>
+</blockquote>
+<p><strong>To try a group on one computer,</strong> ResearchBase leads you through it: <em>Sync and storage › Create a group on a server › No, I want to run one › Only this computer, to try it</em>. It shows the command, with the path of the server&#39;s files that come with ResearchBase (<code>resources\server</code> in its folder):</p>
+<pre><code class="language-powershell">node &quot;C:\…\resources\server\trial.mjs&quot; &quot;$HOME\ResearchBase trial&quot;
+</code></pre>
+<p>The trial server prints its address, <code>http://127.0.0.1:8787</code>, and a sign-in code. When you create the group, the browser asks for that code. Only this computer reaches it; anyone who uses this computer could, so keep the code to yourself. Ctrl+C stops it, and the group stays in the folder for the next start. It refuses the settings below, which are for a server that others reach.</p>
+<p><strong>Without a sign-in provider,</strong> <em>Create a group › No, I want to run one › On a computer of the group, prepared by ResearchBase</em> writes a folder: the server, <code>server.env</code> with its settings (<code>RB_SIGN_IN=key</code> and the hash of the creator&#39;s code) and a <code>README.txt</code>. It needs an address with <code>https</code>, Node.js and a web server in front, as in steps 5 and 6 below. Start it in that folder with <code>node --env-file=server.env server/server.mjs</code>, then paste the address in ResearchBase, which creates the group with this computer&#39;s key. An owner&#39;s recovery works as in <a href="cloudflare.html#when-no-owner-can-sign-in-any-more">CLOUDFLARE_SETUP.md</a>, with <code>RB_OWNER_RECOVERY</code> in <code>server.env</code>, <code>groups</code> run with <code>RB_SERVER_DATA</code> set for the identifier, and the server started again.</p>
+<p>With a sign-in provider, for several computers, you need the steps below, an address with <code>https</code> and the provider. <em>Create a group › No, I want to run one › Several computers, with a sign-in provider I have</em> fills in the commands from what you enter and checks the result.</p>
+<h2 id="set-it-up"><a class="anchor" href="#set-it-up" aria-hidden="true" tabindex="-1">#</a>Set it up</h2>
+<ol>
+<li><p>Take <code>server.mjs</code> from <code>resources\server</code> in ResearchBase&#39;s folder, or the same file from the release&#39;s page, or build it on any computer with this repository (<code>packages/server/dist/server.mjs</code>), and copy it to the one that is to run it. One taken from the release&#39;s page is checked by its line in the release&#39;s <code>SHA256SUMS.txt</code> (<code>sha256sum server.mjs</code>, or <code>Get-FileHash server.mjs</code> in PowerShell); from 1.0.0-rc.7 on, the signed list of the updater covers the application&#39;s packages only, not this file. The copy in ResearchBase&#39;s folder came with the package that the updater or your system checked:</p>
+<pre><code class="language-powershell">npm install
+npm run build -w @researchbase/server
+</code></pre>
+</li>
+<li><p>Register a desktop application at the provider people sign in with (OpenID Connect). Its redirect address is <code>http://127.0.0.1/callback</code>, with any port. You get an issuer and a client ID.</p>
+</li>
+<li><p>Choose a folder that <strong>only the server&#39;s account can read</strong>. On Windows the server cannot check this.</p>
+</li>
+<li><p>Give the server its settings as environment variables:</p>
+<div class="table"><table><thead><tr><th scope="col">Name</th><th scope="col">What it is</th></tr></thead><tbody><tr><td><code>RB_SERVER_DATA</code></td><td>The folder for database, files and signing key. Required</td></tr>
+<tr><td><code>RB_SERVER_PUBLIC_ORIGIN</code></td><td>The address desktops use, such as <code>https://rb.example.org</code>. Sign-ins are bound to it</td></tr>
+<tr><td><code>RB_SERVER_OIDC_ISSUER</code>, <code>RB_SERVER_OIDC_CLIENT_ID</code></td><td>The sign-in provider</td></tr>
+<tr><td><code>RB_WORKSPACE_CREATORS</code></td><td>Emails, separated by commas, of those who may create groups; <code>*</code> for anyone who can sign in</td></tr>
+<tr><td><code>RB_SERVER_LEDGER</code></td><td>The file of the access ledger. Put it on another disk than the database</td></tr>
+<tr><td><code>RB_SERVER_PROXY</code></td><td><code>1</code> when a web server on the same computer passes every request on, as below</td></tr>
+<tr><td><code>RB_SERVER_PORT</code></td><td>Default 8787</td></tr>
+<tr><td><code>RB_STORAGE_QUOTA_BYTES</code></td><td>All files together, default 9 GB</td></tr></tbody></table></div>
+<p>Files can also be kept in SharePoint (<a href="microsoft.html">MICROSOFT_SETUP.md</a>), or in the group&#39;s own shared storage, as <a href="#files-in-the-groups-shared-storage">below</a>.</p>
+</li>
+<li><p>The server listens on its own computer only (<code>127.0.0.1</code>). Put a web server with a certificate in front of it. With <a href="https://caddyserver.com">Caddy</a> this is the whole <code>Caddyfile</code>:</p>
+<pre><code>rb.example.org {
+    reverse_proxy 127.0.0.1:8787
+}
+</code></pre>
+<p>Set <code>RB_SERVER_PROXY=1</code> then. Otherwise all members count as one address, and a few failed sign-ins lock everyone out for ten minutes. Do not set it without such a web server. The web server must itself write the address it sees as the last entry of <code>x-forwarded-for</code>, as Caddy does. One that passes on what a client wrote there would let anyone choose an address. With a tunnel or a second proxy in front, all members again count as one address.</p>
+</li>
+<li><p>Open <code>https://rb.example.org/v1/health</code>. It answers <code>&quot;ok&quot;: true</code>. Then create the group in ResearchBase with this address.</p>
+</li>
+</ol>
+<p><strong>A service on Linux.</strong> <code>/etc/systemd/system/researchbase.service</code>, with the settings in <code>/etc/researchbase.env</code>, one <code>NAME=value</code> in a line:</p>
+<pre><code class="language-ini">[Unit]
+Description=ResearchBase group server
+After=network-online.target
+
+[Service]
+User=researchbase
+EnvironmentFile=/etc/researchbase.env
+ExecStart=/usr/bin/node /opt/researchbase/server.mjs
+Restart=on-failure
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
+</code></pre>
+<p><strong>On Windows,</strong> make a task in Task Scheduler that starts <code>node server.mjs</code> at system start, under an account of its own, with the settings as that account&#39;s environment variables.</p>
+<h2 id="files-in-the-groups-shared-storage"><a class="anchor" href="#files-in-the-groups-shared-storage" aria-hidden="true" tabindex="-1">#</a>Files in the group&#39;s shared storage</h2>
+<p>The server can keep the group&#39;s files in a folder that the group already shares: Google Drive for desktop, OneDrive, Dropbox, a SharePoint library synchronized to this computer, or a network folder. The provider&#39;s own application does the copying, so no account or key of the provider is needed. The database, the signing key and the access ledger stay on the server&#39;s computer: only the files go to the folder, never a database.</p>
+<ol>
+<li><p>Make the key the files are encrypted with, outside the shared folder, and keep a copy in a safe place:</p>
+<pre><code class="language-powershell">node server.mjs backup-key D:\researchbase-server\files.key
+</code></pre>
+<p><strong>Without this key the files cannot be read again.</strong></p>
+</li>
+<li><p>Set both, for the server and for its commands:</p>
+<div class="table"><table><thead><tr><th scope="col">Name</th><th scope="col">What it is</th></tr></thead><tbody><tr><td><code>RB_FILES_FOLDER</code></td><td>The shared folder, as a whole path of at most 79 characters, such as <code>G:\My Drive\Lab server files</code></td></tr>
+<tr><td><code>RB_FILES_KEY_FILE</code></td><td>The key from step 1</td></tr></tbody></table></div>
+<p>ResearchBase&#39;s window writes these lines for you: <em>Groups</em>, <em>Run a server</em>, <em>Files in our shared storage</em>.</p>
+</li>
+<li><p><strong>A new server</strong> can be started now. It marks the empty folder as its own. <strong>A server that has files already</strong> is stopped first; <code>node server.mjs move-files to-shared-folder</code> copies them, each read back. The way back is <code>move-files to-folder</code>.</p>
+</li>
+</ol>
+<p>What the folder holds: one subfolder per upload, and files named like <code>p3k7….rbo</code>. Neither a name nor the bytes show a title, a paper or whose it is. The provider&#39;s own files (<code>desktop.ini</code>, <code>.DS_Store</code>, conflict copies such as <code>name (1).rbo</code>) are left alone and are not read as the server&#39;s. <strong>Use a folder of its own</strong>, set to be kept on this computer (OneDrive: <em>Always keep on this device</em>; Google Drive: <em>Mirror files</em>; Dropbox: <em>Available offline</em>), and let the provider finish fetching it before the server starts: a file the provider has to fetch first holds that request until it arrives. The server refuses a folder that holds files with names like its own, a folder inside its data folder or holding it, a key inside the shared folder, and a folder whose path is too long for the names below it.</p>
+<p><strong>What this choice does not do.</strong> Tell the group before choosing it:</p>
+<ul>
+<li>A file is in the group&#39;s storage only <strong>once the provider&#39;s application has uploaded it</strong>. Until then it is only on the server&#39;s computer. While that application is paused, signed out or out of space, nothing is uploaded, and nothing tells the server.</li>
+<li><strong>Anyone who may change the shared folder can delete the server&#39;s files.</strong> The ways back are then the provider&#39;s recycle bin, a backup of the server, or a member who still has the file sharing it again. The encryption stops them reading the files, not deleting them.</li>
+<li>The database and the key are not in the folder. If the server&#39;s computer is lost, the files in the folder can be read again only with a backup of the server, or with its database and <code>files.key</code> kept elsewhere.</li>
+</ul>
+<p><strong>When the folder is away</strong> (a drive not connected, a placeholder the provider cannot fetch, a file in use), the server starts all the same. Sharing or fetching a file then fails with <em>the server is busy</em>, and no file is marked as lost. A folder that is there but holds nothing of the server&#39;s (a share not mounted, a provider still fetching, a folder made again) counts as away too. The folder is tried again at every request. Only a server that has never used its folder refuses to start without it.</p>
+<p>Real providers were not tried here. The tests imitate what they put in a folder and how their placeholders fail.</p>
+<h2 id="back-it-up"><a class="anchor" href="#back-it-up" aria-hidden="true" tabindex="-1">#</a>Back it up</h2>
+<pre><code class="language-powershell">node server.mjs backup-key D:\keys\backup.key
+node server.mjs backup E:\backups --key D:\keys\backup.key
+</code></pre>
+<ul>
+<li>The server may be running. Each backup is read back before it gets its name.</li>
+<li>Run the second line every day, for example as a scheduled task. Nobody is warned when it fails, so look now and then. Old backups are not removed.</li>
+<li>Keep three things apart from the backups: the backup key, the signing key (<code>server-key.json</code> in the data folder) and the access ledger.</li>
+</ul>
+<h2 id="restore"><a class="anchor" href="#restore" aria-hidden="true" tabindex="-1">#</a>Restore</h2>
+<pre><code class="language-powershell">node server.mjs restore E:\backups\BACKUP.rbbackup --key D:\keys\backup.key --into D:\researchbase-new --ledger F:\access-ledger.json --server-key D:\keys\server-key.json
+</code></pre>
+<ul>
+<li>It builds a new folder and changes neither the backup nor the old one. Set <code>RB_SERVER_DATA</code> to it, and never start the old server again.</li>
+<li>The access ledger must be the newest one, the ledger of the server that ran last, not an earlier copy. The ledger records what was taken away, such as access; the backup does not show what was taken away after it was made, so with an older ledger that comes back. The restore writes a new ledger into the new data folder and says so; if <code>RB_SERVER_LEDGER</code> is set, move the new ledger to that place, and the old one away, before the server starts.</li>
+<li>Everyone signs in again. Computers send once more what the backup did not have.</li>
+<li>Give <code>--server-key</code> with the old <code>server-key.json</code>. With <code>--new-server-key</code> instead, members who joined with their computer&#39;s own key cannot come back, owners included: their keys belong to the old server key. The command says so. One person then becomes owner again with <code>RB_OWNER_RECOVERY</code>, as in <a href="cloudflare.html#when-no-owner-can-sign-in-any-more">CLOUDFLARE_SETUP.md</a>, and invites everyone again.</li>
+<li>A file that was shared after the backup, also with one more project, has to be shared there again.</li>
+</ul>
+<h2 id="upgrade"><a class="anchor" href="#upgrade" aria-hidden="true" tabindex="-1">#</a>Upgrade</h2>
+<p>Make a backup, stop the server, replace <code>server.mjs</code>, and start it. It brings its database up to date by itself. An older version does not start on it afterwards: to go back, restore the backup with the older version.</p>
+<h2 id="move-to-cloudflare"><a class="anchor" href="#move-to-cloudflare" aria-hidden="true" tabindex="-1">#</a>Move to Cloudflare</h2>
+<p>See <a href="cloudflare.html#move-a-group">CLOUDFLARE_SETUP.md</a>.</p>
+
+      </div>
+      
+      <p class="source small muted">This page is made from <a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/SELF_HOSTING.md">docs/SELF_HOSTING.md</a> on GitHub.</p>
+      <nav class="pager" aria-label="Previous and next">
+        <a class="prev" href="microsoft.html"><span class="muted small">Previous</span>Microsoft sign-in and storage</a>
+        <a class="next" href="cloudflare.html"><span class="muted small">Next</span>A server at Cloudflare</a>
+      </nav>
+    </article>
+  </div>
+</main>
+<footer class="foot">
+  <div class="wrap cols">
+    <div><p class="brand"><img src="../favicon.svg?v=3bd31f27ac" width="22" height="22" alt=""> ResearchBase</p><p class="muted">A research library for your own computer, and a shared workspace for research groups. Free and open source under the <a href="https://github.com/Gursimran15/ResearchBase/blob/main/LICENSE">Apache License 2.0</a>.</p></div>
+    <div><h2>Product</h2><ul><li><a href="../index.html#download">Download</a></li><li><a href="../tutorials.html">Tutorials</a></li><li><a href="../docs/changelog.html">Release notes</a></li><li><a href="../docs/release-status.html">What was tested</a></li></ul></div>
+    <div><h2>Documentation</h2><ul><li><a href="../docs/quickstart.html">Quick start</a></li><li><a href="../docs/install.html">Install and update</a></li><li><a href="../docs/guide.html">User guide</a></li><li><a href="../docs/shared-folder-groups.html">Research groups</a></li></ul></div>
+    <div><h2>Project</h2><ul><li><a href="https://github.com/Gursimran15/ResearchBase">Source on GitHub</a></li><li><a href="https://github.com/Gursimran15/ResearchBase/issues/new">Report a problem</a></li><li><a href="../docs/security.html">Security</a></li><li><a href="../docs/privacy.html">Privacy</a></li></ul></div>
+  </div>
+  <div class="wrap fine"><p>Version 1.0.0-rc.7. This site sets no cookies and has no analytics; GitHub serves it, under <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</a>. Inspired by <a href="https://github.com/HongyuHe/Paperbraid">Paperbraid</a> and <a href="https://scholaris.study/">Scholaris</a>; no code or assets are copied from either.</p></div>
+</footer>
+</body>
+</html>

@@ -109,15 +109,15 @@ async function body(d: Director): Promise<void> {
   const p = me.page;
 
   d.chapter('Turning it on');
-  await d.say('These papers are in the group’s project, without their PDFs. Some of them I read through my university’s licence. A licence like that usually lets me share a copy with other authorized users for research, but not pass it on beyond them.');
+  await d.say('These papers are in the group’s project, without their PDFs. I read some of them through my university’s licence. A licence like that usually lets me share a copy with other authorized users for research, but not pass it on beyond them.');
   await me.click(p.getByRole('button', { name: 'PDF sharing…' }), { settle: 900 });
   const sharing = p.getByRole('dialog', { name: `PDF sharing in ${PROJECT}` });
-  await d.say('In the project’s PDF sharing, its owner or an administrator can turn on Internal Research Group Reading. It is off until they do.', {
+  await d.say('In the project’s PDF sharing, its owner or an administrator can turn on Internal Research Group Reading. It stays off until they do.', {
     during: () => me.highlight(sharing.getByRole('heading', { name: 'Internal Research Group Reading' })),
   });
   await me.highlight(null);
   await me.click(sharing.getByRole('button', { name: 'Turn it on…' }), { settle: 800 });
-  await d.say('Turn it on only if everyone you let into this project is an authorized user under those licences. ResearchBase cannot read a licence: this rests on you, and the group’s record keeps who turned it on.', {
+  await d.say('Only turn it on if everyone you let into this project is an authorized user under those licences. ResearchBase can’t read a licence, so this rests on you, and the group’s record keeps who turned it on.', {
     during: () => me.highlight(sharing.getByText(/ResearchBase cannot read a licence/)),
   });
   await me.highlight(null);
@@ -125,7 +125,7 @@ async function body(d: Director): Promise<void> {
   await expect(sharing.getByText('Internal Research Group Reading is on.')).toBeVisible({ timeout: 30_000 });
 
   d.chapter('Sharing several PDFs at once');
-  await d.say('Below, the papers here without a PDF in the group. I share theirs in one go.', {
+  await d.say('Below are the papers here without a PDF in the group. I’ll share theirs in one go.', {
     during: () => me.highlight(sharing.getByRole('heading', { name: 'Papers here without a PDF in the group' })),
   });
   await me.highlight(null);
@@ -133,24 +133,24 @@ async function body(d: Director): Promise<void> {
   await me.click(start, { settle: 1200 });
   const batch = p.getByRole('dialog', { name: `Share PDFs with ${PROJECT}` });
   await expect(batch).toBeVisible({ timeout: 30_000 });
-  await d.say('One reason for all of them. A paper whose reason differs gets its own, in its row.', {
+  await d.say('I give one reason for all of them. A paper with a different reason gets its own, in its row.', {
     during: () => batch.getByRole('combobox', { name: 'Why may these files be passed on?' }).selectOption('institutional-licence'),
   });
   const boxes = batch.getByRole('checkbox', { name: /published, accepted or a preprint/ });
-  await d.say('Nobody has confirmed these papers’ status yet, so I am asked, paper by paper: work under review, or unpublished, would need my institution’s approval.', {
+  await d.say('Nobody has confirmed these papers’ status yet, so I’m asked, paper by paper, because work under review, or unpublished, would need my institution’s approval.', {
     during: async () => { for (let i = 0; i < (await boxes.count()); i++) await me.click(boxes.nth(i), { settle: 250 }); },
   });
   await me.click(batch.getByRole('checkbox', { name: new RegExp(`passing these files on to the members of ${PROJECT} is permitted`) }), { settle: 300 });
-  await d.say('And one confirmation, once for all of them, that the project’s members are authorized users under my institution’s licence.', {
+  await d.say('And I confirm once, for all of them, that the project’s members are authorized users under my institution’s licence.', {
     during: () => me.click(batch.getByRole('checkbox', { name: /authorized user under my institution’s licence/ }), { settle: 300 }),
   });
-  await d.say('Remember my preference means that PDFs of papers I add to this project later are shared the same way. If the project’s members change, I am asked again.', {
+  await d.say('Remember my preference means that PDFs of papers I add to this project later are shared the same way. If the project’s members change, I’m asked again.', {
     during: () => me.click(batch.getByRole('checkbox', { name: /Remember my preference for this project/ }), { settle: 300 }),
   });
   await me.click(batch.getByRole('button', { name: /^Share \d+ PDFs?$/ }), { settle: 2500 });
   const report = p.getByRole('dialog', { name: `PDFs shared with ${PROJECT}` });
   await expect(report.getByRole('status')).toContainText('shared', { timeout: 60_000 });
-  await d.say('The report says what was shared, what was skipped and why, and what failed, with its error. A publisher’s restriction is never overridden: such a paper stays a link.', {
+  await d.say('The report shows what was shared, what was skipped and why, and what failed, with its error. A publisher’s restriction is never overridden, so a paper like that stays a link.', {
     during: () => me.highlight(report.getByRole('status')),
   });
   await me.highlight(null);
@@ -167,12 +167,12 @@ async function body(d: Director): Promise<void> {
   const his = rp.getByRole('dialog', { name: /^Files of/ });
   const note = his.getByText('For internal reading in the project only: it is read in ResearchBase, not saved or printed outside it.').first();
   await expect(note).toBeVisible({ timeout: 30_000 });
-  await d.say(`On ${MEMBER}’s computer, the file says it is for internal reading in this project. There is no Save a copy for it.`, { during: () => robin.highlight(note) });
+  await d.say(`On ${MEMBER}’s computer, the file says it’s for internal reading in this project, and there’s no Save a copy for it.`, { during: () => robin.highlight(note) });
   await robin.highlight(null);
   sync!.setOffline('robin', true);
-  await d.say('It opens here, also offline once it is kept on this computer, like any of the group’s files.', {
+  await d.say('It opens here, and offline too, once it’s kept on this computer, like any of the group’s files.', {
     during: () => robin.click(his.getByRole('button', { name: /^(Download and read|Read) / }).first(), { settle: 2500 }),
   });
   sync!.setOffline('robin', false);
-  await d.say('If the owner turns the option off, such files are no longer opened in the project. Everything else about sharing stays as it was.');
+  await d.say('If the owner turns the option off, files like this are no longer opened in the project. Everything else about sharing stays as it was.');
 }

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; media-src 'self' https://github.com/Gursimran15/ResearchBase/releases/download/ https://release-assets.githubusercontent.com https://objects.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>A server at Cloudflare · ResearchBase documentation</title>
+<meta name="description" content="This puts the group server on Cloudflare Workers, with its records in D1 and its files in R2. A group's own computer can do the same: SELF_HOSTING.md . A group…">
+<link rel="icon" href="../favicon.ico?v=5c328fce73" sizes="16x16 32x32 48x48">
+<link rel="icon" href="../favicon.svg?v=3bd31f27ac" type="image/svg+xml">
+<link rel="icon" href="../favicon-16.png?v=9a8f88e04c" type="image/png" sizes="16x16">
+<link rel="icon" href="../favicon-32.png?v=77f59add1e" type="image/png" sizes="32x32">
+<link rel="icon" href="../favicon-48.png?v=233d046c11" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png?v=50d15d5399" sizes="180x180">
+<link rel="stylesheet" href="../style.css?v=bd68e82758">
+<script src="../docs/search-index.js" defer></script>
+<script src="../site.js?v=1aabb58711" defer></script>
+</head>
+<body data-version="1.0.0-rc.7" data-release="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../index.html"><img src="../favicon.svg?v=3bd31f27ac" width="28" height="28" alt=""> ResearchBase</a>
+    <nav aria-label="Site">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#groups">Groups</a>
+      <a href="../tutorials.html">Tutorials</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://github.com/Gursimran15/ResearchBase" class="gh">GitHub</a>
+    </nav>
+    <a class="button small" href="../index.html#download">Download</a>
+  </div>
+</header>
+<main id="main">
+
+  <div class="wrap docs">
+    <button class="docnav-toggle" type="button" aria-expanded="false" aria-controls="docnav" hidden>Contents</button>
+    <div id="docnav"><nav class="docnav" aria-label="Documentation">
+      <form class="search" role="search" hidden><label for="q" class="vh">Search the documentation</label><input id="q" name="q" type="search" placeholder="Search the documentation" autocomplete="off"></form>
+      <p class="group">Get started</p><ul><li><a href="quickstart.html">Quick start</a></li><li><a href="install.html">Install and update</a></li><li><a href="release-status.html">What this release was tested on</a></li><li><a href="changelog.html">Release notes</a></li></ul>
+      <p class="group">Use ResearchBase</p><ul><li><a href="guide.html">User guide</a></li><li><a href="zotero.html">Zotero</a></li><li><a href="backups.html">Backups and recovery</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul>
+      <p class="group">Research groups</p><ul><li><a href="shared-folder-groups.html">A group in a shared folder</a></li><li><a href="group-admin.html">Running a group on a server</a></li><li><a href="microsoft.html">Microsoft sign-in and storage</a></li></ul>
+      <p class="group">Host a group server</p><ul><li><a href="self-hosting.html">A server of your own</a></li><li><a href="cloudflare.html" aria-current="page">A server at Cloudflare</a></li></ul>
+      <p class="group">Privacy and security</p><ul><li><a href="privacy.html">Privacy</a></li><li><a href="security.html">Security</a></li></ul>
+      <p class="group">Developers</p><ul><li><a href="development.html">Building and testing</a></li><li><a href="portable-format.html">The portable library format</a></li><li><a href="dependencies.html">Dependencies</a></li></ul>
+    </nav></div>
+    <article class="doc">
+      <p class="crumb muted small">Host a group server</p>
+      <h1>A server at Cloudflare</h1>
+      <details class="onpage"><summary>On this page</summary><ul><li><a href="#what-it-costs">What it costs</a></li><li><a href="#two-ways-to-set-it-up">Two ways to set it up</a></li><li><a href="#set-it-up-with-researchbase">Set it up with ResearchBase</a></li><li><a href="#set-it-up-by-hand-with-a-sign-in-provider">Set it up by hand, with a sign-in provider</a></li><li><a href="#settings">Settings</a></li><li><a href="#commands-in-the-rest-of-this-guide">Commands in the rest of this guide</a></li><li><a href="#back-it-up">Back it up</a></li><li><a href="#if-something-went-wrong">If something went wrong</a></li><li><a href="#move-a-group">Move a group</a></li><li><a href="#check-at-the-first-use">Check at the first use</a></li></ul></details>
+      <div class="prose">
+<p>This puts the group server on Cloudflare Workers, with its records in D1 and its files in R2. A group&#39;s own computer can do the same: <a href="self-hosting.html">SELF_HOSTING.md</a>. A group can move between the two.</p>
+<blockquote>
+<p><strong>Not tried on Cloudflare yet.</strong> The server was run in Cloudflare&#39;s own runtime on one computer, with emulated D1 and R2. Nobody has deployed it, because only the owner of an account can. Commands and figures come from Cloudflare&#39;s documentation, read on 2026-12-19, and may have changed. <a href="#check-at-the-first-use">What to check first</a> is at the end.</p>
+</blockquote>
+<h2 id="what-it-costs"><a class="anchor" href="#what-it-costs" aria-hidden="true" tabindex="-1">#</a>What it costs</h2>
+<div class="table"><table><thead><tr><th scope="col">Service</th><th scope="col">Free</th><th scope="col">Beyond it</th></tr></thead><tbody><tr><td>Workers</td><td>100,000 requests a day, 10 ms of processor time each</td><td>Requests fail until the next day. No charge</td></tr>
+<tr><td>D1</td><td>5 million rows read and 100,000 rows written a day, 500 MB</td><td>Queries fail until the next day. No charge</td></tr>
+<tr><td>R2</td><td>10 GB, 1 million writes and 10 million reads a month</td><td><strong>Charged:</strong> $0.015 per GB a month ($0.0185 for new accounts from 2027), $4.50 per million writes, $0.36 per million reads</td></tr></tbody></table></div>
+<ul>
+<li><strong>Only R2 can cost money.</strong> The server stops taking files at <code>RB_STORAGE_QUOTA_BYTES</code>, 9 GB unless you set another limit, and warns from 70 %. It does not count reads and writes of R2. The free plan&#39;s limit on requests bounds them: an ordinary group stays far below the free amount, but a member who sent requests all day for a month could cause a charge of some $20. Set a budget alert at Cloudflare too. It tells you; it does not stop anything.</li>
+<li><strong>Files.</strong> 10 GB hold about 5,000 PDFs of 2 MB. 50 GB cost about $0.60 a month.</li>
+<li><strong>Records.</strong> A new paper writes about 20 rows, so some 5,000 papers can be added in a day. A computer that asks whether there is anything new reads about 20 rows. Sharing a file reads about 200 rows, and about three more for every paper that was ever deleted; with 500 deleted papers that is some 1,800.</li>
+<li><strong>Going back in time and moving a group write every record anew.</strong> In a trial with 2,500 records and 5,000 shared files the repair after going back wrote 7,200 rows, about three for each record. Filling a new server wrote 71,000, about four for each row that was copied: three rows for each file, and the records with their earlier states. The free plan allows 100,000 a day. If it is not enough, the server answers <code>not-ready</code>, or <code>fill-hosted</code> breaks off. Wait for the next day (UTC) and do the same again, or take Workers Paid for that month.</li>
+<li><strong>Workers Paid</strong> ($5 a month) is needed only if the server runs into the limits above. It allows much more processor time.</li>
+<li>Free allowances can change. Local work goes on without the server in any case.</li>
+</ul>
+<h2 id="two-ways-to-set-it-up"><a class="anchor" href="#two-ways-to-set-it-up" aria-hidden="true" tabindex="-1">#</a>Two ways to set it up</h2>
+<ul>
+<li><strong>With ResearchBase&#39;s wizard</strong> (recommended, <a href="#set-it-up-with-researchbase">below</a>). No sign-in provider and no repository are needed. Members join with an invitation link, without an account anywhere. ResearchBase prepares a folder; you run one script in it once.</li>
+<li><strong>By hand, with a sign-in provider</strong> your members already have, such as your institution&#39;s (<a href="#set-it-up-by-hand-with-a-sign-in-provider">below</a>). This needs the repository.</li>
+</ul>
+<h2 id="set-it-up-with-researchbase"><a class="anchor" href="#set-it-up-with-researchbase" aria-hidden="true" tabindex="-1">#</a>Set it up with ResearchBase</h2>
+<h3 id="what-you-need"><a class="anchor" href="#what-you-need" aria-hidden="true" tabindex="-1">#</a>What you need</h3>
+<ul>
+<li><strong>A Cloudflare account</strong>, which you make yourself at <a href="https://dash.cloudflare.com/sign-up">dash.cloudflare.com</a>. ResearchBase never makes one, never signs in there and never sees your password.</li>
+<li><strong>R2 switched on</strong> in that account (<em>R2 Object Storage</em> in the dashboard). Cloudflare may ask for a payment method first, also for the free amount.</li>
+<li><strong>A <code>workers.dev</code> name</strong> for the account, the middle part of the server&#39;s address. If the account has none yet, the script&#39;s first deployment stops with Cloudflare&#39;s link for choosing one (<a href="#when-the-script-stops">below</a>); choose it there and run the script again.</li>
+<li><strong>Node.js 22.13 or later</strong> from <a href="https://nodejs.org">nodejs.org</a>, installed with its default choices.</li>
+<li><strong>ResearchBase</strong> on the computer you use. Its installation brings the server (<code>resources\server</code> in its folder).</li>
+</ul>
+<h3 id="prepare-the-folder"><a class="anchor" href="#prepare-the-folder" aria-hidden="true" tabindex="-1">#</a>Prepare the folder</h3>
+<ol>
+<li><p>In ResearchBase: <em>Sync and storage › Create a group on a server › No, I want to run one</em>. <em>At Cloudflare, prepared by ResearchBase</em> is chosen.</p>
+</li>
+<li><p>Give the server a name: 3 to 41 lower-case letters, digits or dashes, starting with a letter, such as <code>reading-group</code>. It becomes part of the address, <code>https://reading-group.&lt;your workers.dev name&gt;.workers.dev</code>. The database is called the same, and the bucket that name with <code>-files</code>.</p>
+</li>
+<li><p>Leave the storage at 9 GB, under the 10 GB that R2 keeps without charge, unless you mean to pay for more.</p>
+</li>
+<li><p>Choose <em>Choose a folder and prepare…</em>, and a folder that no cloud service synchronises, outside your library and outside any Git project, such as <code>D:\Servers</code>. A folder <code>reading-group</code> is made inside it. It holds:</p>
+<div class="table"><table><thead><tr><th scope="col">File</th><th scope="col">What it is</th></tr></thead><tbody><tr><td><code>server-key.json</code></td><td>The server&#39;s signing key. <strong>Keep a copy apart from this computer.</strong> With another key every member must join again, so never prepare a new folder for a server that is already at Cloudflare</td></tr>
+<tr><td><code>operator.token</code></td><td>Reads everything on the server, for backups and moves. Keep it like the key; never send it</td></tr>
+<tr><td><code>creator-code.sha256</code></td><td>Only the hash of the creator&#39;s code. The code itself stays in ResearchBase on this computer until your group exists</td></tr>
+<tr><td><code>settings.json</code></td><td>The name and the limit. Never change it: the script refuses what it did not expect. Before the first run, prepare the folder again instead; after it, put back your copy</td></tr>
+<tr><td><code>deploy.mjs</code>, <code>package.json</code>, <code>package-lock.json</code></td><td>The script, and the one exact version of Cloudflare&#39;s program <code>wrangler</code> it installs</td></tr>
+<tr><td><code>server\</code></td><td>The server from your installation, with its version and its licences</td></tr>
+<tr><td><code>README.txt</code></td><td>These steps, short</td></tr>
+<tr><td><code>.gitignore</code></td><td>Keeps the folder out of Git</td></tr></tbody></table></div>
+</li>
+</ol>
+<h3 id="run-the-script"><a class="anchor" href="#run-the-script" aria-hidden="true" tabindex="-1">#</a>Run the script</h3>
+<ol start="5">
+<li><p>Open a terminal in the folder:</p>
+<ul>
+<li><strong>Windows:</strong> in File Explorer, right-click <code>reading-group</code> › <em>Open in Terminal</em>.</li>
+<li><strong>macOS:</strong> in Finder, right-click the folder, then <em>New Terminal at Folder</em> under <em>Services</em>.</li>
+<li><strong>Linux:</strong> in your file manager, right-click the folder › <em>Open in Terminal</em>.</li>
+</ul>
+<p>Or paste the two lines ResearchBase shows into PowerShell or your terminal. They are made for the system ResearchBase runs on.</p>
+</li>
+<li><p>Type:</p>
+<pre><code class="language-powershell">node deploy.mjs
+</code></pre>
+<p>It says each step as it goes:</p>
+<ol>
+<li>It installs wrangler at the version in <code>package-lock.json</code>, into the folder&#39;s <code>node_modules</code> only.</li>
+<li>Your browser opens Cloudflare&#39;s own page. Sign in there and allow wrangler. The terminal goes on by itself.</li>
+<li>It creates the database and the bucket, or finds them if a run before created them.</li>
+<li>It deploys once to learn the address.</li>
+<li>It stores the server&#39;s key, the operator&#39;s token and the creator&#39;s code&#39;s hash as secrets of the server, through standard input.</li>
+<li>It deploys again with the address, and asks the server whether it is ready.</li>
+</ol>
+</li>
+<li><p>At its end it shows the address, such as <code>https://reading-group.example.workers.dev</code>. Copy it.</p>
+</li>
+</ol>
+<p>Running the script again is safe: what exists is kept in <code>deploy-state.json</code>, nothing is made twice, and no key changes. Before it makes anything, it asks Cloudflare whether a server of that name already runs in the account with its own key. If one does, it stops and changes nothing: another folder&#39;s key would shut that group&#39;s members out. ResearchBase also refuses to prepare a second folder for a name it already prepared on this computer.</p>
+<h3 id="create-the-group"><a class="anchor" href="#create-the-group" aria-hidden="true" tabindex="-1">#</a>Create the group</h3>
+<ol start="8">
+<li>Back in ResearchBase, paste the address, give the group a name and your own name as the group will see it, and choose <em>Create the group</em>. ResearchBase signs in with this computer&#39;s key and the creator&#39;s code it kept, creates the group with you as its owner, and forgets the code.</li>
+<li>Invite the first member: the group&#39;s <em>Members › Make an invitation</em>. Send the link. When they join, they read you the check code their screen shows, by phone or in person, and you type it to approve them.</li>
+<li><strong>Make a second owner</strong> as soon as one member is approved. Your key is on this computer only. If it is lost and nobody else is an owner, only you as the server&#39;s administrator can make a new owner (<a href="#when-no-owner-can-sign-in-any-more">below</a>).</li>
+<li>Put a copy of the whole folder, with <code>server-key.json</code> and <code>operator.token</code>, somewhere safe apart from this computer, such as a USB stick in a drawer. Keep the folder itself here for upgrades; you may delete its <code>node_modules</code>. Later runs of the script do not need the key files, but <a href="#back-it-up">backups</a> need <code>operator.token</code> in the folder.</li>
+</ol>
+<h3 id="when-the-script-stops"><a class="anchor" href="#when-the-script-stops" aria-hidden="true" tabindex="-1">#</a>When the script stops</h3>
+<p>It says what failed and that running it again goes on from there. The usual reasons:</p>
+<div class="table"><table><thead><tr><th scope="col">What it says</th><th scope="col">What to do</th></tr></thead><tbody><tr><td><code>npm, which comes with Node.js, was not found</code></td><td>Install Node.js from nodejs.org with its default choices, open a new terminal, and run it again</td></tr>
+<tr><td><code>Installing wrangler did not work</code></td><td>No internet, or a proxy that blocks <code>registry.npmjs.org</code>. Check the connection and run it again</td></tr>
+<tr><td><code>Signing in to Cloudflare did not work</code></td><td>The browser page was closed or refused. Run it again and allow wrangler there</td></tr>
+<tr><td><code>The first deployment … did not work</code>, with a link to <code>…/workers/onboarding</code></td><td>The account has no <code>workers.dev</code> name yet. Open the link, choose a name, run it again</td></tr>
+<tr><td><code>Listing your buckets did not work</code> or <code>Creating the bucket did not work</code>, with Cloudflare&#39;s words below</td><td>Most often R2 is not switched on. Switch it on in the dashboard (<em>R2 Object Storage</em>), then run it again</td></tr>
+<tr><td><code>Listing your databases did not work</code>, with Cloudflare&#39;s words below</td><td>Read Cloudflare&#39;s words; most often the sign-in has expired. Run it again</td></tr>
+<tr><td><code>A server named &quot;…&quot; already runs in this Cloudflare account, with its own key</code></td><td>Nothing was changed. Run the script in the folder that put that server there, or put back your copy of it. If it is another server, prepare a folder with another name. If its folder is lost with every copy, see <a href="#the-folder-or-its-key-is-lost">below</a></td></tr>
+<tr><td><code>Asking Cloudflare whether a server named &quot;…&quot; already exists did not work</code></td><td>Read Cloudflare&#39;s words below it; most often the connection or the sign-in. Run it again</td></tr>
+<tr><td><code>settings.json: …</code>, <code>… is missing</code> or <code>… is not the server’s key</code>, before the server is at Cloudflare</td><td>A file of the folder was changed. Forget the prepared server in ResearchBase and prepare a new folder</td></tr>
+<tr><td>The same, with <code>This server is already at Cloudflare: put back the copy</code></td><td>Put back the copy of the folder you kept. Do not prepare a new folder: see <a href="#the-folder-or-its-key-is-lost">below</a></td></tr>
+<tr><td><code>deploy-state.json is not as this script wrote it</code></td><td>Put back your copy of the folder. Do not delete the file: the script would then take its own server for another one</td></tr>
+<tr><td><code>did not answer that it is ready (not-ready: This group server cannot start…)</code></td><td>Wait a minute and run it again. If it stays, the reason is in the server&#39;s log: run <code>node ./node_modules/wrangler/bin/wrangler.js tail</code> in the folder, open <code>https://YOUR-ADDRESS/v1/health</code> in a browser meanwhile, and read the line <code>the server cannot start: …</code>. It names the setting; see <a href="#settings">Settings</a>. Stop the log with Ctrl+C</td></tr></tbody></table></div>
+<h3 id="if-the-creators-code-was-used-by-another-computer"><a class="anchor" href="#if-the-creators-code-was-used-by-another-computer" aria-hidden="true" tabindex="-1">#</a>If the creator&#39;s code was used by another computer</h3>
+<p>Creating the group says the creator&#39;s code was <em>already used by another computer</em>. Somebody else&#39;s computer signed in with it first; only someone who had the folder or this computer could. Then:</p>
+<ol>
+<li>In Cloudflare&#39;s dashboard, delete the worker <code>reading-group</code>, the D1 database <code>reading-group</code> and the R2 bucket <code>reading-group-files</code>. Nothing of value is in them yet.</li>
+<li>In ResearchBase, forget the prepared server, prepare a new folder, and run its script.</li>
+</ol>
+<p>A new secret alone would leave the other computer&#39;s account on the server.</p>
+<h3 id="the-folder-or-its-key-is-lost"><a class="anchor" href="#the-folder-or-its-key-is-lost" aria-hidden="true" tabindex="-1">#</a>The folder or its key is lost</h3>
+<p>Cloudflare keeps the server&#39;s key, its operator&#39;s token and the hash of the creator&#39;s code as secrets of the server. Whatever happens to the folder, the group goes on working. The folder is needed for upgrades, and its <code>operator.token</code> for backups. Never prepare a new folder and run it as if the server were new: the script stops that, because a new key would shut every member out.</p>
+<div class="table"><table><thead><tr><th scope="col">What is lost</th><th scope="col">What to do</th></tr></thead><tbody><tr><td>The folder, and you kept a copy</td><td>Put the copy back, whole, with its <code>deploy-state.json</code>, and go on as before</td></tr>
+<tr><td><code>server-key.json</code>, <code>operator.token</code> or <code>creator-code.sha256</code> only, after the first run</td><td>Nothing is needed for upgrades. Put back your copies: <code>operator.token</code> for backups, <code>server-key.json</code> for moving the group to another server one day</td></tr>
+<tr><td>The folder and every copy</td><td>Adopt the server with a new folder, as below. The group keeps its key, so nobody joins again</td></tr>
+<tr><td>The server was given another folder&#39;s secrets, and members&#39; computers say it <em>did not prove that it is the one you joined</em></td><td>In the folder that first put the server there, run <code>node deploy.mjs --store-secrets</code>. It stores that folder&#39;s three secrets again</td></tr></tbody></table></div>
+<p>To adopt a server whose folder is lost with every copy:</p>
+<ol>
+<li>Nothing needs to be forgotten in ResearchBase first: a prepared server whose folder is gone no longer stands in the way of its name.</li>
+<li>Prepare a new folder with <strong>the same name</strong> and the same storage.</li>
+<li>In the new folder, run <code>node deploy.mjs --adopt</code>, and sign in to <strong>the same Cloudflare account</strong>.</li>
+<li>The script finds the server, its database and its storage by name, and changes neither its key nor its creator&#39;s code. It gives the server the new folder&#39;s operator&#39;s token, so that backups work again, and deletes the new folder&#39;s own <code>server-key.json</code> and <code>creator-code.sha256</code>, which were never the server&#39;s. From its first deployment until its last step, the server answers that it is not ready, usually for about a minute. If the script stops in between, correct what it says and run <code>node deploy.mjs --adopt</code> again soon: the group cannot work until it finishes.</li>
+<li>You may then forget the new prepared server in ResearchBase, as the script says: its creator&#39;s code is of no use, since the group exists. Keep a copy of the new folder as in step 11. The adopted folder holds no server key and never can: <code>--store-secrets</code> is refused in it.</li>
+</ol>
+<p>The old server key is still lost. Upgrades and backups work again, but moving the group to another server one day will need every member to join again.</p>
+<h3 id="upgrade-the-server"><a class="anchor" href="#upgrade-the-server" aria-hidden="true" tabindex="-1">#</a>Upgrade the server</h3>
+<p>With a newer ResearchBase: <em>Create a group on a server › No, I want to run one › At Cloudflare › Upgrade a server I prepared…</em>, and choose the folder. It gets the new server and script; its key, token and settings stay as they were. Then run <code>node deploy.mjs</code> in it again.</p>
+<h3 id="when-no-owner-can-sign-in-any-more"><a class="anchor" href="#when-no-owner-can-sign-in-any-more" aria-hidden="true" tabindex="-1">#</a>When no owner can sign in any more</h3>
+<p>If every owner&#39;s computer was lost, you as the server&#39;s administrator can make one person an owner again, once, of one group. Run these in the prepared folder, in PowerShell:</p>
+<pre><code class="language-powershell">function wrangler { node .\node_modules\wrangler\bin\wrangler.js @args }
+$S = Join-Path $env:LOCALAPPDATA &#39;Programs\ResearchBase\resources\server\server.mjs&#39;
+</code></pre>
+<p>On macOS or Linux, in a terminal, define the same two and use <code>&quot;$S&quot;</code> where the steps below say <code>$S</code>:</p>
+<pre><code class="language-sh">wrangler() { node ./node_modules/wrangler/bin/wrangler.js &quot;$@&quot;; }
+S=/Applications/ResearchBase.app/Contents/Resources/server/server.mjs   # macOS
+S=/opt/ResearchBase/resources/server/server.mjs                         # Linux, installed from the .deb
+</code></pre>
+<p>With the AppImage, unpack it first with <code>./ResearchBase-*.AppImage --appimage-extract</code>; the file is then <code>squashfs-root/resources/server/server.mjs</code>. These macOS and Linux lines follow where each package puts the server&#39;s files; nobody has run them yet.</p>
+<ol>
+<li><p>Find the group&#39;s identifier:</p>
+<pre><code class="language-powershell">wrangler d1 execute reading-group --remote --command &quot;SELECT id, name FROM workspace&quot;
+</code></pre>
+</li>
+<li><p>Make a recovery code of at least 16 characters, such as a long password from a password manager, and get its hash. <code>hash-code</code> reads the code from what you type: type it, press Enter, then Ctrl+Z and Enter on Windows, or Ctrl+D on macOS and Linux.</p>
+<pre><code class="language-powershell">node $S hash-code
+</code></pre>
+</li>
+<li><p>Store the hash, a colon and the identifier as the secret <code>RB_OWNER_RECOVERY</code>. wrangler asks for the value; paste it:</p>
+<pre><code class="language-powershell">wrangler secret put RB_OWNER_RECOVERY
+</code></pre>
+</li>
+<li><p>Give the code to the person by a way only they read, not in the same message as anything else about the group.</p>
+</li>
+<li><p>On their computer, in ResearchBase: <em>Add a group you belong to</em>, the server&#39;s address, <em>Continue</em>, <em>I have a recovery code from the server&#39;s administrator</em>, the code and their name, then <em>Become its owner</em>. They are an owner of that group at once.</p>
+</li>
+<li><p>Delete the secret afterwards. A code applies once, but a secret left set is one more thing to keep.</p>
+<pre><code class="language-powershell">wrangler secret delete RB_OWNER_RECOVERY
+</code></pre>
+</li>
+</ol>
+<h2 id="set-it-up-by-hand-with-a-sign-in-provider"><a class="anchor" href="#set-it-up-by-hand-with-a-sign-in-provider" aria-hidden="true" tabindex="-1">#</a>Set it up by hand, with a sign-in provider</h2>
+<h3 id="what-you-need-1"><a class="anchor" href="#what-you-need-1" aria-hidden="true" tabindex="-1">#</a>What you need</h3>
+<ul>
+<li>An account at Cloudflare with R2 switched on. Cloudflare may ask for a payment method for R2.</li>
+<li>A provider that people sign in with (OpenID Connect), where you register a desktop application. Its redirect address is <code>http://127.0.0.1/callback</code>, with any port. You get an issuer and a client ID.</li>
+<li>A computer with Node 22.13 or later and this repository.</li>
+</ul>
+<h3 id="steps"><a class="anchor" href="#steps" aria-hidden="true" tabindex="-1">#</a>Steps</h3>
+<p>Run these in <code>packages/server</code>. <code>npx wrangler@4</code> is Cloudflare&#39;s own program in its version 4; it asks you to sign in to your account.</p>
+<ol>
+<li><p>Build the server:</p>
+<pre><code class="language-powershell">npm install
+npm run build
+</code></pre>
+</li>
+<li><p>Make the place for records and files:</p>
+<pre><code class="language-powershell">npx wrangler@4 login
+npx wrangler@4 d1 create researchbase
+npx wrangler@4 r2 bucket create researchbase-files
+</code></pre>
+</li>
+<li><p>Copy <code>wrangler.example.jsonc</code> to <code>wrangler.jsonc</code> and fill in what is in capitals. <code>RB_SERVER_PUBLIC_ORIGIN</code> is the address desktops use, such as <code>https://researchbase.your-name.workers.dev</code>. Sign-ins are bound to it. <code>RB_WORKSPACE_CREATORS</code> names who may create groups. Keep the bucket private: do not give it a public address.</p>
+</li>
+<li><p>Make the signing key and the operator&#39;s token, and store both as secrets. <strong>Keep both files in a safe place.</strong> With another signing key every member would have to add the group again. The token reads everything on the server.</p>
+<pre><code class="language-powershell">node dist/server.mjs server-key D:\keys\server-key.json
+node dist/server.mjs backup-key D:\keys\operator.token
+Get-Content D:\keys\server-key.json | npx wrangler@4 secret put RB_SERVER_KEY
+Get-Content D:\keys\operator.token | npx wrangler@4 secret put RB_OPERATOR_TOKEN
+</code></pre>
+</li>
+<li><p>Deploy it, and open <code>https://…/v1/health</code>. It answers <code>&quot;ok&quot;: true</code>. If it answers <code>not-ready</code>, <code>npx wrangler@4 tail</code> shows the reason when you ask again.</p>
+<pre><code class="language-powershell">npx wrangler@4 deploy
+</code></pre>
+</li>
+<li><p>In ResearchBase, create the group with this address and invite the others.</p>
+</li>
+</ol>
+<h2 id="settings"><a class="anchor" href="#settings" aria-hidden="true" tabindex="-1">#</a>Settings</h2>
+<p>The wizard&#39;s script sets those it needs; set the others with wrangler (<code>--var</code> or <code>secret put</code>) only if the guide says so.</p>
+<div class="table"><table><thead><tr><th scope="col">Name</th><th scope="col">What it is</th></tr></thead><tbody><tr><td><code>RB_SERVER_PUBLIC_ORIGIN</code></td><td>The address desktops use</td></tr>
+<tr><td><code>RB_SIGN_IN</code></td><td><code>key</code> (the wizard&#39;s), <code>provider</code> (the default where an issuer is set), or <code>provider,key</code></td></tr>
+<tr><td><code>RB_CREATOR_CODE</code> (secret)</td><td>The SHA-256 of the creator&#39;s code, 64 hexadecimal characters. Only the computer that has the code may create groups</td></tr>
+<tr><td><code>RB_OWNER_RECOVERY</code> (secret)</td><td>Only for <a href="#when-no-owner-can-sign-in-any-more">recovery</a>: the SHA-256 of a recovery code, a colon, and a group&#39;s identifier</td></tr>
+<tr><td><code>RB_SERVER_OIDC_ISSUER</code>, <code>RB_SERVER_OIDC_CLIENT_ID</code></td><td>The sign-in provider, by hand only</td></tr>
+<tr><td><code>RB_WORKSPACE_CREATORS</code></td><td>By hand only: emails, separated by commas, of those who may create groups; <code>*</code> for anyone who can sign in</td></tr>
+<tr><td><code>RB_STORAGE_QUOTA_BYTES</code></td><td>All files together, default 9 GB</td></tr>
+<tr><td><code>RB_LARGEST_FILE_BYTES</code></td><td>One file, default 64 MiB, at most 95 MB (Cloudflare takes 100 MB in one request)</td></tr>
+<tr><td><code>RB_CLOSED</code></td><td><code>1</code> while the server is to answer nobody. <code>0</code> or nothing: open. With the wizard&#39;s folder: <code>node deploy.mjs --closed</code></td></tr>
+<tr><td><code>RB_RESTORED_TO</code></td><td>Only after <a href="#if-something-went-wrong">going back in time</a>. With the wizard&#39;s folder: <code>node deploy.mjs --restored-to &lt;time&gt;</code></td></tr>
+<tr><td><code>RB_SERVER_KEY</code> (secret)</td><td>The signing key</td></tr>
+<tr><td><code>RB_OPERATOR_TOKEN</code> (secret)</td><td>For backups and for moving. Without it nobody can read the server as a whole</td></tr></tbody></table></div>
+<p>A malformed <code>RB_CREATOR_CODE</code> or <code>RB_OWNER_RECOVERY</code> makes every group answer <code>not-ready</code>, until it is corrected. The answer does not say why: the reason is in the server&#39;s log (<code>wrangler tail</code>, as in <a href="#when-the-script-stops">When the script stops</a>).</p>
+<h2 id="commands-in-the-rest-of-this-guide"><a class="anchor" href="#commands-in-the-rest-of-this-guide" aria-hidden="true" tabindex="-1">#</a>Commands in the rest of this guide</h2>
+<p>They are written for the wizard&#39;s folder, in PowerShell, opened in that folder, after these two lines:</p>
+<pre><code class="language-powershell">function wrangler { node .\node_modules\wrangler\bin\wrangler.js @args }
+$S = Join-Path $env:LOCALAPPDATA &#39;Programs\ResearchBase\resources\server\server.mjs&#39;
+</code></pre>
+<p><code>node deploy.mjs</code> installs <code>node_modules</code> again if you deleted it. Set up by hand, write <code>npx wrangler@4</code> for <code>wrangler</code>, <code>dist/server.mjs</code> for <code>$S</code>, and deploy with <code>npx wrangler@4 deploy</code> after changing <code>wrangler.jsonc</code>. The database is the server&#39;s name (<code>reading-group</code>), or <code>researchbase</code> if set up by hand.</p>
+<h2 id="back-it-up"><a class="anchor" href="#back-it-up" aria-hidden="true" tabindex="-1">#</a>Back it up</h2>
+<p>Do this regularly, from a computer you trust. The backup is one encrypted file with all records and files.</p>
+<pre><code class="language-powershell">node $S backup-key D:\keys\backup.key
+node $S backup E:\backups --key D:\keys\backup.key --hosted https://YOUR-ADDRESS --token .\operator.token
+</code></pre>
+<ul>
+<li>The backup is read back before it gets its name. The server may be in use meanwhile.</li>
+<li>Beside the backups lies <code>access-ledger.json</code>, the newest list of who may do what. A restore needs it. <strong>It is not encrypted</strong> and names members and their emails.</li>
+<li>Keep the key in another place than the backups.</li>
+<li>While it runs, the command keeps an unencrypted copy of the records in the temporary folder of this computer. It removes the copy at the end. If the command was killed, the next backup removes what is older than a day.</li>
+</ul>
+<h2 id="if-something-went-wrong"><a class="anchor" href="#if-something-went-wrong" aria-hidden="true" tabindex="-1">#</a>If something went wrong</h2>
+<p><strong>The database, not the files.</strong> D1 can go back to any minute of the last 7 days (30 with Workers Paid):</p>
+<ol>
+<li>Close the server: <code>node deploy.mjs --closed</code>.</li>
+<li><code>wrangler d1 time-travel restore reading-group --timestamp=2027-01-31T08:00:00Z</code></li>
+<li>Open it, telling it the same time: <code>node deploy.mjs --restored-to 2027-01-31T08:00:00Z</code>. Write the time in UTC, with the <code>Z</code>.</li>
+<li>When the server answers, run <code>node deploy.mjs</code> with nothing after it, which takes <code>RB_RESTORED_TO</code> away. The next time you go back, name the new time.</li>
+</ol>
+<p><strong>Never change the time once the server has answered,</strong> also if it was wrong. Repairing twice would drop what members still have to send. The server refuses an earlier time for the same return. A later one it cannot tell from a new return, and would repair again. If the time was wrong, go back once more and name the right one.</p>
+<p>Do not leave out steps 1 and 3:</p>
+<ul>
+<li><strong>Closing the server protects the group.</strong> A server that is running goes on answering from the older database until somebody changes something.</li>
+<li><strong>Naming the time repairs the group.</strong> The server takes who may do what from its access ledger in R2, so that nobody who was removed comes back. It also numbers everything anew. Without that, some members&#39; computers would silently miss later changes. Everyone signs in again.</li>
+<li><strong>A server that was not told refuses to start only if it can see that the database is older.</strong> It sees that members, roles, projects or shared files changed since, and changes of records once a day and after every 200. It cannot see that only the last few records are missing, that an invitation was withdrawn, or that a sign-in was ended. Invitations and sign-ins from before would then be valid again.</li>
+</ul>
+<p>Papers and notes that members sent after that time are still on their own computers, and each is asked what to do with them. A PDF shared after that time has to be shared again; its bytes stay in R2 until a month after they were stored and are then removed, without counting towards the limit on files.</p>
+<p><strong>Everything, or the account.</strong> Restore a backup, as in the next section.</p>
+<h2 id="move-a-group"><a class="anchor" href="#move-a-group" aria-hidden="true" tabindex="-1">#</a>Move a group</h2>
+<p><strong>To a computer of the group:</strong> set <code>RB_CLOSED</code>, make a backup, and restore it there with the signing key you kept (<a href="self-hosting.html#restore">SELF_HOSTING.md</a>).</p>
+<p><strong>To Cloudflare, from a computer of the group or from another account:</strong></p>
+<ol>
+<li><p>Stop the old server, make a backup, and restore it into a new folder. Do not start a server on that folder.</p>
+</li>
+<li><p>Set up a new server as above, with the signing key of that folder, with <code>RB_CLOSED</code> set to <code>1</code>, and with the operator&#39;s token. Create D1 and R2 for it anew: do not use those of an earlier server.</p>
+</li>
+<li><p>Fill it, then deploy without <code>RB_CLOSED</code>:</p>
+<pre><code class="language-powershell">node $S fill-hosted https://YOUR-ADDRESS --token .\operator.token --from D:\restored
+</code></pre>
+</li>
+</ol>
+<p>If it breaks off, run it again. Only a closed server that nobody has signed in to is filled. Computers that a member removed are told so by the new server too.</p>
+<p>If the address changes, members add the group again under the new one. The same address can be kept only with a domain of your own.</p>
+<h2 id="check-at-the-first-use"><a class="anchor" href="#check-at-the-first-use" aria-hidden="true" tabindex="-1">#</a>Check at the first use</h2>
+<p>Please report what you see as an issue.</p>
+<ol>
+<li>The wizard&#39;s way from the start: <code>node deploy.mjs</code>, the address, creating the group, a member joining with a link and the check code. Its parts were tested against a stand-in for Cloudflare&#39;s program, not against Cloudflare.</li>
+<li>Signing in, and sharing a file of about 60 MB.</li>
+<li>The processor time of a request, in Cloudflare&#39;s dashboard. On the development computer the longest took 3 ms on average; the free plan allows 10 ms. Look at it again once the group has thousands of files and deleted papers.</li>
+<li>That the daily run appears there once a day and succeeds.</li>
+<li>A backup, and restoring it on your own computer.</li>
+<li>That a request with eight changes is not refused for too many queries. The server counts on D1 taking a batch as one query, as it does on the emulator.</li>
+<li>Whether R2 asks for a payment method, and the place where D1 and R2 keep the data. The script creates both where Cloudflare chooses. If your institution asks for a region, create them yourself in the dashboard before the first <code>node deploy.mjs</code>, in that region: the D1 database named like the server, such as <code>reading-group</code>, and the R2 bucket with <code>-files</code>, such as <code>reading-group-files</code>. The script finds them by name and uses them.</li>
+<li>Two things the script takes from wrangler 4.173.1&#39;s source, not from a run: <code>wrangler secret list</code> for a server that does not exist ends with <code>Worker &quot;&lt;name&gt;&quot; not found.</code>, and <code>wrangler secret bulk</code> changes only the secrets it is given. If the first is worded otherwise, every new folder stops at &quot;Asking Cloudflare whether a server … already exists did not work&quot;, which is safe. The second matters for adoption: after it, <code>wrangler secret list</code> must still show <code>RB_SERVER_KEY</code>.</li>
+<li>Going back in time once, before the group relies on it: add a paper, go back to before it with the steps above, and see that the server answers, that everyone signs in again, and that the paper is offered to be sent again.</li>
+</ol>
+
+      </div>
+      
+      <p class="source small muted">This page is made from <a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/CLOUDFLARE_SETUP.md">docs/CLOUDFLARE_SETUP.md</a> on GitHub.</p>
+      <nav class="pager" aria-label="Previous and next">
+        <a class="prev" href="self-hosting.html"><span class="muted small">Previous</span>A server of your own</a>
+        <a class="next" href="privacy.html"><span class="muted small">Next</span>Privacy</a>
+      </nav>
+    </article>
+  </div>
+</main>
+<footer class="foot">
+  <div class="wrap cols">
+    <div><p class="brand"><img src="../favicon.svg?v=3bd31f27ac" width="22" height="22" alt=""> ResearchBase</p><p class="muted">A research library for your own computer, and a shared workspace for research groups. Free and open source under the <a href="https://github.com/Gursimran15/ResearchBase/blob/main/LICENSE">Apache License 2.0</a>.</p></div>
+    <div><h2>Product</h2><ul><li><a href="../index.html#download">Download</a></li><li><a href="../tutorials.html">Tutorials</a></li><li><a href="../docs/changelog.html">Release notes</a></li><li><a href="../docs/release-status.html">What was tested</a></li></ul></div>
+    <div><h2>Documentation</h2><ul><li><a href="../docs/quickstart.html">Quick start</a></li><li><a href="../docs/install.html">Install and update</a></li><li><a href="../docs/guide.html">User guide</a></li><li><a href="../docs/shared-folder-groups.html">Research groups</a></li></ul></div>
+    <div><h2>Project</h2><ul><li><a href="https://github.com/Gursimran15/ResearchBase">Source on GitHub</a></li><li><a href="https://github.com/Gursimran15/ResearchBase/issues/new">Report a problem</a></li><li><a href="../docs/security.html">Security</a></li><li><a href="../docs/privacy.html">Privacy</a></li></ul></div>
+  </div>
+  <div class="wrap fine"><p>Version 1.0.0-rc.7. This site sets no cookies and has no analytics; GitHub serves it, under <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</a>. Inspired by <a href="https://github.com/HongyuHe/Paperbraid">Paperbraid</a> and <a href="https://scholaris.study/">Scholaris</a>; no code or assets are copied from either.</p></div>
+</footer>
+</body>
+</html>

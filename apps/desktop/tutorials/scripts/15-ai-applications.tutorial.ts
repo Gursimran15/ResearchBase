@@ -27,26 +27,26 @@ tutorial({
   const page = p.getByTestId('ai-applications');
 
   d.chapter('What it does');
-  await d.say('An AI application on this computer, such as Claude Desktop or ChatGPT desktop, can read the papers you share with it, while ResearchBase is open. Nothing is shared at first.', {
+  await d.say('An AI application on this computer, such as Claude Desktop or ChatGPT desktop, can read the papers you share with it while ResearchBase is open. At first, nothing is shared.', {
     during: () => me.highlight(page.getByRole('paragraph').first()),
   });
   await me.highlight(null);
-  await d.say('What the application reads goes to its company, under the terms of your plan there. ResearchBase itself signs in nowhere.', {
+  await d.say('What the application reads goes to its company, under the terms of your plan there. ResearchBase itself doesn’t sign in anywhere.', {
     during: () => me.point(page.getByRole('checkbox', { name: 'Share with AI applications on this computer' })),
   });
 
   d.chapter('Set up Claude Desktop');
   await me.click(page.getByText('Claude Desktop', { exact: true }), { settle: 800 });
-  await d.say('For Claude Desktop, save ResearchBase’s extension and open it: Claude Desktop installs it and runs it with its own Node.js. Nothing else is needed.', {
+  await d.say('For Claude Desktop, save ResearchBase’s extension and open it. Claude Desktop installs it and runs it with its own Node.js, and nothing else is needed.', {
     during: () => me.point(page.getByRole('button', { name: /^Save the extension/ })),
   });
 
   d.chapter('Set up ChatGPT desktop or Codex');
   await me.click(page.getByText(/^ChatGPT desktop \(not confirmed\)/), { settle: 800 });
-  await d.say('ChatGPT desktop, Codex and other applications that start a local server run ResearchBase’s script instead. Prepare the script shows exactly what to enter in their settings.', {
+  await d.say('ChatGPT desktop, Codex and other applications that start a local server run ResearchBase’s script instead. Prepare the script shows you exactly what to enter in their settings.', {
     during: () => me.point(page.getByRole('button', { name: 'Prepare the script' })),
   });
-  await d.say('This was not tried with a real ChatGPT desktop when this version was made, and its settings may offer only servers on the internet. The page says so.', {
+  await d.say('This wasn’t tried with a real ChatGPT desktop when this version was made, and its settings may only offer servers on the internet. The page says so.', {
     during: () => me.highlight(page.getByText(/^Not tried with a real ChatGPT desktop or Codex/)),
   });
   await me.highlight(null);
@@ -63,10 +63,10 @@ tutorial({
     during: () => me.highlight(share.getByRole('group').first()),
   });
   await me.highlight(null);
-  await d.say('A paper whose status is not known is shared only if you confirm it here, by its own tick, as is an unpublished paper.', {
+  await d.say('A paper whose status isn’t known is only shared if you confirm it here, with its own tick, and the same goes for an unpublished paper.', {
     during: () => me.click(share.getByRole('checkbox', { name: /, whose status is not known$/ }), { settle: 600 }),
   });
-  await d.say('AI features are off in this library, so the dialog offers to turn them on, with Local only, and to turn sharing on.', {
+  await d.say('AI features are off in this library, so the dialog offers to turn them on with Local only, and to turn sharing on as well.', {
     during: () => me.point(share.getByRole('checkbox', { name: /^Turn on AI features/ })),
   });
   await me.click(share.getByRole('button', { name: 'Share', exact: true }), { settle: 1200 });
@@ -81,7 +81,7 @@ tutorial({
   await me.click(page.getByRole('button', { name: 'Test connection' }), { settle: 1500 });
   const test = page.getByRole('status', { name: 'Test connection' });
   await expect(test).toContainText('The connection works.', { timeout: 30_000 });
-  await d.say('Test connection goes through ResearchBase’s side of the connection, step by step. Whether an application is set up shows under Last request, once you asked it something.', {
+  await d.say('Test connection checks ResearchBase’s side of the connection, step by step. Whether an application is set up shows under Last request, once you’ve asked it something.', {
     during: () => me.highlight(test),
   });
   await me.highlight(null);
@@ -94,7 +94,7 @@ tutorial({
   d.chapter('When it sees nothing');
   await me.click(page.getByRole('button', { name: /Why can’t Claude or ChatGPT see my papers/ }), { settle: 800 });
   const why = page.getByLabel('Why can’t Claude or ChatGPT see my papers?');
-  await d.say('If an application finds nothing, this goes through it in order: is sharing on, is ResearchBase listening, is AI on, does the test pass, has an application connected, may any paper be read. It marks the first step that stands in the way, and says what to do.', {
+  await d.say('If an application finds nothing, this checks in order whether sharing is on, ResearchBase is listening, AI is on, the test passes, an application has connected, and any paper may be read. It marks the first step that’s in the way, and says what to do.', {
     during: () => me.highlight(why.getByRole('list').first()),
   });
   await me.highlight(null);
@@ -102,6 +102,6 @@ tutorial({
   await me.click(why.getByRole('list', { name: 'Papers found' }).getByRole('button').first(), { settle: 1000 });
   const said = why.getByRole('status', { name: 'Why this paper' });
   await expect(said).toContainText('Not readable.');
-  await d.say('For one paper, it says whether it may be read, and which rule decides: here, a paper that was never shared.', { during: () => me.highlight(said) });
+  await d.say('For a single paper, it says whether it may be read and which rule decides. Here, it’s a paper that was never shared.', { during: () => me.highlight(said) });
   await me.highlight(null);
 });

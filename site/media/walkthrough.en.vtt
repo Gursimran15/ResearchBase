@@ -1,0 +1,3106 @@
+WEBVTT
+
+1
+00:00:00.728 --> 00:00:05.477
+ResearchBase is a research library
+that lives on your own computer.
+
+2
+00:00:05.900 --> 00:00:10.900
+It keeps your papers, your highlights
+and notes, and the links between them.
+
+3
+00:00:10.900 --> 00:00:13.202
+It needs no account and no network,
+
+4
+00:00:13.202 --> 00:00:16.755
+and nothing leaves this
+computer unless you ask it to.
+
+5
+00:00:17.178 --> 00:00:21.335
+This library holds an invented
+example: four short papers,
+
+6
+00:00:21.335 --> 00:00:27.212
+a project and a few notes, made up so that
+you can try everything without your own
+
+7
+00:00:27.212 --> 00:00:27.642
+files.
+
+8
+00:00:28.078 --> 00:00:31.549
+Every area is one click away
+in the bar on the left.
+
+9
+00:00:32.911 --> 00:00:37.611
+The library lists every paper, one
+row each, with its title, authors,
+
+10
+00:00:37.611 --> 00:00:39.791
+year and where it was published.
+
+11
+00:00:40.207 --> 00:00:47.856
+You bring papers in with Import: PDF files,
+a whole folder, BibTeX or RIS files,
+
+12
+00:00:47.856 --> 00:00:50.724
+a DOI, or your Zotero library.
+
+13
+00:00:53.564 --> 00:00:57.720
+Double-click a paper to read it.
+You can highlight a passage,
+
+14
+00:00:57.720 --> 00:01:01.808
+say what kind of passage it is,
+such as a claim or a method,
+
+15
+00:01:01.808 --> 00:01:03.647
+and write a note beside it.
+
+16
+00:01:06.775 --> 00:01:11.416
+Projects gather the papers, notes
+and questions of one piece of work.
+
+17
+00:01:13.805 --> 00:01:17.582
+The graph shows how your papers
+connect: who cites whom,
+
+18
+00:01:17.582 --> 00:01:20.280
+and which papers share authors or words.
+
+19
+00:01:21.557 --> 00:01:26.466
+The wiki has a page for each paper
+and project, made from your library,
+
+20
+00:01:26.466 --> 00:01:28.609
+with room for your own writing.
+
+21
+00:01:29.921 --> 00:01:35.437
+Ideas keeps the open problems and
+research ideas you note while you read.
+
+22
+00:01:36.715 --> 00:01:39.981
+Discover looks for papers
+you do not have yet,
+
+23
+00:01:39.981 --> 00:01:42.679
+by words or around papers of your own.
+
+24
+00:01:42.679 --> 00:01:47.933
+It asks public services only when you
+search, and tells you what it sends.
+
+25
+00:01:49.143 --> 00:01:53.308
+A reading group is optional. You
+decide which projects to share;
+
+26
+00:01:53.308 --> 00:01:56.367
+everything else stays
+private on this computer.
+
+27
+00:01:57.566 --> 00:02:02.824
+Shared with me holds what the members of
+your groups share with you: each project,
+
+28
+00:02:02.824 --> 00:02:04.491
+with its papers and pages.
+
+29
+00:02:05.783 --> 00:02:11.992
+Settings holds the choices for appearance,
+AI and privacy, members and devices,
+
+30
+00:02:11.992 --> 00:02:15.136
+Zotero, discovery services, and backups.
+
+31
+00:02:16.653 --> 00:02:19.953
+Help has guides and guided
+tours of each area.
+
+32
+00:02:21.793 --> 00:02:27.383
+And Control K opens the command palette,
+which finds any command by its name.
+
+33
+00:02:30.829 --> 00:02:33.891
+Your library is a folder on this computer.
+
+34
+00:02:33.891 --> 00:02:38.338
+Make backups from Settings: a
+backup is never made by itself.
+
+35
+00:02:38.761 --> 00:02:41.814
+The other videos show
+each area step by step.
+
+36
+00:02:44.371 --> 00:02:48.918
+The first time it starts, ResearchBase
+asks how you want to begin.
+
+37
+00:02:48.918 --> 00:02:51.329
+Every other way can be added later.
+
+38
+00:02:51.749 --> 00:02:57.686
+Continue locally is the default: everything
+stays on this computer, with no account,
+
+39
+00:02:57.686 --> 00:03:01.786
+network or server. You can join
+a group whenever you like.
+
+40
+00:03:03.822 --> 00:03:09.362
+Home is where you start. Your
+library is empty: import PDFs,
+
+41
+00:03:09.362 --> 00:03:14.255
+bring in a Zotero library,
+or add a paper by its DOI.
+
+42
+00:03:14.685 --> 00:03:17.544
+To look around first, open an example.
+
+43
+00:03:17.544 --> 00:03:23.488
+Its papers, authors and numbers are
+invented, and it is removed with one click.
+
+44
+00:03:23.911 --> 00:03:28.766
+First steps lists what to try first, and
+Show me how walks you through each one.
+
+45
+00:03:31.689 --> 00:03:36.097
+Sync and storage says where your
+library is kept on this computer,
+
+46
+00:03:36.097 --> 00:03:39.838
+how much space it takes, and
+when it was last backed up.
+
+47
+00:03:40.260 --> 00:03:43.234
+A backup is not made by itself at first.
+
+48
+00:03:43.234 --> 00:03:47.919
+Make one now: Back up now, here
+or in Settings, takes a moment.
+
+49
+00:03:48.335 --> 00:03:52.080
+The backups video shows how to
+keep copies in another place,
+
+50
+00:03:52.080 --> 00:03:54.202
+and how to move to a new computer.
+
+51
+00:03:56.119 --> 00:04:01.891
+This is your library: every paper on this
+computer, one row each, with its details.
+
+52
+00:04:02.319 --> 00:04:06.845
+Search finds papers by words of
+their title, authors or venue.
+
+53
+00:04:07.269 --> 00:04:12.777
+Filters narrow the list by year, author,
+venue, tag, reading status and more.
+
+54
+00:04:14.152 --> 00:04:18.954
+Papers come into the library through
+Import, at the top of the Library.
+
+55
+00:04:20.214 --> 00:04:25.067
+Each way in is one item of this
+menu. Start with PDF files.
+
+56
+00:04:26.404 --> 00:04:28.995
+Drop PDF files here, or choose them.
+
+57
+00:04:28.995 --> 00:04:32.091
+In this video the files
+are picked for you;
+
+58
+00:04:32.091 --> 00:04:35.474
+on your computer a window
+opens to choose them.
+
+59
+00:04:37.811 --> 00:04:42.671
+The dialog lists the files and where
+they will go: into the library,
+
+60
+00:04:42.671 --> 00:04:45.601
+or straight into a project or collection.
+
+61
+00:04:49.404 --> 00:04:53.649
+The files are copied into the
+library and stay on this computer.
+
+62
+00:04:53.649 --> 00:04:57.961
+Their text is read in the background,
+for search and for reading.
+
+63
+00:04:58.380 --> 00:05:04.207
+Each new paper is marked for checking: what
+could be read from the PDF is filled in,
+
+64
+00:05:04.207 --> 00:05:07.883
+and anything unclear stays
+empty rather than guessed.
+
+65
+00:05:07.883 --> 00:05:10.588
+The next video shows how to check them.
+
+66
+00:05:13.485 --> 00:05:18.873
+A folder brings in every PDF inside
+it, and its subfolders if you want.
+
+67
+00:05:27.255 --> 00:05:33.934
+References from another program come
+in as BibTeX, RIS, CSL JSON or CSV.
+
+68
+00:05:33.934 --> 00:05:39.036
+Each entry becomes a paper,
+with its citation key kept.
+
+69
+00:05:41.266 --> 00:05:44.046
+Before anything is added
+you see every entry,
+
+70
+00:05:44.046 --> 00:05:47.197
+and you can choose for each
+one what to do with it.
+
+71
+00:05:50.527 --> 00:05:55.187
+Papers without a PDF can have one
+added later, from their details.
+
+72
+00:06:03.416 --> 00:06:07.478
+Here one file is not a PDF
+at all, only named like one,
+
+73
+00:06:07.478 --> 00:06:10.579
+and the other is a paper you already have.
+
+74
+00:06:10.579 --> 00:06:16.709
+Nothing is added twice, and the refused
+file is named, so you know what to look at.
+
+75
+00:06:19.905 --> 00:06:25.535
+Add by DOI or arXiv ID looks the
+paper up and fills in its details;
+
+76
+00:06:25.535 --> 00:06:32.510
+only the identifier is sent. Import from
+Zotero brings in a library from the Zotero
+
+77
+00:06:32.510 --> 00:06:36.964
+program on this computer,
+and reports what came over.
+
+78
+00:06:38.777 --> 00:06:43.270
+Every paper you bring in is now in
+the library, marked for checking.
+
+79
+00:06:45.196 --> 00:06:51.194
+Two papers were just imported. The Library
+says how many papers nobody has checked
+
+80
+00:06:51.194 --> 00:06:55.437
+yet, and each of them carries
+a small sign: check details.
+
+81
+00:06:55.865 --> 00:06:59.281
+Details read from a PDF
+can be wrong or missing,
+
+82
+00:06:59.281 --> 00:07:04.048
+so ResearchBase never treats them
+as certain until you have looked.
+
+83
+00:07:05.972 --> 00:07:12.087
+Each row is one paper: its title, authors,
+year, where it appeared and its type,
+
+84
+00:07:12.087 --> 00:07:17.514
+as read from the PDF. The last column
+says where each detail came from.
+
+85
+00:07:18.703 --> 00:07:22.043
+Here the year was not printed
+clearly enough to read,
+
+86
+00:07:22.043 --> 00:07:24.249
+so it is empty rather than guessed.
+
+87
+00:07:30.016 --> 00:07:32.933
+Correct what is wrong,
+from the paper itself.
+
+88
+00:07:32.933 --> 00:07:35.201
+A row you change is ticked for you;
+
+89
+00:07:35.201 --> 00:07:38.766
+tick the others that you have
+compared and found right.
+
+90
+00:07:39.190 --> 00:07:43.226
+Only ticked rows are saved, and
+they then count as checked.
+
+91
+00:07:43.226 --> 00:07:47.741
+Rows you leave alone stay as they
+were, still marked for checking.
+
+92
+00:07:50.034 --> 00:07:55.957
+Read the PDFs again starts over from the
+text, for details nobody has checked.
+
+93
+00:07:55.957 --> 00:08:01.653
+Look up online asks scholarly services,
+and shows first what would be sent.
+
+94
+00:08:04.708 --> 00:08:08.288
+Selecting a paper shows
+its details at the side.
+
+95
+00:08:08.288 --> 00:08:12.764
+Edit details opens every field,
+beyond the few in the table.
+
+96
+00:08:13.179 --> 00:08:17.660
+The citation key is what you
+write in LaTeX to cite the paper.
+
+97
+00:08:17.660 --> 00:08:21.708
+ResearchBase proposes one,
+and keeps it once it is used,
+
+98
+00:08:21.708 --> 00:08:23.949
+so your documents do not break.
+
+99
+00:08:24.649 --> 00:08:30.708
+Reading status says where you are with a
+paper: unread, read later, first pass done,
+
+100
+00:08:30.708 --> 00:08:33.377
+reading, read, or kept for reference.
+
+101
+00:08:36.731 --> 00:08:41.146
+Tags are words of your own
+for finding papers again;
+
+102
+00:08:41.146 --> 00:08:45.222
+the Library’s filters and
+the side bar use them.
+
+103
+00:08:47.131 --> 00:08:50.482
+Open a paper: double-click
+it in the library.
+
+104
+00:08:50.912 --> 00:08:56.212
+The reader’s tools: find in the
+paper, the size of the text,
+
+105
+00:08:56.212 --> 00:09:02.219
+two papers side by side, the citation,
+and focus on the paper alone.
+
+106
+00:09:02.640 --> 00:09:08.317
+The marking tools: select text, then highlight
+it, underline it or add a note to it.
+
+107
+00:09:11.587 --> 00:09:16.998
+Select a passage, and its actions
+appear beside it: highlight it by kind,
+
+108
+00:09:16.998 --> 00:09:22.632
+underline it, add a note, keep it as a
+nugget, or copy it with its citation.
+
+109
+00:09:25.116 --> 00:09:30.552
+The kinds help you read with purpose: a
+research question, a claim, evidence,
+
+110
+00:09:30.552 --> 00:09:34.082
+an assumption. Choose the
+kind for new marks here,
+
+111
+00:09:34.082 --> 00:09:36.553
+or make your own kinds and colours.
+
+112
+00:09:45.139 --> 00:09:49.503
+A note is kept with its passage.
+It is private unless you share it.
+
+113
+00:09:49.920 --> 00:09:54.200
+Previous and Next go through your
+marks, all of them or one kind.
+
+114
+00:09:56.483 --> 00:10:01.835
+The eraser takes marks away: click
+one, or drag across several at once.
+
+115
+00:10:01.835 --> 00:10:04.474
+It stays on until you press Escape.
+
+116
+00:10:06.293 --> 00:10:10.771
+Undo brings it back, and says
+first which step it takes back.
+
+117
+00:10:10.771 --> 00:10:14.736
+Control Z does the same, and
+Redo does the step again.
+
+118
+00:10:14.736 --> 00:10:17.012
+Each paper keeps its own steps.
+
+119
+00:10:22.158 --> 00:10:24.776
+A mark erased and left is not lost.
+
+120
+00:10:24.776 --> 00:10:29.789
+In Notes, Deleted marks lists the
+marks taken away from this paper,
+
+121
+00:10:29.789 --> 00:10:31.809
+and Bring back returns one.
+
+122
+00:10:36.879 --> 00:10:41.700
+Find in paper, or Control F,
+finds every place a word appears.
+
+123
+00:10:46.155 --> 00:10:51.382
+Larger and Smaller text zoom the pages,
+and Fit to width brings them back.
+
+124
+00:10:53.490 --> 00:10:56.997
+Focus mode leaves the
+paper alone on the screen.
+
+125
+00:10:56.997 --> 00:11:00.723
+The same button, or Escape,
+brings everything back.
+
+126
+00:11:05.123 --> 00:11:08.072
+Reading mode offers the three-pass method.
+
+127
+00:11:08.072 --> 00:11:12.145
+The first pass places the paper:
+what it assumes you know,
+
+128
+00:11:12.145 --> 00:11:15.656
+which you mark item by
+item, the papers around it,
+
+129
+00:11:15.656 --> 00:11:18.254
+and your decision whether to read on.
+
+130
+00:11:18.677 --> 00:11:23.990
+The second pass goes through it section
+by section, one question at a time:
+
+131
+00:11:23.990 --> 00:11:29.161
+the problem, why it is hard, the key
+idea, the evidence, the assumptions.
+
+132
+00:11:29.161 --> 00:11:34.544
+In the third you rebuild the paper in
+your own words, and only then compare.
+
+133
+00:11:39.631 --> 00:11:45.379
+Select papers, and Copy backslash cite puts
+one cite command with their keys on the
+
+134
+00:11:45.379 --> 00:11:48.218
+clipboard, ready for your LaTeX document.
+
+135
+00:11:48.640 --> 00:11:54.024
+Each paper keeps its citation key, so a
+document that cites it keeps working when
+
+136
+00:11:54.024 --> 00:11:55.287
+its details change.
+
+137
+00:11:57.129 --> 00:12:01.025
+Export shows exactly what will
+be written, before you save it.
+
+138
+00:12:03.467 --> 00:12:09.052
+Choose classic BibTeX, which writes
+accents as TeX commands, or BibLaTeX,
+
+139
+00:12:09.052 --> 00:12:13.642
+which keeps them as they are.
+Copy it, or save it as a file.
+
+140
+00:12:14.069 --> 00:12:18.310
+The citation check lists details
+a bibliography would miss,
+
+141
+00:12:18.310 --> 00:12:22.336
+such as a venue or a year,
+with a way to fix them first.
+
+142
+00:12:24.352 --> 00:12:30.784
+TeX citations gives the cite commands
+themselves, or a small document that compiles.
+
+143
+00:12:32.248 --> 00:12:38.141
+Other formats are for other programs:
+RIS, CSL JSON, a spreadsheet,
+
+144
+00:12:38.141 --> 00:12:39.812
+or a Markdown list.
+
+145
+00:12:41.456 --> 00:12:45.910
+A portable archive holds every
+one of these formats at once,
+
+146
+00:12:45.910 --> 00:12:50.364
+with the PDFs on this computer
+and a checksum for each file.
+
+147
+00:12:50.364 --> 00:12:54.076
+Your notes go with Export
+everything, in Settings.
+
+148
+00:12:55.598 --> 00:13:01.281
+And a report lists the papers with their
+details, and their abstracts if you want,
+
+149
+00:13:01.281 --> 00:13:03.429
+as a document to print or send.
+
+150
+00:13:04.727 --> 00:13:10.554
+A project’s bibliography exports the
+same way, from its Bibliography tab,
+
+151
+00:13:10.554 --> 00:13:14.466
+and the reader exports the
+paper you are reading.
+
+152
+00:13:18.631 --> 00:13:21.720
+Discover finds papers you do not have yet.
+
+153
+00:13:21.720 --> 00:13:27.678
+Choose where to look: Local is your own
+library, Outside asks scholarly services,
+
+154
+00:13:27.678 --> 00:13:32.900
+and Triage orders papers of your
+library by how they fit what you read.
+
+155
+00:13:33.339 --> 00:13:37.204
+To search around papers, add
+the papers to start from here.
+
+156
+00:13:37.631 --> 00:13:42.510
+How searching works says which services
+are asked and what is sent to them.
+
+157
+00:13:42.510 --> 00:13:45.047
+Nothing is looked up before you search.
+
+158
+00:13:45.464 --> 00:13:49.261
+Local looks in your own
+library, without the network;
+
+159
+00:13:49.261 --> 00:13:54.992
+Outside asks scholarly services; Triage
+keeps what you found to decide on later.
+
+160
+00:13:55.413 --> 00:14:00.939
+Around papers starts from papers you
+have: what they cite, what cites them,
+
+161
+00:14:00.939 --> 00:14:05.434
+and recent work around them.
+Only their identifiers are sent,
+
+162
+00:14:05.434 --> 00:14:08.087
+never a title or anything you wrote.
+
+163
+00:14:14.184 --> 00:14:18.367
+The first search of each kind
+shows exactly what would be sent,
+
+164
+00:14:18.367 --> 00:14:21.289
+and to which services,
+before anything goes.
+
+165
+00:14:21.707 --> 00:14:24.506
+In this video the search
+really goes to them.
+
+166
+00:14:26.708 --> 00:14:31.878
+Each result shows its authors, year,
+venue and how often it is cited.
+
+167
+00:14:31.878 --> 00:14:36.599
+Sort them by how well they fit
+the papers you have, or by year.
+
+168
+00:14:38.298 --> 00:14:43.630
+Select the papers you want, and Preview
+and import shows them before anything is
+
+169
+00:14:43.630 --> 00:14:44.030
+added.
+
+170
+00:14:44.444 --> 00:14:50.448
+Discover never adds papers by itself, and
+a service that does not answer is named,
+
+171
+00:14:50.448 --> 00:14:51.985
+with what you can do.
+
+172
+00:14:56.700 --> 00:15:01.091
+Graph draws the papers of your
+library and the links between them.
+
+173
+00:15:01.091 --> 00:15:06.080
+It is drawn on this computer from what
+your library holds; nothing is sent.
+
+174
+00:15:06.494 --> 00:15:10.462
+An arrow goes from a citing
+paper to the paper it cites.
+
+175
+00:15:10.462 --> 00:15:13.792
+The legend says what each
+shape and line means.
+
+176
+00:15:14.215 --> 00:15:19.276
+Choose which links to show: citations,
+the same author, the same venue,
+
+177
+00:15:19.276 --> 00:15:22.840
+a computed similarity, or
+links you made yourself.
+
+178
+00:15:24.750 --> 00:15:27.943
+Narrow it to some years,
+an author or a venue.
+
+179
+00:15:28.363 --> 00:15:32.546
+Fit puts the whole graph on
+screen; zoom in and out beside it.
+
+180
+00:15:32.966 --> 00:15:35.487
+How to read it says what each link means.
+
+181
+00:15:38.377 --> 00:15:41.607
+Layouts arrange the same
+papers differently.
+
+182
+00:15:41.607 --> 00:15:47.552
+Timeline puts them in order of their year,
+from left to right, in lanes by topic.
+
+183
+00:15:49.478 --> 00:15:53.269
+By topic gathers them around
+the topics they share.
+
+184
+00:15:53.269 --> 00:15:58.919
+Knowledge adds your nuggets, open
+problems, ideas and wiki pages about them.
+
+185
+00:16:02.303 --> 00:16:05.347
+Click a paper to select
+it and see its links.
+
+186
+00:16:05.347 --> 00:16:09.744
+Double-click opens it; with several
+selected you can export them,
+
+187
+00:16:09.744 --> 00:16:12.653
+or look for papers
+around them in Discover.
+
+188
+00:16:14.991 --> 00:16:19.164
+The same graph as a list suits
+the keyboard and screen readers:
+
+189
+00:16:19.164 --> 00:16:22.344
+each paper with what it
+cites and what cites it.
+
+190
+00:16:28.890 --> 00:16:33.996
+From the Library, Graph of these papers
+draws only the papers you selected,
+
+191
+00:16:33.996 --> 00:16:35.834
+with what lies around them.
+
+192
+00:16:36.262 --> 00:16:40.007
+A project has a graph of its
+own too, in its Graph tab.
+
+193
+00:16:44.327 --> 00:16:50.322
+The wiki holds small linked pages: a
+concept, a method, the notes of a meeting.
+
+194
+00:16:50.322 --> 00:16:53.130
+Personal pages stay on this computer.
+
+195
+00:16:53.555 --> 00:16:59.213
+The wiki holds pages of your own, and a
+page made from your library for each paper
+
+196
+00:16:59.213 --> 00:17:00.041
+and project.
+
+197
+00:17:00.470 --> 00:17:02.746
+Search your pages by their words.
+
+198
+00:17:17.095 --> 00:17:21.823
+Pages are written in Markdown, and
+the preview stands beside them.
+
+199
+00:17:21.823 --> 00:17:27.555
+Two square brackets start a link: ResearchBase
+offers the pages and papers whose
+
+200
+00:17:27.555 --> 00:17:28.486
+titles match.
+
+201
+00:17:32.190 --> 00:17:35.963
+Control S saves; the page
+is also saved as you go.
+
+202
+00:17:35.963 --> 00:17:42.225
+A link that leads nowhere yet is shown as
+missing, and clicking it makes that page.
+
+203
+00:17:42.646 --> 00:17:46.947
+Each page lists the pages that
+link to it, and keeps its history.
+
+204
+00:17:49.480 --> 00:17:53.237
+Your research ideas, on a
+board from proposed to done.
+
+205
+00:17:53.663 --> 00:17:58.430
+New idea asks for a title, the
+problem it answers and its project.
+
+206
+00:17:58.862 --> 00:18:01.851
+Cancel closes it without making an idea.
+
+207
+00:18:02.274 --> 00:18:07.393
+An idea moves from proposed to
+exploring, active, paused and done,
+
+208
+00:18:07.393 --> 00:18:09.953
+and names the papers it rests on.
+
+209
+00:18:12.374 --> 00:18:17.621
+Open problems come from gaps you note
+in the third pass, or add by hand.
+
+210
+00:18:17.621 --> 00:18:22.285
+Each can become a research idea,
+with its source paper attached.
+
+211
+00:18:24.109 --> 00:18:29.631
+Compare papers puts papers side by
+side, by their mechanism, assumptions,
+
+212
+00:18:29.631 --> 00:18:33.262
+evidence and results, or
+by columns of your own.
+
+213
+00:18:36.367 --> 00:18:42.480
+AI is optional, and off at first. With AI
+off, reading, marking, search, graphs,
+
+214
+00:18:42.480 --> 00:18:45.155
+groups and export all work in full.
+
+215
+00:18:47.048 --> 00:18:53.513
+Then choose where your content may go:
+nowhere, only to a model on this computer,
+
+216
+00:18:53.513 --> 00:18:56.865
+only to your group’s, or to a cloud model,
+
+217
+00:18:56.865 --> 00:19:00.776
+after you confirm each
+request or without asking.
+
+218
+00:19:02.529 --> 00:19:06.171
+A project can narrow this
+further for its own papers;
+
+219
+00:19:06.171 --> 00:19:08.439
+the stricter rule always applies.
+
+220
+00:19:10.241 --> 00:19:13.581
+ResearchBase brings no
+model and no account.
+
+221
+00:19:13.581 --> 00:19:18.742
+It works with a model on this
+computer, such as Ollama or LM Studio,
+
+222
+00:19:18.742 --> 00:19:24.663
+a model server of your institution, or
+a cloud service with a key of your own.
+
+223
+00:19:33.052 --> 00:19:36.113
+In this video no model
+runs at that address,
+
+224
+00:19:36.113 --> 00:19:39.104
+so the check says exactly
+where it stopped.
+
+225
+00:19:39.104 --> 00:19:42.791
+With a model running, it
+says that the model answers.
+
+226
+00:19:43.212 --> 00:19:46.729
+Each request can be shown
+to you before it is sent,
+
+227
+00:19:46.729 --> 00:19:49.211
+with exactly the text that would go.
+
+228
+00:19:49.211 --> 00:19:52.245
+This is on at first for
+every kind of model,
+
+229
+00:19:52.245 --> 00:19:57.623
+and where a rule asks for your confirmation,
+the request is shown in any case.
+
+230
+00:19:58.047 --> 00:20:03.034
+The instructions given to the model
+are yours to change: write a copy,
+
+231
+00:20:03.034 --> 00:20:05.100
+and the next request uses it.
+
+232
+00:20:05.524 --> 00:20:11.908
+Claude Desktop, ChatGPT desktop and other
+AI applications on this computer are set
+
+233
+00:20:11.908 --> 00:20:17.746
+up on their own page, AI applications,
+with the papers you choose for them.
+
+234
+00:20:17.746 --> 00:20:19.926
+A video of its own shows it.
+
+235
+00:20:21.916 --> 00:20:26.932
+Your own library stays yours: nothing
+in it is shared until you share it.
+
+236
+00:20:26.932 --> 00:20:30.918
+A group you belong to appears
+below it, with its projects.
+
+237
+00:20:34.590 --> 00:20:40.519
+Share with a group copies the paper’s
+details into a project of the group.
+
+238
+00:20:40.519 --> 00:20:44.926
+Your own copy, with your
+private notes, stays as it is.
+
+239
+00:20:53.357 --> 00:20:59.377
+The PDF is shared separately, because
+not every PDF may be passed on.
+
+240
+00:20:59.377 --> 00:21:04.437
+Say why this one may be: here,
+it is the group’s own work.
+
+241
+00:21:08.205 --> 00:21:11.016
+The file goes to the group’s server.
+
+242
+00:21:11.016 --> 00:21:17.262
+Only members who see this project can
+fetch it, and only while they are members.
+
+243
+00:21:23.713 --> 00:21:29.624
+Exchanges happen by themselves shortly
+after a change and every five minutes;
+
+244
+00:21:29.624 --> 00:21:31.927
+Exchange now does one at once.
+
+245
+00:21:36.842 --> 00:21:44.042
+On Robin Example’s computer the paper is
+in the project after the next exchange.
+
+246
+00:21:47.324 --> 00:21:49.878
+Its file is listed with who shared it.
+
+247
+00:21:49.878 --> 00:21:53.439
+Save a copy fetches it and
+keeps it on this computer.
+
+248
+00:21:56.843 --> 00:22:02.330
+Each computer chooses what it keeps of a
+group, for the whole group, a project,
+
+249
+00:22:02.330 --> 00:22:05.594
+a folder or one paper.
+Nobody else is affected.
+
+250
+00:22:07.403 --> 00:22:11.489
+Always available offline
+fetches every file by itself,
+
+251
+00:22:11.489 --> 00:22:14.515
+so the project opens without the server.
+
+252
+00:22:14.515 --> 00:22:20.266
+On demand keeps a file once you opened
+it; the others keep only the details.
+
+253
+00:22:28.525 --> 00:22:31.483
+Here the group’s server is switched off,
+
+254
+00:22:31.483 --> 00:22:35.253
+as when its computer is
+down or you are travelling.
+
+255
+00:22:35.253 --> 00:22:38.211
+ResearchBase says it could not reach it,
+
+256
+00:22:38.211 --> 00:22:41.760
+and keeps working with
+what this computer holds.
+
+257
+00:22:47.865 --> 00:22:53.722
+The group’s paper is still here, and
+its PDF opens from this computer,
+
+258
+00:22:53.722 --> 00:22:55.395
+with the server off.
+
+259
+00:22:55.828 --> 00:23:01.265
+What you change is kept here, and sent at
+the first exchange once the server answers
+
+260
+00:23:01.265 --> 00:23:01.653
+again.
+
+261
+00:23:04.372 --> 00:23:08.815
+With the server back, the next
+exchange catches up by itself.
+
+262
+00:23:08.815 --> 00:23:11.073
+Nothing is lost on either side.
+
+263
+00:23:14.711 --> 00:23:17.552
+Settings are in sections,
+listed on the left.
+
+264
+00:23:19.113 --> 00:23:23.939
+Appearance starts with your name, which is
+shown on what you write on this computer.
+
+265
+00:23:25.667 --> 00:23:29.146
+The theme can be light,
+dark, or follow the system.
+
+266
+00:23:31.770 --> 00:23:36.943
+Compact density shows more rows at
+once; comfortable is easier to scan.
+
+267
+00:23:39.084 --> 00:23:44.901
+Each kind of mark has its colour. Kinds
+are also told apart by shape and label,
+
+268
+00:23:44.901 --> 00:23:46.521
+never by colour alone.
+
+269
+00:23:51.388 --> 00:23:54.491
+You can add kinds of your
+own, such as Method.
+
+270
+00:23:54.491 --> 00:23:58.269
+A mark keeps its kind even if
+you remove the kind later.
+
+271
+00:24:00.480 --> 00:24:04.941
+AI is off until you turn it on, and
+everything else works without it.
+
+272
+00:24:06.369 --> 00:24:11.014
+Then choose where content may go:
+only a model on this computer,
+
+273
+00:24:11.014 --> 00:24:16.675
+only a model run by your group, or a
+cloud model, asking you each time or not.
+
+274
+00:24:17.100 --> 00:24:21.210
+Below that you choose the model
+itself, and what goes to it.
+
+275
+00:24:21.210 --> 00:24:23.607
+The video on AI shows this in full.
+
+276
+00:24:26.287 --> 00:24:31.869
+AI applications on this computer, such
+as Claude Desktop or ChatGPT desktop,
+
+277
+00:24:31.869 --> 00:24:36.863
+can read the papers you share with
+them, while ResearchBase is open.
+
+278
+00:24:36.863 --> 00:24:41.490
+Nothing is shared until you turn
+this on and choose the papers.
+
+279
+00:24:41.490 --> 00:24:43.546
+A video of its own shows it.
+
+280
+00:24:44.811 --> 00:24:48.554
+Members and permissions, and
+Devices, belong to a group.
+
+281
+00:24:48.554 --> 00:24:53.900
+Without one they point you to Sync and
+storage, where a group is joined or made.
+
+282
+00:24:55.128 --> 00:24:57.854
+Here you start an import from Zotero,
+
+283
+00:24:57.854 --> 00:25:02.789
+and set up OneDrive if your institution
+uses it. Both are optional.
+
+284
+00:25:04.028 --> 00:25:11.411
+Identifier lookup completes a paper’s
+details from its DOI or arXiv identifier.
+
+285
+00:25:11.411 --> 00:25:15.149
+Only identifiers are sent, never titles,
+
+286
+00:25:15.149 --> 00:25:19.261
+and never for a paper
+marked as unpublished.
+
+287
+00:25:19.684 --> 00:25:24.018
+These are the services Discover
+may ask, each with its address.
+
+288
+00:25:24.018 --> 00:25:26.288
+Untick any you do not want asked.
+
+289
+00:25:26.705 --> 00:25:33.473
+A free key of your own gives you a budget
+that nobody else on your network uses up.
+
+290
+00:25:33.473 --> 00:25:39.834
+It is kept by your operating system’s
+protection, never in backups or exports.
+
+291
+00:25:41.638 --> 00:25:47.120
+Backup and restore. A backup is never
+made by itself: press Back up now,
+
+292
+00:25:47.120 --> 00:25:50.774
+and ResearchBase can remind
+you when one is due.
+
+293
+00:25:54.158 --> 00:25:59.737
+The backup is written into the
+library’s folder on this computer.
+
+294
+00:25:59.737 --> 00:26:05.316
+For safety keep copies in another
+place too, such as a USB drive.
+
+295
+00:26:05.737 --> 00:26:11.075
+Restore brings a backup back, and Export
+everything writes all your papers,
+
+296
+00:26:11.075 --> 00:26:13.352
+notes and marks in open formats.
+
+297
+00:26:15.026 --> 00:26:19.070
+Updates names the version you
+have and how it was installed,
+
+298
+00:26:19.070 --> 00:26:21.967
+checks GitHub for a
+newer one when you ask,
+
+299
+00:26:21.967 --> 00:26:24.731
+and offers Stable or Prerelease versions.
+
+300
+00:26:24.731 --> 00:26:27.965
+Automatic checks are off
+until you turn them on.
+
+301
+00:26:27.965 --> 00:26:30.459
+The video on updates shows each step.
+
+302
+00:26:31.662 --> 00:26:36.532
+Diagnostics lists the last requests
+ResearchBase sent to a service,
+
+303
+00:26:36.532 --> 00:26:41.112
+with the answer and how long it
+took, but never what was asked.
+
+304
+00:26:41.112 --> 00:26:45.037
+Copy a report gives that list
+to send with a question.
+
+305
+00:26:46.337 --> 00:26:51.866
+About gives the version to name in a
+report, the licences of the libraries used,
+
+306
+00:26:51.866 --> 00:26:56.704
+and buttons to remove the example or
+see the first-start screen again.
+
+307
+00:26:58.795 --> 00:27:03.572
+Your library is on this computer,
+so its backups are yours to make.
+
+308
+00:27:03.572 --> 00:27:05.996
+Backup and restore is in Settings.
+
+309
+00:27:06.410 --> 00:27:12.095
+A backup is a consistent copy of
+everything: the database, your PDF files,
+
+310
+00:27:12.095 --> 00:27:14.937
+and a list with a check of each file.
+
+311
+00:27:14.937 --> 00:27:20.391
+ResearchBase never makes one by itself;
+it reminds you when one is due.
+
+312
+00:27:23.906 --> 00:27:29.121
+Done in a moment. But this backup is
+beside the library, on the same disk,
+
+313
+00:27:29.121 --> 00:27:31.587
+and goes with it if the disk fails.
+
+314
+00:27:33.653 --> 00:27:40.088
+So choose a folder in another place: a USB
+stick, another disk, or a network folder.
+
+315
+00:27:40.088 --> 00:27:43.841
+Every backup is then copied
+there too, encrypted.
+
+316
+00:27:44.261 --> 00:27:47.291
+In this video the folder
+is on the same disk,
+
+317
+00:27:47.291 --> 00:27:52.004
+so ResearchBase warns that it would
+not protect against a failed disk.
+
+318
+00:27:53.986 --> 00:27:59.170
+Copies are encrypted on this computer,
+and only their key opens them.
+
+319
+00:27:59.170 --> 00:28:03.752
+Save the key file once, and keep
+it where the copies are not,
+
+320
+00:28:03.752 --> 00:28:07.659
+for example on a USB stick
+or in a password manager.
+
+321
+00:28:11.503 --> 00:28:16.642
+From now on each backup is also
+copied, encrypted, into that folder.
+
+322
+00:28:17.064 --> 00:28:20.622
+To go back to a backup,
+choose it under Restore.
+
+323
+00:28:20.622 --> 00:28:24.105
+Restoring replaces the
+library with the backup,
+
+324
+00:28:24.105 --> 00:28:28.330
+and keeps the replaced library
+aside; nothing is deleted.
+
+325
+00:28:30.658 --> 00:28:34.073
+ResearchBase asks first,
+and says what will happen.
+
+326
+00:28:38.497 --> 00:28:42.275
+The library restarts as it
+was when the backup was made.
+
+327
+00:28:42.999 --> 00:28:49.063
+This is a new computer, with ResearchBase
+just installed and an empty library.
+
+328
+00:28:49.063 --> 00:28:53.028
+Plug in the USB stick, and
+open Backup and restore.
+
+329
+00:28:55.255 --> 00:28:59.501
+Choose the folder with the copies,
+then give the key file you kept.
+
+330
+00:29:01.521 --> 00:29:05.642
+The copies in the folder are
+listed. Bring the latest one here.
+
+331
+00:29:13.487 --> 00:29:19.378
+The whole library is here: papers, files,
+notes and marks, as on the old computer.
+
+332
+00:29:21.922 --> 00:29:28.371
+Export everything writes your whole library
+in formats other programs read: papers,
+
+333
+00:29:28.371 --> 00:29:33.809
+notes, marks, pages, ideas and
+projects. Your work is never locked in.
+
+334
+00:29:35.858 --> 00:29:40.103
+Groups are here, beside the
+storage of your personal library.
+
+335
+00:29:40.103 --> 00:29:43.025
+Your own library is never sent to a group.
+
+336
+00:29:43.459 --> 00:29:50.266
+Join with an invitation: paste the link
+or the text a group’s owner sent you.
+
+337
+00:29:50.697 --> 00:29:54.806
+Add a group you belong to: one
+you joined on another computer.
+
+338
+00:29:55.222 --> 00:29:59.330
+Create a group on a server:
+ResearchBase leads you through it.
+
+339
+00:29:59.330 --> 00:30:02.709
+Nothing is created or paid
+for without your action.
+
+340
+00:30:03.142 --> 00:30:06.886
+A group shares its papers
+through a server of its own.
+
+341
+00:30:06.886 --> 00:30:12.017
+This video is for the one person who
+sets it up. Everyone else only joins.
+
+342
+00:30:13.573 --> 00:30:18.650
+Without a server yet, choose No, I want
+to run one. The wizard prepares it.
+
+343
+00:30:19.066 --> 00:30:23.490
+Cloudflare is recommended: it
+runs the server on the internet,
+
+344
+00:30:23.490 --> 00:30:29.413
+for a small group usually without cost. A
+computer of the group can run it instead.
+
+345
+00:30:33.847 --> 00:30:38.583
+ResearchBase writes a folder with
+the server, its keys and one script,
+
+346
+00:30:38.583 --> 00:30:40.410
+and sends nothing anywhere.
+
+347
+00:30:40.817 --> 00:30:44.384
+At Cloudflare you would
+now make an account,
+
+348
+00:30:44.384 --> 00:30:50.870
+run the script once with node deploy dot
+m j s, and paste the address it prints.
+
+349
+00:30:50.870 --> 00:30:55.004
+Cloudflare’s own pages are
+not shown in this video.
+
+350
+00:30:55.797 --> 00:31:01.398
+For this video, the same server
+runs on this computer instead,
+
+351
+00:31:01.398 --> 00:31:08.083
+at an address starting with 127.0.0.1,
+which only this computer can reach.
+
+352
+00:31:16.332 --> 00:31:21.342
+The group exists, with you as its owner.
+The wizard lists what comes next.
+
+353
+00:31:22.500 --> 00:31:27.429
+Most important: make a second owner
+as soon as one member is approved.
+
+354
+00:31:27.429 --> 00:31:31.583
+Your key is on this computer
+only; if the computer is lost,
+
+355
+00:31:31.583 --> 00:31:34.329
+a second owner keeps the group running.
+
+356
+00:31:35.454 --> 00:31:41.427
+And keep the server’s key and operator
+token from the folder somewhere safe,
+
+357
+00:31:41.427 --> 00:31:43.392
+apart from this computer.
+
+358
+00:31:47.985 --> 00:31:51.142
+An invitation is a link, shown only now.
+
+359
+00:31:51.142 --> 00:31:55.326
+Copy it and send it to the
+person, by e-mail or chat.
+
+360
+00:31:55.326 --> 00:31:57.852
+It can be used once and expires.
+
+361
+00:31:59.838 --> 00:32:05.930
+This is Robin Example’s computer.
+They choose Join with an invitation,
+
+362
+00:32:05.930 --> 00:32:07.584
+and paste the link.
+
+363
+00:32:10.197 --> 00:32:15.682
+No account anywhere else is needed. They
+give the name the group will see, and join.
+
+364
+00:32:20.873 --> 00:32:25.286
+They now wait for approval, and
+their screen shows a check code.
+
+365
+00:32:25.286 --> 00:32:28.528
+They read it out to you,
+by phone or in person,
+
+366
+00:32:28.528 --> 00:32:31.148
+never by the same message as the link.
+
+367
+00:32:34.466 --> 00:32:37.757
+In Members, the new person
+waits. Choose Approve,
+
+368
+00:32:37.757 --> 00:32:40.107
+and type the code they read to you.
+
+369
+00:32:44.547 --> 00:32:47.028
+A code that does not match is refused.
+
+370
+00:32:47.028 --> 00:32:51.076
+That protects the group from
+someone who got hold of the link.
+
+371
+00:32:55.347 --> 00:32:58.582
+With the right code, Robin
+Example is a member.
+
+372
+00:32:58.582 --> 00:33:01.749
+Their computer learns it
+at its next exchange.
+
+373
+00:33:05.566 --> 00:33:06.569
+Joined.
+
+374
+00:33:07.298 --> 00:33:11.389
+Each member has a role. A
+researcher shares and reads;
+
+375
+00:33:11.389 --> 00:33:16.161
+an admin also invites and approves;
+an owner can do everything,
+
+376
+00:33:16.161 --> 00:33:18.737
+also make another member an owner.
+
+377
+00:33:22.834 --> 00:33:25.224
+Papers are shared through projects.
+
+378
+00:33:25.224 --> 00:33:28.432
+A new project is seen by
+everyone in the group;
+
+379
+00:33:28.432 --> 00:33:32.597
+Who sees it can narrow that to
+some members, or to its owner.
+
+380
+00:33:33.030 --> 00:33:36.325
+Files are not shared until you allow them.
+
+381
+00:33:36.325 --> 00:33:40.955
+Here, any member who sees the
+project may share PDFs in it;
+
+382
+00:33:40.955 --> 00:33:44.956
+each person still confirms
+they may pass a file on.
+
+383
+00:33:45.382 --> 00:33:50.645
+When someone leaves the group, or
+loses their computer, remove them.
+
+384
+00:33:50.645 --> 00:33:54.051
+Their computer stops
+receiving anything new,
+
+385
+00:33:54.051 --> 00:33:58.850
+and removes the group’s papers
+and files at its next exchange.
+
+386
+00:33:58.850 --> 00:34:01.249
+Their own library stays theirs.
+
+387
+00:34:06.309 --> 00:34:09.715
+On their computer the group
+now says Access ended.
+
+388
+00:34:09.715 --> 00:34:13.190
+With a new computer, they
+are simply invited again.
+
+389
+00:34:16.438 --> 00:34:21.516
+Pressing Delete moves the selected
+paper to Trash. Nothing is gone yet.
+
+390
+00:34:21.950 --> 00:34:26.761
+The notice offers Undo, and Control
+Z does the same while it shows.
+
+391
+00:34:31.466 --> 00:34:36.862
+Later, the paper is still in Trash, with
+its file and notes, until you empty it.
+
+392
+00:34:36.862 --> 00:34:39.155
+Restore puts it back where it was.
+
+393
+00:34:43.160 --> 00:34:46.464
+Sometimes a paper has the wrong PDF,
+
+394
+00:34:46.464 --> 00:34:51.328
+for example after a download
+that held another paper.
+
+395
+00:34:51.328 --> 00:34:54.999
+Its details offer: Not this paper’s PDF?
+
+396
+00:34:55.415 --> 00:34:58.826
+Taking it off keeps the
+paper, without the file.
+
+397
+00:34:58.826 --> 00:35:02.735
+The PDF becomes a paper of
+its own, so nothing is lost;
+
+398
+00:35:02.735 --> 00:35:07.567
+if it belongs to a paper you have
+already, merge the two afterwards.
+
+399
+00:35:12.468 --> 00:35:17.969
+For this video one backup was damaged
+on purpose, as a failing disk might do.
+
+400
+00:35:17.969 --> 00:35:21.756
+ResearchBase checks every
+backup before it offers it,
+
+401
+00:35:21.756 --> 00:35:24.757
+says this one cannot be restored, and why.
+
+402
+00:35:25.182 --> 00:35:28.046
+Nothing is changed by a damaged backup.
+
+403
+00:35:28.046 --> 00:35:33.993
+Make a new one now, and keep copies in
+another place, as the backups video shows.
+
+404
+00:35:37.614 --> 00:35:40.862
+Help has a guide for when
+something does not work,
+
+405
+00:35:40.862 --> 00:35:44.110
+with the usual problems
+and what to do about each.
+
+406
+00:35:44.531 --> 00:35:49.149
+If you ask someone for help, name
+the version from Settings, About,
+
+407
+00:35:49.149 --> 00:35:51.631
+and add the report from Diagnostics.
+
+408
+00:35:51.631 --> 00:35:56.180
+It lists what ResearchBase sent to
+services, never what was asked.
+
+409
+00:35:58.081 --> 00:36:03.963
+An AI application on this computer, such
+as Claude Desktop or ChatGPT desktop,
+
+410
+00:36:03.963 --> 00:36:08.941
+can read the papers you share with
+it, while ResearchBase is open.
+
+411
+00:36:08.941 --> 00:36:10.977
+Nothing is shared at first.
+
+412
+00:36:11.397 --> 00:36:17.028
+What the application reads goes to its
+company, under the terms of your plan there.
+
+413
+00:36:17.028 --> 00:36:19.538
+ResearchBase itself signs in nowhere.
+
+414
+00:36:21.449 --> 00:36:26.926
+For Claude Desktop, save
+ResearchBase’s extension and open it:
+
+415
+00:36:26.926 --> 00:36:34.346
+Claude Desktop installs it and runs it with
+its own Node.js. Nothing else is needed.
+
+416
+00:36:36.031 --> 00:36:42.460
+ChatGPT desktop, Codex and other
+applications that start a local server run
+
+417
+00:36:42.460 --> 00:36:49.318
+ResearchBase’s script instead. Prepare
+the script shows exactly what to enter in
+
+418
+00:36:49.318 --> 00:36:50.604
+their settings.
+
+419
+00:36:51.027 --> 00:36:56.649
+This was not tried with a real ChatGPT
+desktop when this version was made,
+
+420
+00:36:56.649 --> 00:37:02.270
+and its settings may offer only servers
+on the internet. The page says so.
+
+421
+00:37:08.153 --> 00:37:13.678
+You choose what an application may read,
+paper by paper or a whole project:
+
+422
+00:37:13.678 --> 00:37:19.646
+the details always, the text, and your
+marked passages and notes only if you tick
+
+423
+00:37:19.646 --> 00:37:20.014
+them.
+
+424
+00:37:20.435 --> 00:37:25.595
+A paper whose status is not known is
+shared only if you confirm it here,
+
+425
+00:37:25.595 --> 00:37:28.748
+by its own tick, as is
+an unpublished paper.
+
+426
+00:37:29.169 --> 00:37:34.674
+AI features are off in this library,
+so the dialog offers to turn them on,
+
+427
+00:37:34.674 --> 00:37:37.650
+with Local only, and to turn sharing on.
+
+428
+00:37:47.274 --> 00:37:53.384
+Test connection goes through ResearchBase’s
+side of the connection, step by step.
+
+429
+00:37:53.384 --> 00:37:57.759
+Whether an application is set
+up shows under Last request,
+
+430
+00:37:57.759 --> 00:37:59.871
+once you asked it something.
+
+431
+00:38:02.012 --> 00:38:06.316
+Papers readable now lists exactly
+what an application may read,
+
+432
+00:38:06.316 --> 00:38:09.458
+and What was read lists
+every request it made.
+
+433
+00:38:11.438 --> 00:38:16.995
+If an application finds nothing, this
+goes through it in order: is sharing on,
+
+434
+00:38:16.995 --> 00:38:20.985
+is ResearchBase listening, is
+AI on, does the test pass,
+
+435
+00:38:20.985 --> 00:38:24.690
+has an application connected,
+may any paper be read.
+
+436
+00:38:24.690 --> 00:38:29.535
+It marks the first step that stands
+in the way, and says what to do.
+
+437
+00:38:33.561 --> 00:38:38.810
+For one paper, it says whether it may
+be read, and which rule decides: here,
+
+438
+00:38:38.810 --> 00:38:40.882
+a paper that was never shared.
+
+439
+00:38:42.888 --> 00:38:47.784
+A group’s server keeps the
+group’s papers, notes and files.
+
+440
+00:38:47.784 --> 00:38:53.427
+Its files can be kept instead in a
+folder your group already shares,
+
+441
+00:38:53.427 --> 00:38:58.738
+through Google Drive, OneDrive,
+Dropbox or a SharePoint library.
+
+442
+00:38:58.738 --> 00:39:02.057
+The server still coordinates everything.
+
+443
+00:39:06.476 --> 00:39:12.936
+This is for a server on a computer of the
+group, with your institution’s sign-in.
+
+444
+00:39:12.936 --> 00:39:15.887
+The examples typed here are invented.
+
+445
+00:39:29.781 --> 00:39:35.482
+Files in our shared storage names that
+folder, on the server’s computer.
+
+446
+00:39:35.482 --> 00:39:37.699
+Give it a folder of its own.
+
+447
+00:39:38.124 --> 00:39:43.381
+The server keeps every file there
+encrypted, under names that say nothing.
+
+448
+00:39:43.381 --> 00:39:46.223
+Its database and its key never go there.
+
+449
+00:39:46.660 --> 00:39:53.073
+A file is safe in the group’s storage
+only once the provider’s application has
+
+450
+00:39:53.073 --> 00:39:58.828
+uploaded it, and nothing is uploaded
+while it is paused or signed out.
+
+451
+00:39:58.828 --> 00:40:03.268
+Anyone who may change the
+folder can delete the files.
+
+452
+00:40:03.688 --> 00:40:07.374
+The commands to start
+that server appear below,
+
+453
+00:40:07.374 --> 00:40:11.295
+with the key made once in
+the server’s own folder.
+
+454
+00:40:13.456 --> 00:40:18.075
+For this video, a server like that
+already runs on this computer,
+
+455
+00:40:18.075 --> 00:40:21.913
+with its files in an ordinary
+folder of this computer.
+
+456
+00:40:21.913 --> 00:40:24.116
+No storage provider takes part.
+
+457
+00:40:33.809 --> 00:40:37.416
+The server wrote the file
+to the folder, encrypted,
+
+458
+00:40:37.416 --> 00:40:40.599
+under names that say
+nothing about the paper.
+
+459
+00:40:40.599 --> 00:40:45.480
+With Google Drive or OneDrive, their
+application would now upload it.
+
+460
+00:40:58.561 --> 00:41:02.117
+On another member’s
+computer nothing changes:
+
+461
+00:41:02.117 --> 00:41:08.440
+Save a copy fetches the file through the
+server, which reads it from the folder.
+
+462
+00:41:08.860 --> 00:41:15.121
+Members never need the folder themselves.
+Only the server’s computer does.
+
+463
+00:41:18.604 --> 00:41:23.682
+This is a member’s computer,
+with a group’s project open.
+
+464
+00:41:23.682 --> 00:41:28.849
+Each computer chooses for itself
+what it keeps of a group,
+
+465
+00:41:28.849 --> 00:41:31.343
+and nobody else is affected.
+
+466
+00:41:33.528 --> 00:41:36.776
+Always available offline keeps every file.
+
+467
+00:41:36.776 --> 00:41:40.023
+On demand keeps a file once you opened it.
+
+468
+00:41:40.023 --> 00:41:43.812
+Online only opens files
+while the server answers.
+
+469
+00:41:43.812 --> 00:41:48.993
+Metadata only keeps the details,
+and Excluded keeps nothing at all,
+
+470
+00:41:48.993 --> 00:41:50.462
+not even the title.
+
+471
+00:41:57.847 --> 00:42:03.424
+A paper can have a setting of its own: this
+one is always to be available offline,
+
+472
+00:42:03.424 --> 00:42:05.260
+whatever its project keeps.
+
+473
+00:42:07.846 --> 00:42:12.989
+Where a paper is in several places,
+the one that keeps most counts,
+
+474
+00:42:12.989 --> 00:42:16.827
+and a paper’s own setting
+comes before its places.
+
+475
+00:42:20.753 --> 00:42:24.800
+Why is it here? says what this
+computer keeps of the paper,
+
+476
+00:42:24.800 --> 00:42:28.916
+and which setting decides: here,
+the one set for this paper.
+
+477
+00:42:29.343 --> 00:42:33.368
+Change what is kept opens the
+same choice, for this paper.
+
+478
+00:42:39.153 --> 00:42:42.417
+Another paper follows
+its project: On demand,
+
+479
+00:42:42.417 --> 00:42:45.319
+because of the setting for this project.
+
+480
+00:42:48.620 --> 00:42:53.464
+Sync and storage sets what computers
+keep where nothing else is set,
+
+481
+00:42:53.464 --> 00:42:58.807
+and which kinds of content: PDFs,
+supplements, and what is said in a group.
+
+482
+00:43:01.120 --> 00:43:07.943
+This is Robin Example’s computer. The
+person who runs the group sent them an
+
+483
+00:43:07.943 --> 00:43:14.407
+invitation: a link, by e-mail or chat.
+It can be used once, and expires.
+
+484
+00:43:16.803 --> 00:43:21.208
+Paste the link, and continue. No
+account anywhere else is needed.
+
+485
+00:43:26.353 --> 00:43:30.801
+Now you wait for approval, and
+your screen shows a check code.
+
+486
+00:43:30.801 --> 00:43:35.178
+Read it to the person who invited
+you, by phone or in person,
+
+487
+00:43:35.178 --> 00:43:40.846
+never in the same message as the link.
+It shows them that the request is yours.
+
+488
+00:43:42.685 --> 00:43:45.632
+Once they typed the
+code, you are a member.
+
+489
+00:43:45.632 --> 00:43:50.771
+Your computer learns it at its next
+exchange, or at once with Exchange now.
+
+490
+00:43:52.928 --> 00:43:56.748
+The group appears in your
+library, below your own papers,
+
+491
+00:43:56.748 --> 00:44:00.770
+with the projects you may see.
+Your own library stays yours:
+
+492
+00:44:00.770 --> 00:44:03.652
+nothing in it is shared
+until you share it.
+
+493
+00:44:05.523 --> 00:44:10.301
+What this computer keeps of the group
+is for you to choose, with Keep here.
+
+494
+00:44:10.301 --> 00:44:11.766
+Another video shows it.
+
+495
+00:44:13.743 --> 00:44:16.435
+For groups you joined on another computer,
+
+496
+00:44:16.435 --> 00:44:20.216
+Add a group you belong to adds
+them here from their server.
+
+497
+00:44:20.216 --> 00:44:23.484
+A group you have never
+joined needs its invitation.
+
+498
+00:44:27.285 --> 00:44:31.903
+A research group can work through
+a folder that Google Drive,
+
+499
+00:44:31.903 --> 00:44:35.991
+OneDrive or SharePoint keeps
+on each of its computers.
+
+500
+00:44:35.991 --> 00:44:39.777
+There is no server to run,
+and no account with us.
+
+501
+00:44:39.777 --> 00:44:45.152
+The provider’s own application copies
+the folder between the computers.
+
+502
+00:44:45.574 --> 00:44:49.547
+In this video, three
+computers are shown on one,
+
+503
+00:44:49.547 --> 00:44:54.595
+and a small program stands in
+for the provider’s application.
+
+504
+00:44:54.595 --> 00:44:57.575
+Nothing goes to Google or Microsoft.
+
+505
+00:44:59.346 --> 00:45:03.811
+First, where the folder lives. The
+steps below follow your choice.
+
+506
+00:45:04.240 --> 00:45:08.745
+For OneDrive, you make a new folder
+in OneDrive in File Explorer,
+
+507
+00:45:08.745 --> 00:45:14.151
+and choose Always keep on this device,
+so that its files stay on the computer.
+
+508
+00:45:15.728 --> 00:45:19.632
+For SharePoint, you sync a
+folder of a document library,
+
+509
+00:45:19.632 --> 00:45:22.141
+so that it appears in File Explorer.
+
+510
+00:45:23.727 --> 00:45:28.739
+For Google Drive, you install Google
+Drive for desktop, and make a new,
+
+511
+00:45:28.739 --> 00:45:31.492
+empty folder for the group in My Drive.
+
+512
+00:45:32.704 --> 00:45:38.196
+ResearchBase calls this trusted
+shared-folder mode. Read what it promises.
+
+513
+00:45:38.196 --> 00:45:42.947
+The group’s papers, notes and
+names are encrypted in the folder,
+
+514
+00:45:42.947 --> 00:45:48.068
+but everyone you share the folder
+with can see that the group exists,
+
+515
+00:45:48.068 --> 00:45:50.888
+and the provider keeps its own copies.
+
+516
+00:45:50.888 --> 00:45:54.525
+A server gives more control;
+this way needs none.
+
+517
+00:45:55.639 --> 00:45:58.352
+And read its limits. The most important:
+
+518
+00:45:58.352 --> 00:46:02.557
+removing someone from the group
+does not take away the folder.
+
+519
+00:46:02.557 --> 00:46:06.084
+You also stop sharing it
+with them in your provider.
+
+520
+00:46:10.662 --> 00:46:14.945
+Choose the folder: your
+system’s folder window opens,
+
+521
+00:46:14.945 --> 00:46:19.067
+and you pick the empty
+folder you made in My Drive.
+
+522
+00:46:19.496 --> 00:46:25.287
+Your group is ready. Its recovery code
+brings it back if every computer of yours is
+
+523
+00:46:25.287 --> 00:46:29.544
+lost. Write it on paper and keep
+it apart from this computer.
+
+524
+00:46:29.544 --> 00:46:31.637
+ResearchBase does not keep it.
+
+525
+00:46:36.018 --> 00:46:41.483
+First share the folder with the person,
+in Google Drive, as the steps say.
+
+526
+00:46:41.483 --> 00:46:46.949
+Then send them the invitation, a code,
+by e-mail or chat. Both are needed.
+
+527
+00:46:48.745 --> 00:46:52.650
+The group is on this computer
+now, with the folder it uses.
+
+528
+00:46:53.393 --> 00:47:00.231
+This is Robin Example’s computer. They
+accepted the shared folder in Google Drive,
+
+529
+00:47:00.231 --> 00:47:03.900
+and it is on their
+computer, under My Drive.
+
+530
+00:47:07.106 --> 00:47:12.662
+With OneDrive or SharePoint, you add a
+shortcut to the shared folder in My files
+
+531
+00:47:12.662 --> 00:47:17.870
+instead, and keep it on this device.
+The steps follow your choice here too.
+
+532
+00:47:22.465 --> 00:47:25.365
+Paste the invitation, give your name,
+
+533
+00:47:25.365 --> 00:47:29.048
+and choose the group’s
+folder on this computer.
+
+534
+00:47:30.234 --> 00:47:35.804
+Read this check code to the person who
+invited you, by phone or in person,
+
+535
+00:47:35.804 --> 00:47:39.116
+never in the same message
+as the invitation.
+
+536
+00:47:39.116 --> 00:47:42.127
+It shows them that the request is yours.
+
+537
+00:47:44.726 --> 00:47:48.857
+Back on the first computer. The
+request arrives through the folder.
+
+538
+00:47:52.731 --> 00:47:57.518
+Type the code they read to you, and
+approve. A wrong code is refused.
+
+539
+00:47:59.261 --> 00:48:05.481
+On Robin Example’s computer, the
+approval arrives through the folder too.
+
+540
+00:48:07.618 --> 00:48:11.351
+People lists everyone in
+the group, and their role.
+
+541
+00:48:11.351 --> 00:48:15.451
+Being in the group is not the
+same as having the folder:
+
+542
+00:48:15.451 --> 00:48:20.868
+the folder is shared in Google Drive,
+and the group’s keys are given here.
+
+543
+00:48:23.084 --> 00:48:26.282
+Your laptop joins as you,
+not as a new member.
+
+544
+00:48:26.282 --> 00:48:30.732
+Make a code for it from a computer
+that is already in the group.
+
+545
+00:48:37.066 --> 00:48:42.599
+On the laptop, the same steps: the code,
+a name for this computer, the folder.
+
+546
+00:48:51.510 --> 00:48:57.289
+It shows as another computer of yours. Type
+the code your laptop shows, and approve.
+
+547
+00:49:01.006 --> 00:49:03.227
+One person, two computers.
+
+548
+00:49:05.238 --> 00:49:10.909
+The next video shows working together:
+papers and PDFs, offline work,
+
+549
+00:49:10.909 --> 00:49:15.759
+changes made on two computers
+at once, people, and backups.
+
+550
+00:49:18.033 --> 00:49:21.904
+This group works through
+a folder in OneDrive.
+
+551
+00:49:21.904 --> 00:49:27.626
+In this video, a small program stands
+in for OneDrive’s application,
+
+552
+00:49:27.626 --> 00:49:33.432
+and nothing goes to Microsoft. The
+group’s papers are in the library,
+
+553
+00:49:33.432 --> 00:49:37.807
+under the group. A paper’s
+PDF is shared on its own,
+
+554
+00:49:37.807 --> 00:49:41.762
+once you have checked
+that it may be passed on.
+
+555
+00:49:46.625 --> 00:49:50.597
+Say why it may be passed
+on, confirm, and share.
+
+556
+00:49:50.597 --> 00:49:57.218
+The file goes into the folder encrypted:
+only the group’s computers can open it.
+
+557
+00:50:02.917 --> 00:50:09.428
+On Robin Example’s computer, each computer
+chooses what it keeps of the group.
+
+558
+00:50:09.428 --> 00:50:11.432
+Nobody else is affected.
+
+559
+00:50:11.858 --> 00:50:16.878
+Always available offline keeps every
+file of this project on this computer,
+
+560
+00:50:16.878 --> 00:50:19.421
+ready for when there is no connection.
+
+561
+00:50:23.783 --> 00:50:29.588
+Now this computer is offline, on a
+train, say: the provider copies nothing.
+
+562
+00:50:29.588 --> 00:50:33.226
+The PDF is kept here, so
+it opens all the same.
+
+563
+00:50:40.307 --> 00:50:44.873
+Your own notes on it stay on this computer
+unless you share them with the group.
+
+564
+00:50:45.299 --> 00:50:51.569
+While both computers were offline, both
+people changed the group’s reading notes.
+
+565
+00:50:51.569 --> 00:50:54.898
+When they are back
+online, nothing is lost.
+
+566
+00:50:56.400 --> 00:50:59.439
+Every computer shows the same version.
+
+567
+00:50:59.439 --> 00:51:05.436
+The person whose change is not the one
+shown is asked, on the group’s card.
+
+568
+00:51:05.859 --> 00:51:10.262
+Both texts are side by side:
+the one shown now, and yours.
+
+569
+00:51:10.689 --> 00:51:13.636
+Keep both puts the two
+together, for everyone.
+
+570
+00:51:16.462 --> 00:51:21.628
+People is where the owner gives roles.
+A reader reads and writes nothing.
+
+571
+00:51:21.628 --> 00:51:26.299
+An administrator invites and approves
+people, and manages members,
+
+572
+00:51:26.299 --> 00:51:27.714
+but never the owner.
+
+573
+00:51:30.330 --> 00:51:34.889
+Removing someone stops their computers
+at their next look at the folder.
+
+574
+00:51:34.889 --> 00:51:40.145
+What the group writes once the removal has
+reached its computers is sealed with new
+
+575
+00:51:40.145 --> 00:51:44.071
+keys they do not have. What they
+already have stays with them,
+
+576
+00:51:44.071 --> 00:51:47.427
+so stop sharing the folder
+with them in OneDrive too.
+
+577
+00:51:47.427 --> 00:51:51.987
+If someone with two computers loses
+one, People cuts only that computer,
+
+578
+00:51:51.987 --> 00:51:56.736
+by its name, and the person stays. Here,
+Close leaves everything as it was.
+
+579
+00:51:58.515 --> 00:52:01.957
+A project can also be
+kept to some people only.
+
+580
+00:52:01.957 --> 00:52:07.889
+New project lets you choose them, and
+Restricted projects changes who is in each.
+
+581
+00:52:07.889 --> 00:52:12.795
+People outside such a project cannot
+read it, even with the folder.
+
+582
+00:52:13.209 --> 00:52:19.149
+Back up as for your own library. A backup
+holds your own library, not the group:
+
+583
+00:52:19.149 --> 00:52:23.827
+the group is kept by the folder
+and by every member’s computer.
+
+584
+00:52:23.827 --> 00:52:28.431
+Restoring a backup on this computer
+keeps the groups it is in,
+
+585
+00:52:28.431 --> 00:52:31.104
+and each catches up from the folder.
+
+586
+00:52:31.526 --> 00:52:35.845
+And keep the recovery code: if
+every computer of yours is lost,
+
+587
+00:52:35.845 --> 00:52:40.987
+Recover my group with its recovery code
+brings the group back to a new one.
+
+588
+00:52:43.251 --> 00:52:48.451
+These papers are in the group’s
+project, without their PDFs.
+
+589
+00:52:48.451 --> 00:52:52.957
+Some of them I read through
+my university’s licence.
+
+590
+00:52:52.957 --> 00:52:59.890
+A licence like that usually lets me share
+a copy with other authorized users for
+
+591
+00:52:59.890 --> 00:53:03.443
+research, but not pass it on beyond them.
+
+592
+00:53:05.396 --> 00:53:12.303
+In the project’s PDF sharing, its owner
+or an administrator can turn on Internal
+
+593
+00:53:12.303 --> 00:53:16.447
+Research Group Reading.
+It is off until they do.
+
+594
+00:53:18.375 --> 00:53:24.695
+Turn it on only if everyone you let into
+this project is an authorized user under
+
+595
+00:53:24.695 --> 00:53:30.157
+those licences. ResearchBase cannot
+read a licence: this rests on you,
+
+596
+00:53:30.157 --> 00:53:33.746
+and the group’s record
+keeps who turned it on.
+
+597
+00:53:35.832 --> 00:53:41.237
+Below, the papers here without a PDF in
+the group. I share theirs in one go.
+
+598
+00:53:43.442 --> 00:53:49.194
+One reason for all of them. A paper whose
+reason differs gets its own, in its row.
+
+599
+00:53:49.614 --> 00:53:56.891
+Nobody has confirmed these papers’ status
+yet, so I am asked, paper by paper:
+
+600
+00:53:56.891 --> 00:54:03.695
+work under review, or unpublished,
+would need my institution’s approval.
+
+601
+00:54:04.996 --> 00:54:09.007
+And one confirmation,
+once for all of them,
+
+602
+00:54:09.007 --> 00:54:16.377
+that the project’s members are authorized
+users under my institution’s licence.
+
+603
+00:54:16.791 --> 00:54:23.590
+Remember my preference means that PDFs of
+papers I add to this project later are
+
+604
+00:54:23.590 --> 00:54:29.624
+shared the same way. If the project’s
+members change, I am asked again.
+
+605
+00:54:33.785 --> 00:54:39.506
+The report says what was shared, what
+was skipped and why, and what failed,
+
+606
+00:54:39.506 --> 00:54:44.236
+with its error. A publisher’s
+restriction is never overridden:
+
+607
+00:54:44.236 --> 00:54:46.219
+such a paper stays a link.
+
+608
+00:54:54.553 --> 00:55:00.941
+On Robin Example’s computer, the file
+says it is for internal reading in this
+
+609
+00:55:00.941 --> 00:55:04.260
+project. There is no Save a copy for it.
+
+610
+00:55:04.707 --> 00:55:09.876
+It opens here, also offline once
+it is kept on this computer,
+
+611
+00:55:09.876 --> 00:55:12.418
+like any of the group’s files.
+
+612
+00:55:12.845 --> 00:55:18.490
+If the owner turns the option off, such
+files are no longer opened in the project.
+
+613
+00:55:18.490 --> 00:55:21.656
+Everything else about
+sharing stays as it was.
+
+614
+00:55:23.582 --> 00:55:29.245
+ResearchBase can look for a newer version
+of itself, download it and install it.
+
+615
+00:55:29.245 --> 00:55:31.723
+Nothing is asked until you want it.
+
+616
+00:55:36.517 --> 00:55:40.848
+Check for updates in Help
+opens Settings, Updates.
+
+617
+00:55:40.848 --> 00:55:46.738
+It names the version you have,
+1.0.0-rc.7, and how it was installed,
+
+618
+00:55:46.738 --> 00:55:50.290
+which decides how an update is installed.
+
+619
+00:55:50.716 --> 00:55:55.525
+The same page is in Settings, in the
+list of sections, under Updates.
+
+620
+00:55:57.577 --> 00:56:02.285
+In this video a small server on
+this computer stands in for GitHub,
+
+621
+00:56:02.285 --> 00:56:08.118
+with an example release signed by a key
+made for the video. Nothing goes to GitHub.
+
+622
+00:56:08.529 --> 00:56:14.334
+A check asks GitHub only which releases
+exist. Nothing of your library is sent.
+
+623
+00:56:16.726 --> 00:56:20.474
+A newer version was found: 1.0.0-rc.8.
+
+624
+00:56:20.474 --> 00:56:25.505
+Its notes are shown as the
+release page gives them.
+
+625
+00:56:25.918 --> 00:56:32.005
+Before offering it, ResearchBase checked
+the release’s signature with the key it
+
+626
+00:56:32.005 --> 00:56:35.809
+carries. A release that is
+not signed by that key,
+
+627
+00:56:35.809 --> 00:56:40.222
+or whose list of files was
+changed, is not offered at all.
+
+628
+00:56:42.948 --> 00:56:48.910
+The file is downloaded, and its size and
+checksum are compared with the signed list.
+
+629
+00:56:48.910 --> 00:56:52.955
+A file that differs is deleted,
+and nothing is installed.
+
+630
+00:56:53.364 --> 00:56:58.557
+Before the button, ResearchBase says
+what installing does on this computer.
+
+631
+00:56:58.557 --> 00:57:04.236
+Here, with the Windows installer, it replaces
+this version without uninstalling it
+
+632
+00:57:04.236 --> 00:57:04.651
+first.
+
+633
+00:57:08.056 --> 00:57:12.281
+First a backup of your whole
+library is made, like Back up now,
+
+634
+00:57:12.281 --> 00:57:14.628
+and listed with your other backups.
+
+635
+00:57:14.628 --> 00:57:18.651
+Then ResearchBase would close
+and the installer would start.
+
+636
+00:57:19.065 --> 00:57:22.174
+In this video the
+installer is not started.
+
+637
+00:57:22.174 --> 00:57:26.730
+On your computer, ResearchBase
+starts again as the new version,
+
+638
+00:57:26.730 --> 00:57:29.260
+and brings your library up to date.
+
+639
+00:57:29.260 --> 00:57:35.262
+If that fails, every database is put back
+as it was, and the start says what to do.
+
+640
+00:57:35.677 --> 00:57:38.377
+Stable offers finished versions only.
+
+641
+00:57:38.377 --> 00:57:43.193
+Prerelease also offers release
+candidates, which may still change.
+
+642
+00:57:43.193 --> 00:57:47.060
+A release candidate uses
+Prerelease until you choose.
+
+643
+00:57:49.275 --> 00:57:52.729
+Automatic checks are off
+unless you turn them on.
+
+644
+00:57:52.729 --> 00:57:58.579
+Then ResearchBase checks at most once a
+day, tells you once about each new version,
+
+645
+00:57:58.579 --> 00:58:01.821
+and downloads or installs
+nothing without you.
+
+646
+00:58:03.215 --> 00:58:07.722
+Versions up to 1.0.0-rc.6
+cannot update themselves.
+
+647
+00:58:07.722 --> 00:58:14.527
+Install this version once by hand, over
+the old one, without uninstalling it:
+
+648
+00:58:14.527 --> 00:58:19.387
+your library stays. Later
+versions then come from here.
+
+649
+00:58:19.387 --> 00:58:23.629
+The installation guide
+has every system’s steps.

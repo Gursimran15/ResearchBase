@@ -35,7 +35,10 @@ let dataDir = '';
 let app: ElectronApplication | null = null;
 let page: Page;
 let server: ReleaseStandIn | null = null;
-test.afterEach(async () => {
+test.afterEach(async ({}, info) => {
+  // A failed rehearsal keeps the program's log with its results (review R7-6e-04): synthetic data, a throwaway machine.
+  const log = dataDir ? path.join(dataDir, 'logs', 'researchbase.log') : '';
+  if (info.status !== info.expectedStatus && log && fs.existsSync(log)) fs.copyFileSync(log, info.outputPath('researchbase.log'));
   await app?.close().catch(() => {});
   await server?.close();
   if (dataDir) removeDir(dataDir);
@@ -120,10 +123,22 @@ async function waitForLog(text: string, ms: number, after?: string): Promise<voi
   }
 }
 
-/** Stops the new version, which the driver cannot reach (a release build), by its name: only on GitHub's runner. */
+/**
+ * Stops the new version, which the driver cannot reach (a release build), by its program's own name: only on GitHub's
+ * runner. Never by a pattern on whole command lines: the runner's checkout is in a folder named ResearchBase, so this
+ * test's own runner would match it (review R7-6e-01). On Linux the program is `researchbase` (its mount's or unpacked
+ * folder's file), on macOS `ResearchBase`; the AppImage's runtime, which holds the mount, is left to end by itself.
+ */
 function stopNewVersion(): void {
-  if (process.platform === 'win32') execFileSync('taskkill', ['/F', '/T', '/IM', 'ResearchBase.exe'], { stdio: 'ignore' });
-  else execFileSync('pkill', ['-f', 'ResearchBase'], { stdio: 'ignore' });
+  if (process.platform === 'win32') {
+    execFileSync('taskkill', ['/F', '/T', '/IM', 'ResearchBase.exe'], { stdio: 'ignore' });
+    return;
+  }
+  const name = process.platform === 'darwin' ? 'ResearchBase' : 'researchbase';
+  let found = '';
+  try { found = execFileSync('pgrep', ['-x', '-l', name], { encoding: 'utf8' }); } catch { /* none found: pkill says so */ }
+  console.log(`stopping the new version, the processes named ${name}:\n${found}`);
+  execFileSync('pkill', ['-x', name], { stdio: 'ignore' });
 }
 
 test('an installed rehearsal build updates itself through its window to this run’s release, and the library is kept', async () => {

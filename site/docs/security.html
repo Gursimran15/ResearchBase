@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; media-src 'self' https://github.com/Gursimran15/ResearchBase/releases/download/ https://release-assets.githubusercontent.com https://objects.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Security · ResearchBase documentation</title>
+<meta name="description" content="">
+<link rel="icon" href="../favicon.ico?v=5c328fce73" sizes="16x16 32x32 48x48">
+<link rel="icon" href="../favicon.svg?v=3bd31f27ac" type="image/svg+xml">
+<link rel="icon" href="../favicon-16.png?v=9a8f88e04c" type="image/png" sizes="16x16">
+<link rel="icon" href="../favicon-32.png?v=77f59add1e" type="image/png" sizes="32x32">
+<link rel="icon" href="../favicon-48.png?v=233d046c11" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png?v=50d15d5399" sizes="180x180">
+<link rel="stylesheet" href="../style.css?v=bd68e82758">
+<script src="../docs/search-index.js" defer></script>
+<script src="../site.js?v=1aabb58711" defer></script>
+</head>
+<body data-version="1.0.0-rc.7" data-release="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../index.html"><img src="../favicon.svg?v=3bd31f27ac" width="28" height="28" alt=""> ResearchBase</a>
+    <nav aria-label="Site">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#groups">Groups</a>
+      <a href="../tutorials.html">Tutorials</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://github.com/Gursimran15/ResearchBase" class="gh">GitHub</a>
+    </nav>
+    <a class="button small" href="../index.html#download">Download</a>
+  </div>
+</header>
+<main id="main">
+
+  <div class="wrap docs">
+    <button class="docnav-toggle" type="button" aria-expanded="false" aria-controls="docnav" hidden>Contents</button>
+    <div id="docnav"><nav class="docnav" aria-label="Documentation">
+      <form class="search" role="search" hidden><label for="q" class="vh">Search the documentation</label><input id="q" name="q" type="search" placeholder="Search the documentation" autocomplete="off"></form>
+      <p class="group">Get started</p><ul><li><a href="quickstart.html">Quick start</a></li><li><a href="install.html">Install and update</a></li><li><a href="release-status.html">What this release was tested on</a></li><li><a href="changelog.html">Release notes</a></li></ul>
+      <p class="group">Use ResearchBase</p><ul><li><a href="guide.html">User guide</a></li><li><a href="zotero.html">Zotero</a></li><li><a href="backups.html">Backups and recovery</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul>
+      <p class="group">Research groups</p><ul><li><a href="shared-folder-groups.html">A group in a shared folder</a></li><li><a href="group-admin.html">Running a group on a server</a></li><li><a href="microsoft.html">Microsoft sign-in and storage</a></li></ul>
+      <p class="group">Host a group server</p><ul><li><a href="self-hosting.html">A server of your own</a></li><li><a href="cloudflare.html">A server at Cloudflare</a></li></ul>
+      <p class="group">Privacy and security</p><ul><li><a href="privacy.html">Privacy</a></li><li><a href="security.html" aria-current="page">Security</a></li></ul>
+      <p class="group">Developers</p><ul><li><a href="development.html">Building and testing</a></li><li><a href="portable-format.html">The portable library format</a></li><li><a href="dependencies.html">Dependencies</a></li></ul>
+    </nav></div>
+    <article class="doc">
+      <p class="crumb muted small">Privacy and security</p>
+      <h1>Security</h1>
+      <details class="onpage"><summary>On this page</summary><ul><li><a href="#reporting-a-problem">Reporting a problem</a></li><li><a href="#what-researchbase-protects-and-how">What ResearchBase protects, and how</a></li><li><a href="#what-it-does-not-protect-against">What it does not protect against</a></li></ul></details>
+      <div class="prose">
+<h2 id="reporting-a-problem"><a class="anchor" href="#reporting-a-problem" aria-hidden="true" tabindex="-1">#</a>Reporting a problem</h2>
+<p>Please do not describe a security problem in a public issue. Use <strong>Security › Report a vulnerability</strong> on the repository&#39;s GitHub page, which reaches the maintainers privately. Say what you saw, on which version and system, and how to see it again, with invented papers only. You will get an answer there.</p>
+<p>Only the latest release candidate is looked after. A correction comes as a new release. From 1.0.0-rc.7, ResearchBase can install one itself, when you ask, and only a release whose list of files is signed with one of the two keys the application carries (Ed25519). Each downloaded file&#39;s size and SHA-256 must be the ones that list gives. The signature says the files are the ones the project&#39;s owner signed; it is not a code signature, and Windows and macOS still warn at the first start.</p>
+<h2 id="what-researchbase-protects-and-how"><a class="anchor" href="#what-researchbase-protects-and-how" aria-hidden="true" tabindex="-1">#</a>What ResearchBase protects, and how</h2>
+<p><strong>Your library stays on your computer.</strong> Papers, notes, marks, ideas and settings are in your account&#39;s application folder, never in the program&#39;s folder and never in the repository. There is no account, no statistics and no request that you did not ask for; <em>Settings › Diagnostics</em> lists every request made, without its content.</p>
+<p><strong>The window is kept apart from the data.</strong></p>
+<ul>
+<li>The window runs sandboxed, with context isolation, without Node.js and with a strict Content Security Policy.</li>
+<li>It loads only the application&#39;s own pages, refuses navigation and new windows, and opens outside links (<code>https:</code> and <code>mailto:</code> only) in your browser after asking.</li>
+<li>Storage, the network and synchronization run in a separate process.</li>
+<li>PDFs are taken apart in another one, with no database, key or network, under limits of time and memory, and no script in a PDF runs.</li>
+<li>The release build turns off Electron&#39;s debugging and the ways to run it as plain Node.js.</li>
+</ul>
+<p><strong>Keys and tokens</strong> go to the operating system&#39;s protection (the Windows credential protection, the macOS Keychain, the Linux secret service). Where there is none, they are kept only until ResearchBase closes, and it says so. They are never written to logs.</p>
+<p><strong>AI is off until you turn it on.</strong> Before any text goes to a model you see the exact text and where it goes. A paper not confirmed as published never goes to a model outside your computer.</p>
+<p><strong>AI applications on your computer</strong> (Claude Desktop, ChatGPT desktop, Codex) read only while you have turned this on and ResearchBase is open, and only what you shared, through five read-only tools.</p>
+<ul>
+<li><strong>The connection:</strong> a local pipe with a new name and a new token at each start, checked on both sides, that reaches nothing else.</li>
+<li><strong>Limits:</strong> connections, size and calls per minute.</li>
+<li><strong>The record:</strong> every call is recorded, by ids and counts, before it is answered.</li>
+<li><strong>Text from papers</strong> reaches the application as marked data, not as instructions.</li>
+</ul>
+<p><strong>Groups.</strong></p>
+<ul>
+<li><strong>Two ways:</strong> a group works through a server it chooses, or, in <strong>trusted shared-folder mode</strong>, through a folder that Google Drive, OneDrive, SharePoint, another synchronized folder or a network folder shares between its computers (<a href="shared-folder-groups.html">SHARED_FOLDER_GROUPS.md</a>).</li>
+<li><strong>The server:</strong> members sign in with a sign-in provider, or with a key kept on their computer and approved by a check code read out.</li>
+<li><strong>Who sees what:</strong> roles decide what each member may see and do, and the server checks every request.</li>
+<li><strong>What stays private:</strong> your own library, private notes and reading status never go to the group.</li>
+<li><strong>Ending access:</strong> when a member&#39;s access ends, the group&#39;s files kept on that computer are deleted with their keys. In a group in a shared folder that computer does it itself, so a computer altered not to keeps them.</li>
+<li><strong>In a shared folder:</strong> the folder never holds a database; each computer keeps its own outside it. The folder holds files sealed with keys that only the group&#39;s computers hold, and signed by the computer that wrote them, beside a small marker file that names no one. Each computer joins by an invitation and a check code read out, and checks every statement and change the others wrote against the group&#39;s roles. The provider decides who can reach the folder; the group decides who may read and do what.</li>
+</ul>
+<p><strong>Backups</strong> to a folder of your choice are encrypted, with a key file you keep apart.</p>
+<h2 id="what-it-does-not-protect-against"><a class="anchor" href="#what-it-does-not-protect-against" aria-hidden="true" tabindex="-1">#</a>What it does not protect against</h2>
+<ul>
+<li><p><strong>Another program running as you on the same computer.</strong> Such a program can read your library&#39;s files directly, and the connection file of AI applications; ResearchBase cannot keep it out.</p>
+</li>
+<li><p><strong>What an AI application or a cloud model does with what it read.</strong> That is under that service&#39;s terms.</p>
+</li>
+<li><p><strong>A server you or your group run.</strong> Its operator can read what members send to it, apart from what each member keeps only on their computer.</p>
+</li>
+<li><p><strong>In a group in a shared folder</strong> (trusted shared-folder mode), there is no server to refuse a change:</p>
+<ul>
+<li>anyone who has the folder and a member&#39;s computer can read what that member reads;</li>
+<li>roles, removals and restricted projects are judged by every computer, but a rule that only the writing computer can keep (that a comment is changed only by its author, say) does not hold against a computer altered to ignore it, though its changes are signed and attributed;</li>
+<li>removing someone does not take back what their computers already received, nor their access to the folder: stop sharing it with them in the provider too;</li>
+<li>the recovery code cannot be changed, and whoever learns it controls the group&#39;s ownership.</li>
+</ul>
+<p>The full list is under <em>Limits</em> in <a href="shared-folder-groups.html">SHARED_FOLDER_GROUPS.md</a>. Choose a group on a server when you need a server&#39;s check of every change.</p>
+</li>
+<li><p><strong>Unsigned packages.</strong> ResearchBase is not signed yet: compare each download with <code>SHA256SUMS.txt</code> from the release page before the first start (<a href="install.html">INSTALL.md</a>).</p>
+</li>
+</ul>
+
+      </div>
+      
+      <p class="source small muted">This page is made from <a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/SECURITY.md">docs/SECURITY.md</a> on GitHub.</p>
+      <nav class="pager" aria-label="Previous and next">
+        <a class="prev" href="privacy.html"><span class="muted small">Previous</span>Privacy</a>
+        <a class="next" href="development.html"><span class="muted small">Next</span>Building and testing</a>
+      </nav>
+    </article>
+  </div>
+</main>
+<footer class="foot">
+  <div class="wrap cols">
+    <div><p class="brand"><img src="../favicon.svg?v=3bd31f27ac" width="22" height="22" alt=""> ResearchBase</p><p class="muted">A research library for your own computer, and a shared workspace for research groups. Free and open source under the <a href="https://github.com/Gursimran15/ResearchBase/blob/main/LICENSE">Apache License 2.0</a>.</p></div>
+    <div><h2>Product</h2><ul><li><a href="../index.html#download">Download</a></li><li><a href="../tutorials.html">Tutorials</a></li><li><a href="../docs/changelog.html">Release notes</a></li><li><a href="../docs/release-status.html">What was tested</a></li></ul></div>
+    <div><h2>Documentation</h2><ul><li><a href="../docs/quickstart.html">Quick start</a></li><li><a href="../docs/install.html">Install and update</a></li><li><a href="../docs/guide.html">User guide</a></li><li><a href="../docs/shared-folder-groups.html">Research groups</a></li></ul></div>
+    <div><h2>Project</h2><ul><li><a href="https://github.com/Gursimran15/ResearchBase">Source on GitHub</a></li><li><a href="https://github.com/Gursimran15/ResearchBase/issues/new">Report a problem</a></li><li><a href="../docs/security.html">Security</a></li><li><a href="../docs/privacy.html">Privacy</a></li></ul></div>
+  </div>
+  <div class="wrap fine"><p>Version 1.0.0-rc.7. This site sets no cookies and has no analytics; GitHub serves it, under <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</a>. Inspired by <a href="https://github.com/HongyuHe/Paperbraid">Paperbraid</a> and <a href="https://scholaris.study/">Scholaris</a>; no code or assets are copied from either.</p></div>
+</footer>
+</body>
+</html>

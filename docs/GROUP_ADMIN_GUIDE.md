@@ -1,8 +1,18 @@
-# Running a research group
+# Running a group on a server
 
 This guide is for a group **on a server**. A group can also work without any server, through a folder that Google Drive, OneDrive, SharePoint, another synchronized folder or a network folder shares between its computers: see [SHARED_FOLDER_GROUPS.md](SHARED_FOLDER_GROUPS.md), which also says when a server is the better choice.
 
 Two jobs, often done by one person: the **operator** runs the server, and an **administrator** runs the group in ResearchBase.
+
+## At a glance
+
+1. Choose where the server runs ([The operator](#the-operator)).
+2. *Sync and storage › Create a group on a server*.
+3. In *Members and projects…*, make projects (*New project*) and set their rules for files and AI.
+4. *Make an invitation*, send it privately, and approve the people who ask to join.
+5. Every week or so, check that the server's last backup was made.
+
+Roles on a server (viewer, contributor, researcher, admin, owner) differ from those of a group in a shared folder (reader, member, administrator, owner).
 
 ## The operator
 
@@ -10,17 +20,17 @@ Choose one way. A group can move from one to the other later.
 
 | | Your own computer | Cloudflare |
 |---|---|---|
-| Needs | A computer that is always on, Node, an address with `https` | An account at Cloudflare |
-| Costs | The computer | Nothing for a small group by the published figures; files beyond 10 GB are charged |
-| Tried | On Windows, with the real application | On Cloudflare's emulator only |
+| Needs | A computer that is always on, Node.js 22.13 or later, an address with `https` | An account at Cloudflare |
+| Costs | The computer | Nothing for a small group by the published figures; files beyond 10 GB are charged. Prices can change: check them |
+| Tried | On one Windows computer (the server and several windows of the real application), not over a network | On Cloudflare's emulator only |
 | Guide | [SELF_HOSTING.md](SELF_HOSTING.md) | [CLOUDFLARE_SETUP.md](CLOUDFLARE_SETUP.md) |
 
 Each can be set up in two ways:
 
-- **Prepared by ResearchBase** (*Create a group › No, I want to run one › At Cloudflare, prepared by ResearchBase* or *On a computer of the group, prepared by ResearchBase*): no sign-in provider. Members join with an invitation link, without an account anywhere; the computer that prepared it creates the group.
+- **Prepared by ResearchBase** (*Sync and storage › Create a group on a server › No, I want to run one ›* then *At Cloudflare, prepared by ResearchBase* or *On a computer of the group, prepared by ResearchBase*): no sign-in provider. Members join with an invitation link, without an account anywhere; the computer that prepared it creates the group.
 - **By hand, with a provider people sign in with** (OpenID Connect), such as an institution's (*Several computers, with a sign-in provider I have*).
 
-*Only this computer, to try it* starts a trial server that only this computer reaches. Files can lie in SharePoint instead ([MICROSOFT_SETUP.md](MICROSOFT_SETUP.md)).
+*Only this computer, to try it* starts a trial server that only this computer reaches. The server can also keep the group's files in SharePoint ([MICROSOFT_SETUP.md](MICROSOFT_SETUP.md)) or in a shared folder ([SELF_HOSTING.md](SELF_HOSTING.md)).
 
 **The operator can read everything on the server.** Tell the group who that is.
 
@@ -66,16 +76,15 @@ Whoever owns a project administers it, whatever their role in the group.
 
 **Before you let files be shared,** think about the publisher's rights. ResearchBase asks each person for the reason why they may share a file and records it. It cannot check whether the reason is right.
 
-**Internal Research Group Reading** (a project's *PDF sharing…*, or *Members and projects…* on a server) is off by default. Only the project's owner or an admin turns it on, in a project that allows files. When it is on, a member may share a PDF they have through an institutional licence, or whose rights they do not know, with that project's members for internal research reading, on their confirmation that every member who can open the project is an authorized user under that licence. Turn it on only if that is true of everyone you let into the project. It changes nothing else:
+**Internal Research Group Reading** (a project's *PDF sharing…*, or *Members and projects…* on a server) is off by default. Only the project's owner, or an owner or admin of the group who can see the project, turns it on, in a project that allows files. When it is on, a member may share a PDF they have through an institutional licence, or whose rights they do not know, with that project's members for internal research reading, on their confirmation that every member who can open the project is an authorized user under that licence. Turn it on only if that is true of everyone you let into the project. It changes nothing else:
 
 - Publisher-restricted PDFs stay links only.
 - Unpublished work, and work under review, needs the institution's approval.
 - Such a file is read in ResearchBase and never offered as *Save a copy…*, and it is not shared outside the project.
 - Turning it off stops such files being listed or served in the project at once. A copy a member's computer keeps for offline reading stays readable there until that computer next exchanges with the group; after that it is not opened. Turning it on again brings them back; each sharer's confirmation stays in the record.
-- In a folder group, an administrator's setting counts while they are one. One who loses the role takes it with them; given the role again, their earlier setting counts again, unless someone turned it off meanwhile.
 - The audit log records who turned it on or off, and each file shared this way with its reason.
 
-A server older than rc.7 does not offer the option; the window says so. On a group in a shared folder, each member's computer enforces it for itself (trusted shared-folder mode), and the option counts only as written by the project's owner or an admin.
+A server older than rc.7 does not offer the option; the window says so. In a group in a shared folder it works differently: the group's owner or an administrator turns it on, and each member's computer enforces it for itself ([SHARED_FOLDER_GROUPS.md](SHARED_FOLDER_GROUPS.md#working-together)).
 
 Making a project visible to more people does not open files that were shared before. Someone has to share them again with everyone.
 

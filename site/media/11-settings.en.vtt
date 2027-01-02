@@ -1,0 +1,212 @@
+WEBVTT
+
+1
+00:00:02.416 --> 00:00:05.257
+Settings are in sections,
+listed on the left.
+
+2
+00:00:06.818 --> 00:00:11.644
+Appearance starts with your name, which is
+shown on what you write on this computer.
+
+3
+00:00:13.372 --> 00:00:16.851
+The theme can be light,
+dark, or follow the system.
+
+4
+00:00:19.475 --> 00:00:24.648
+Compact density shows more rows at
+once; comfortable is easier to scan.
+
+5
+00:00:26.789 --> 00:00:32.606
+Each kind of mark has its colour. Kinds
+are also told apart by shape and label,
+
+6
+00:00:32.606 --> 00:00:34.226
+never by colour alone.
+
+7
+00:00:39.093 --> 00:00:42.196
+You can add kinds of your
+own, such as Method.
+
+8
+00:00:42.196 --> 00:00:45.974
+A mark keeps its kind even if
+you remove the kind later.
+
+9
+00:00:48.185 --> 00:00:52.646
+AI is off until you turn it on, and
+everything else works without it.
+
+10
+00:00:54.074 --> 00:00:58.719
+Then choose where content may go:
+only a model on this computer,
+
+11
+00:00:58.719 --> 00:01:04.380
+only a model run by your group, or a
+cloud model, asking you each time or not.
+
+12
+00:01:04.805 --> 00:01:08.915
+Below that you choose the model
+itself, and what goes to it.
+
+13
+00:01:08.915 --> 00:01:11.312
+The video on AI shows this in full.
+
+14
+00:01:13.992 --> 00:01:19.574
+AI applications on this computer, such
+as Claude Desktop or ChatGPT desktop,
+
+15
+00:01:19.574 --> 00:01:24.568
+can read the papers you share with
+them, while ResearchBase is open.
+
+16
+00:01:24.568 --> 00:01:29.195
+Nothing is shared until you turn
+this on and choose the papers.
+
+17
+00:01:29.195 --> 00:01:31.251
+A video of its own shows it.
+
+18
+00:01:32.516 --> 00:01:36.259
+Members and permissions, and
+Devices, belong to a group.
+
+19
+00:01:36.259 --> 00:01:41.605
+Without one they point you to Sync and
+storage, where a group is joined or made.
+
+20
+00:01:42.833 --> 00:01:45.559
+Here you start an import from Zotero,
+
+21
+00:01:45.559 --> 00:01:50.494
+and set up OneDrive if your institution
+uses it. Both are optional.
+
+22
+00:01:51.733 --> 00:01:59.116
+Identifier lookup completes a paper’s
+details from its DOI or arXiv identifier.
+
+23
+00:01:59.116 --> 00:02:02.854
+Only identifiers are sent, never titles,
+
+24
+00:02:02.854 --> 00:02:06.966
+and never for a paper
+marked as unpublished.
+
+25
+00:02:07.389 --> 00:02:11.723
+These are the services Discover
+may ask, each with its address.
+
+26
+00:02:11.723 --> 00:02:13.993
+Untick any you do not want asked.
+
+27
+00:02:14.410 --> 00:02:21.178
+A free key of your own gives you a budget
+that nobody else on your network uses up.
+
+28
+00:02:21.178 --> 00:02:27.539
+It is kept by your operating system’s
+protection, never in backups or exports.
+
+29
+00:02:29.343 --> 00:02:34.825
+Backup and restore. A backup is never
+made by itself: press Back up now,
+
+30
+00:02:34.825 --> 00:02:38.479
+and ResearchBase can remind
+you when one is due.
+
+31
+00:02:41.863 --> 00:02:47.442
+The backup is written into the
+library’s folder on this computer.
+
+32
+00:02:47.442 --> 00:02:53.021
+For safety keep copies in another
+place too, such as a USB drive.
+
+33
+00:02:53.442 --> 00:02:58.780
+Restore brings a backup back, and Export
+everything writes all your papers,
+
+34
+00:02:58.780 --> 00:03:01.057
+notes and marks in open formats.
+
+35
+00:03:02.731 --> 00:03:06.775
+Updates names the version you
+have and how it was installed,
+
+36
+00:03:06.775 --> 00:03:09.672
+checks GitHub for a
+newer one when you ask,
+
+37
+00:03:09.672 --> 00:03:12.436
+and offers Stable or Prerelease versions.
+
+38
+00:03:12.436 --> 00:03:15.670
+Automatic checks are off
+until you turn them on.
+
+39
+00:03:15.670 --> 00:03:18.164
+The video on updates shows each step.
+
+40
+00:03:19.367 --> 00:03:24.237
+Diagnostics lists the last requests
+ResearchBase sent to a service,
+
+41
+00:03:24.237 --> 00:03:28.817
+with the answer and how long it
+took, but never what was asked.
+
+42
+00:03:28.817 --> 00:03:32.742
+Copy a report gives that list
+to send with a question.
+
+43
+00:03:34.042 --> 00:03:39.571
+About gives the version to name in a
+report, the licences of the libraries used,
+
+44
+00:03:39.571 --> 00:03:44.409
+and buttons to remove the example or
+see the first-start screen again.

@@ -113,14 +113,14 @@ async function body(d: Director): Promise<void> {
   const pick = (a: Actor, title: string) => a.page.getByRole('table', { name: 'The group’s papers' }).getByRole('checkbox', { name: new RegExp(`^Select ${title.slice(0, 12)}`) });
 
   d.chapter('Sharing a PDF');
-  await d.say('This group works through a folder in OneDrive. In this video, a small program stands in for OneDrive’s application, and nothing goes to Microsoft. The group’s papers are in the library, under the group. A paper’s PDF is shared on its own, once you have checked that it may be passed on.');
+  await d.say('This group works through a folder in OneDrive. In this video, a small program stands in for OneDrive’s application, and nothing goes to Microsoft. The group’s papers are in the library, under the group. Each PDF is shared on its own, once you’ve checked it may be passed on.');
   await me.click(pick(me, PAPER), { settle: 400 });
   await me.click(p.getByRole('button', { name: 'Files…' }), { settle: 900 });
   const files = p.getByRole('dialog', { name: /^Files of/ });
   await expect(files.getByRole('combobox', { name: 'File', exact: true })).toBeVisible({ timeout: 30_000 });
   await files.getByRole('combobox', { name: 'Why may it be passed on?' }).selectOption('own-work');
   await me.click(files.getByRole('checkbox', { name: /I confirm/ }), { settle: 300 });
-  await d.say('Say why it may be passed on, confirm, and share. The file goes into the folder encrypted: only the group’s computers can open it.', {
+  await d.say('Say why it may be passed on, confirm, and share. The file goes into the folder encrypted, so only the group’s computers can open it.', {
     during: () => me.click(files.getByRole('button', { name: 'Share the file' }), { settle: 1500 }),
   });
   await expect(files.getByText('The file is shared.')).toBeVisible({ timeout: 60_000 });
@@ -133,11 +133,11 @@ async function body(d: Director): Promise<void> {
   const rp = robin.page;
   await exchangeNow(robin);
   await toLibrary(robin);
-  await d.say(`On ${MEMBER}’s computer, each computer chooses what it keeps of the group. Nobody else is affected.`, {
+  await d.say(`Now on ${MEMBER}’s computer. Each computer chooses what it keeps of the group, and nobody else is affected.`, {
     during: () => robin.click(rp.getByRole('button', { name: /^Keep here:/ }), { settle: 800 }),
   });
   const keep = rp.getByRole('dialog', { name: /^Keep on this computer:/ });
-  await d.say('Always available offline keeps every file of this project on this computer, ready for when there is no connection.', {
+  await d.say('Always available offline keeps every file of this project on this computer, ready for when there’s no connection.', {
     during: () => robin.click(keep.getByRole('radio', { name: /^Always available offline/ })),
   });
   await robin.click(keep.getByRole('button', { name: 'Save' }), { settle: 1500 });
@@ -146,7 +146,7 @@ async function body(d: Director): Promise<void> {
 
   d.chapter('Reading offline');
   sync!.setOffline('robin', true);
-  await d.say('Now this computer is offline, on a train, say: the provider copies nothing. The PDF is kept here, so it opens all the same.');
+  await d.say('Now this computer is offline, say on a train, so the provider copies nothing. But the PDF is kept here, so it opens all the same.');
   await robin.click(pick(robin, PAPER), { settle: 400 });
   await robin.click(rp.getByRole('button', { name: 'Files…' }), { settle: 900 });
   const his = rp.getByRole('dialog', { name: /^Files of/ });
@@ -159,7 +159,7 @@ async function body(d: Director): Promise<void> {
   sync!.setOffline('me', true);
   await must(me, 'groupSharedChange', [ws, { do: 'edit', id: page, patch: { text: 'What we read this week. Sam: start with Quiet Sync.' }, seen: { text: 'What we read this week.' } }]);
   await must(robin, 'groupSharedChange', [ws, { do: 'edit', id: page, patch: { text: 'What we read this week. Robin: Shared Margins first.' }, seen: { text: 'What we read this week.' } }]);
-  await d.say('While both computers were offline, both people changed the group’s reading notes. When they are back online, nothing is lost.');
+  await d.say('While both computers were offline, both people changed the group’s reading notes. When they’re back online, nothing is lost.');
   sync!.setOffline('me', false);
   sync!.setOffline('robin', false);
   let asked: Actor | null = null;
@@ -172,7 +172,7 @@ async function body(d: Director): Promise<void> {
   await who.page.getByRole('navigation').getByRole('button', { name: 'Sync and storage' }).click();
   const cardOf = who.page.getByRole('listitem', { name: GROUP });
   await expect(cardOf.getByText(/changed here and by someone else/)).toBeVisible({ timeout: 30_000 });
-  await d.say('Every computer shows the same version. The person whose change is not the one shown is asked, on the group’s card.', {
+  await d.say('Every computer shows the same version. The person whose change isn’t the one shown is asked about it, on the group’s card.', {
     during: () => who.click(cardOf.getByRole('button', { name: 'Show', exact: true }), { settle: 1200 }),
   });
   const conflict = cardOf.getByRole('group').filter({ has: who.page.getByRole('button', { name: 'Keep both' }) }).first();
@@ -188,23 +188,23 @@ async function body(d: Director): Promise<void> {
   await me.click(card.getByRole('button', { name: 'People…' }), { settle: 900 });
   const people = p.getByRole('dialog', { name: /People of/ });
   const row = people.getByRole('listitem').filter({ hasText: MEMBER });
-  await d.say('People is where the owner gives roles. A reader reads and writes nothing. An administrator invites and approves people, and manages members, but never the owner.', { during: () => me.highlight(row) });
+  await d.say('People is where the owner gives out roles. A reader can read, but writes nothing. An administrator invites and approves people, and manages members, but never the owner.', { during: () => me.highlight(row) });
   await me.highlight(null);
   await me.point(row.getByRole('button', { name: /Make an administrator/ }));
   await me.click(row.getByRole('button', { name: /^Remove/ }), { settle: 800 });
-  await d.say('Removing someone stops their computers at their next look at the folder. What the group writes once the removal has reached its computers is sealed with new keys they do not have. What they already have stays with them, so stop sharing the folder with them in OneDrive too. If someone with two computers loses one, People cuts only that computer, by its name, and the person stays. Here, Close leaves everything as it was.', {
+  await d.say('Removing someone stops their computers at their next look at the folder. Once the removal reaches the group’s computers, what the group writes is sealed with new keys they don’t have. What they already have stays with them, so stop sharing the folder with them in OneDrive too. If someone with two computers loses one, People cuts off just that computer, by its name, and the person stays. Here, Close changes nothing.', {
     during: () => me.highlight(people.getByText(/from the group\?/).first()),
   });
   await me.highlight(null);
   await me.click(people.getByRole('button', { name: 'Close' }).last(), { settle: 600 });
-  await d.say('A project can also be kept to some people only. New project lets you choose them, and Restricted projects changes who is in each. People outside such a project cannot read it, even with the folder.', {
+  await d.say('A project can also be kept to some people only. New project lets you choose them, and Restricted projects changes who’s in each one. People outside such a project can’t read it, even with the folder.', {
     during: () => me.highlight(card.getByRole('button', { name: 'Restricted projects…' })),
   });
   await me.highlight(null);
 
   d.chapter('Backups');
-  await d.say('Back up as for your own library. A backup holds your own library, not the group: the group is kept by the folder and by every member’s computer. Restoring a backup on this computer keeps the groups it is in, and each catches up from the folder.', {
+  await d.say('Back up as you do for your own library. A backup holds your own library, not the group, which is kept by the folder and by every member’s computer. Restoring a backup here keeps the groups this computer is in, and each catches up from the folder.', {
     during: () => me.click(p.getByRole('button', { name: 'Back up now' }), { settle: 2500 }),
   });
-  await d.say('And keep the recovery code: if every computer of yours is lost, Recover my group with its recovery code brings the group back to a new one.');
+  await d.say('And keep the recovery code. If every computer of yours is lost, Recover my group with its recovery code brings the group back to a new one.');
 }

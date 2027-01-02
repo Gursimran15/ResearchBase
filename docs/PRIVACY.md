@@ -7,11 +7,12 @@
 | You do this | Goes to | What goes |
 |---|---|---|
 | Add a paper by DOI or arXiv ID | Crossref or arXiv | That identifier |
-| Search in Discover | The services you left switched on: OpenAlex, Crossref, arXiv | Your words, or identifiers of published papers. Never the title of a paper marked as unpublished |
+| Search in Discover | The services you left switched on: OpenAlex, Crossref, arXiv, and Semantic Scholar if you switched it on | Your words, or identifiers of published papers. Never the title of a paper marked as unpublished |
 | Open Google Scholar, Google, Bing or DuckDuckGo | Your browser | Your words |
 | Search the internet | Brave Search with your key, or your SearXNG server | Your words |
 | Get a PDF | The host that OpenAlex names. You see it first | The request for that file |
-| Ask a model, or an agent | The address you set up | The text you see before it goes |
+| Ask a model, or *Ask an agent* in Discover | The address you set up | The text you see before it goes, unless you turned that preview off. An agent that searches the internet passes your words on to services ResearchBase does not see |
+| Share papers with AI applications | The application on this computer, and from it its provider (Anthropic, OpenAI) | The parts you shared, when the application asks, under your plan's terms. Any program on this computer that holds the connection's token can read them |
 | Join a group and share | The group's server, and its sign-in provider through your browser | What you share, and your changes to it |
 | Work in a group in a shared folder | The shared folder, and so your storage provider (Google, Microsoft or another) through its own application | Encrypted files: what you share and your changes to it, and who is in the group. ResearchBase itself never signs in to the provider |
 | Keep backups in OneDrive | Microsoft | Encrypted copies |
@@ -33,7 +34,7 @@ Each service also learns your network address and the time, as with any website.
 
 - Your notes, highlights, reading status and history, nuggets and links are yours alone. A group never gets them, and is not told about them.
 - Keys and sign-ins are encrypted with your operating system's protection, for your account on this computer. If the system offers none, they last until you close ResearchBase. They are in no backup and no export.
-- **The library itself is not encrypted.** Whoever can use your account on this computer can read it. Use the encryption of your system's disk (BitLocker, FileVault).
+- **The library itself is not encrypted.** Whoever can use your account on this computer can read it. Use the encryption of your system's disk (BitLocker, FileVault, or LUKS on Linux).
 - The log (`logs/researchbase.log`) is on your computer only. Look through it before you send it to anyone.
 
 ## In a group

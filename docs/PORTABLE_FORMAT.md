@@ -1,6 +1,6 @@
 # The portable archive
 
-What is in a ZIP archive that ResearchBase writes, so that another program or a person can use it without ResearchBase (REQ-GEN-10, REQ-EXP-05; decisions D-63 and D-76).
+What is in a ZIP archive that ResearchBase writes, so that another program or a person can use it without ResearchBase.
 
 There are two ways to get one:
 

@@ -60,6 +60,7 @@ describe('the narrator’s words', () => {
   it('says names the way they are said, and keeps the caption', () => {
     expect(spoken('Import BibTeX or a DOI into ResearchBase, then press Ctrl+K.')).toBe('Import bib tech or a D O I into Research Base, then press Control+K.');
     expect(spoken('Settings › Backup')).toBe('Settings, then Backup');
+    expect(spoken('Versions up to 1.0.0-rc.6, and 45.8.2, at 127.0.0.1.')).toBe('Versions up to 1 point 0 point 0, release candidate 6, and 45 point 8 point 2, at 127 dot 0 dot 0 dot 1.');
   });
   it('counts words, not signs', () => {
     expect(words('Ctrl + K — opens it.')).toBe(4);

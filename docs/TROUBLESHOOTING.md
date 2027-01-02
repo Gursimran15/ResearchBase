@@ -1,4 +1,4 @@
-# When something does not work
+# Troubleshooting
 
 The log often has the reason: `logs/researchbase.log` in your library's folder ([INSTALL.md](INSTALL.md#where-your-library-is)). It can hold titles of files: look through it before you send it to anyone.
 
@@ -7,9 +7,14 @@ The log often has the reason: `logs/researchbase.log` in your library's folder (
 | You see | Do this |
 |---|---|
 | Windows warns of an unknown publisher | The installer is not signed. Compare its SHA-256 first ([INSTALL.md](INSTALL.md#windows)) |
-| macOS refuses to open it, or says it "is damaged" | It is not signed by a registered developer. Compare its SHA-256, then *System Settings › Privacy & Security › Open Anyway* ([INSTALL.md](INSTALL.md#macos)) |
-| On Linux the AppImage does not start | It needs FUSE 2 (`libfuse2`). Without it, start it with `--appimage-extract-and-run`, or install the `.deb` ([INSTALL.md](INSTALL.md#linux)) |
-| On Linux, "cannot keep a key for the group safely" or "cannot keep a group's keys safely", or a sign-in or an AI key is asked for after every start | The desktop has no keyring, such as GNOME Keyring or KDE Wallet. Use a desktop that has one ([INSTALL.md](INSTALL.md#linux)) |
+| Windows blocks it and offers no *Run anyway* | *Smart App Control* is on, and it blocks applications that are not signed. ResearchBase cannot start on that computer until it is signed. Do not turn Smart App Control off for ResearchBase alone: on many versions of Windows it cannot be turned on again without reinstalling Windows ([INSTALL.md](INSTALL.md#windows)) |
+| macOS refuses to open it | It is not signed by a registered developer. Compare its SHA-256, then *System Settings › Privacy & Security › Open Anyway* ([INSTALL.md](INSTALL.md#macos)) |
+| macOS says it "is damaged" | Do not go around it. Download it again and compare the checksum; if it still says so, report it as an issue ([INSTALL.md](INSTALL.md#macos)) |
+| After an update, the Mac asks whether ResearchBase may use a key in the keychain | Choose *Allow* or *Always Allow*, but only for a ResearchBase whose checksum you compared. Nobody has seen this question yet ([INSTALL.md](INSTALL.md#upgrade)) |
+| On Linux the AppImage does not start | It needs FUSE 2 (`libfuse2`, on Ubuntu 24.04 `libfuse2t64`). Without it, start it with `--appimage-extract-and-run`, or install the `.deb` ([INSTALL.md](INSTALL.md#linux)) |
+| The AppImage ends at once, naming a library such as `libgbm.so.1` | The system lacks graphics or sound libraries that desktops have. Install the `.deb`, which brings them ([INSTALL.md](INSTALL.md#linux)) |
+| The AppImage says "ResearchBase cannot use its sandbox here" | The system does not let ordinary programs use Chromium's sandbox (Ubuntu 24.04 and later, by default). Choose *Get the .deb package (recommended)* and install the `.deb`, which keeps the sandbox on. *Start without the sandbox* works too, and asks again at every start ([INSTALL.md](INSTALL.md#linux)) |
+| On Linux, "cannot keep a key for the group safely" or "cannot keep a group's keys safely", or a sign-in or an AI key is asked for after every start | The desktop has no keyring, such as GNOME Keyring or KWallet. Use a desktop that has one ([INSTALL.md](INSTALL.md#linux)) |
 | Nothing opens | ResearchBase runs only once. Look for its window. Otherwise read the log |
 | It says that the library comes from a newer version | Start the newer version again. An older one never changes such a library |
 | It cannot open the library | Nothing was changed. Close programs that may use the folder, such as a backup program. Then restore the newest backup ([BACKUP_AND_RECOVERY.md](BACKUP_AND_RECOVERY.md)) |
@@ -40,7 +45,7 @@ The log often has the reason: `logs/researchbase.log` in your library's folder (
 
 | You see | Do this |
 |---|---|
-| The invitation does not work | It works once, and for a limited time. Ask for a new one. Did you sign in with the address it was made for? |
+| The invitation does not work | A server's invitation works once and for a limited time (1 to 7 days); a shared-folder invitation works once and does not expire. Ask for a new one. On a server: did you sign in with the address it was made for? |
 | An invitation link opens a page in the browser | That page only says what to do: copy the link and paste it in ResearchBase, *Sync and storage › Join with an invitation* |
 | "This link names another server than the invitation inside it" | The link was changed on its way. Nothing was sent. Ask the administrator for a new invitation |
 | "Waiting for approval" | An administrator has to approve you. In a group you joined with this computer, read them the check code shown under the group |

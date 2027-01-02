@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; media-src 'self' https://github.com/Gursimran15/ResearchBase/releases/download/ https://release-assets.githubusercontent.com https://objects.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Running a group on a server · ResearchBase documentation</title>
+<meta name="description" content="This guide is for a group on a server . A group can also work without any server, through a folder that Google Drive, OneDrive, SharePoint, another…">
+<link rel="icon" href="../favicon.ico?v=5c328fce73" sizes="16x16 32x32 48x48">
+<link rel="icon" href="../favicon.svg?v=3bd31f27ac" type="image/svg+xml">
+<link rel="icon" href="../favicon-16.png?v=9a8f88e04c" type="image/png" sizes="16x16">
+<link rel="icon" href="../favicon-32.png?v=77f59add1e" type="image/png" sizes="32x32">
+<link rel="icon" href="../favicon-48.png?v=233d046c11" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png?v=50d15d5399" sizes="180x180">
+<link rel="stylesheet" href="../style.css?v=bd68e82758">
+<script src="../docs/search-index.js" defer></script>
+<script src="../site.js?v=1aabb58711" defer></script>
+</head>
+<body data-version="1.0.0-rc.7" data-release="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../index.html"><img src="../favicon.svg?v=3bd31f27ac" width="28" height="28" alt=""> ResearchBase</a>
+    <nav aria-label="Site">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#groups">Groups</a>
+      <a href="../tutorials.html">Tutorials</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://github.com/Gursimran15/ResearchBase" class="gh">GitHub</a>
+    </nav>
+    <a class="button small" href="../index.html#download">Download</a>
+  </div>
+</header>
+<main id="main">
+
+  <div class="wrap docs">
+    <button class="docnav-toggle" type="button" aria-expanded="false" aria-controls="docnav" hidden>Contents</button>
+    <div id="docnav"><nav class="docnav" aria-label="Documentation">
+      <form class="search" role="search" hidden><label for="q" class="vh">Search the documentation</label><input id="q" name="q" type="search" placeholder="Search the documentation" autocomplete="off"></form>
+      <p class="group">Get started</p><ul><li><a href="quickstart.html">Quick start</a></li><li><a href="install.html">Install and update</a></li><li><a href="release-status.html">What this release was tested on</a></li><li><a href="changelog.html">Release notes</a></li></ul>
+      <p class="group">Use ResearchBase</p><ul><li><a href="guide.html">User guide</a></li><li><a href="zotero.html">Zotero</a></li><li><a href="backups.html">Backups and recovery</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul>
+      <p class="group">Research groups</p><ul><li><a href="shared-folder-groups.html">A group in a shared folder</a></li><li><a href="group-admin.html" aria-current="page">Running a group on a server</a></li><li><a href="microsoft.html">Microsoft sign-in and storage</a></li></ul>
+      <p class="group">Host a group server</p><ul><li><a href="self-hosting.html">A server of your own</a></li><li><a href="cloudflare.html">A server at Cloudflare</a></li></ul>
+      <p class="group">Privacy and security</p><ul><li><a href="privacy.html">Privacy</a></li><li><a href="security.html">Security</a></li></ul>
+      <p class="group">Developers</p><ul><li><a href="development.html">Building and testing</a></li><li><a href="portable-format.html">The portable library format</a></li><li><a href="dependencies.html">Dependencies</a></li></ul>
+    </nav></div>
+    <article class="doc">
+      <p class="crumb muted small">Research groups</p>
+      <h1>Running a group on a server</h1>
+      <details class="onpage"><summary>On this page</summary><ul><li><a href="#at-a-glance">At a glance</a></li><li><a href="#the-operator">The operator</a></li><li><a href="#the-administrator">The administrator</a></li><li><a href="#when-something-is-wrong">When something is wrong</a></li></ul></details>
+      <div class="prose">
+<p>This guide is for a group <strong>on a server</strong>. A group can also work without any server, through a folder that Google Drive, OneDrive, SharePoint, another synchronized folder or a network folder shares between its computers: see <a href="shared-folder-groups.html">SHARED_FOLDER_GROUPS.md</a>, which also says when a server is the better choice.</p>
+<p>Two jobs, often done by one person: the <strong>operator</strong> runs the server, and an <strong>administrator</strong> runs the group in ResearchBase.</p>
+<h2 id="at-a-glance"><a class="anchor" href="#at-a-glance" aria-hidden="true" tabindex="-1">#</a>At a glance</h2>
+<ol>
+<li>Choose where the server runs (<a href="#the-operator">The operator</a>).</li>
+<li><em>Sync and storage › Create a group on a server</em>.</li>
+<li>In <em>Members and projects…</em>, make projects (<em>New project</em>) and set their rules for files and AI.</li>
+<li><em>Make an invitation</em>, send it privately, and approve the people who ask to join.</li>
+<li>Every week or so, check that the server&#39;s last backup was made.</li>
+</ol>
+<p>Roles on a server (viewer, contributor, researcher, admin, owner) differ from those of a group in a shared folder (reader, member, administrator, owner).</p>
+<h2 id="the-operator"><a class="anchor" href="#the-operator" aria-hidden="true" tabindex="-1">#</a>The operator</h2>
+<p>Choose one way. A group can move from one to the other later.</p>
+<div class="table"><table><thead><tr><th scope="col"></th><th scope="col">Your own computer</th><th scope="col">Cloudflare</th></tr></thead><tbody><tr><td>Needs</td><td>A computer that is always on, Node.js 22.13 or later, an address with <code>https</code></td><td>An account at Cloudflare</td></tr>
+<tr><td>Costs</td><td>The computer</td><td>Nothing for a small group by the published figures; files beyond 10 GB are charged. Prices can change: check them</td></tr>
+<tr><td>Tried</td><td>On one Windows computer (the server and several windows of the real application), not over a network</td><td>On Cloudflare&#39;s emulator only</td></tr>
+<tr><td>Guide</td><td><a href="self-hosting.html">SELF_HOSTING.md</a></td><td><a href="cloudflare.html">CLOUDFLARE_SETUP.md</a></td></tr></tbody></table></div>
+<p>Each can be set up in two ways:</p>
+<ul>
+<li><strong>Prepared by ResearchBase</strong> (<em>Sync and storage › Create a group on a server › No, I want to run one ›</em> then <em>At Cloudflare, prepared by ResearchBase</em> or <em>On a computer of the group, prepared by ResearchBase</em>): no sign-in provider. Members join with an invitation link, without an account anywhere; the computer that prepared it creates the group.</li>
+<li><strong>By hand, with a provider people sign in with</strong> (OpenID Connect), such as an institution&#39;s (<em>Several computers, with a sign-in provider I have</em>).</li>
+</ul>
+<p><em>Only this computer, to try it</em> starts a trial server that only this computer reaches. The server can also keep the group&#39;s files in SharePoint (<a href="microsoft.html">MICROSOFT_SETUP.md</a>) or in a shared folder (<a href="self-hosting.html">SELF_HOSTING.md</a>).</p>
+<p><strong>The operator can read everything on the server.</strong> Tell the group who that is.</p>
+<p>Every week or so:</p>
+<ul>
+<li>Look whether the last backup was made. Nobody is told when one fails.</li>
+<li>Try a restore into an empty folder from time to time.</li>
+<li>Keep the backup key, the signing key and the access ledger apart from the backups.</li>
+</ul>
+<h2 id="the-administrator"><a class="anchor" href="#the-administrator" aria-hidden="true" tabindex="-1">#</a>The administrator</h2>
+<p><strong>Create the group.</strong> <em>Sync and storage › Create a group on a server</em>. On a server prepared by ResearchBase, the computer that prepared it creates the group with its key; on a server with a sign-in provider, the operator must have allowed your account to create groups (<code>RB_WORKSPACE_CREATORS</code>). If nobody runs a server yet, answer <em>No, I want to run one</em>: ResearchBase shows the steps and commands, and checks the server.</p>
+<p>Everything else is in <em>Sync and storage › Members and projects…</em>.</p>
+<h3 id="invite-people"><a class="anchor" href="#invite-people" aria-hidden="true" tabindex="-1">#</a>Invite people</h3>
+<p>Make an invitation and send it in a private way. It works once and is shown only once.</p>
+<ul>
+<li><strong>For one email address:</strong> that person is a member as soon as they sign in. The sign-in service must have verified the address.</li>
+<li><strong>Without an address:</strong> whoever has it can ask to join, and you approve them.</li>
+</ul>
+<h3 id="roles"><a class="anchor" href="#roles" aria-hidden="true" tabindex="-1">#</a>Roles</h3>
+<div class="table"><table><thead><tr><th scope="col">Role</th><th scope="col">Can</th></tr></thead><tbody><tr><td>Viewer</td><td>Read, open files, keep private notes</td></tr>
+<tr><td>Contributor</td><td>Also add papers and folders, share notes, discuss, write pages</td></tr>
+<tr><td>Researcher</td><td>Also create projects and share files where the project allows it</td></tr>
+<tr><td>Admin</td><td>Also invite and remove people, administer projects, see everyone&#39;s address</td></tr>
+<tr><td>Owner</td><td>Everything, also naming other owners</td></tr></tbody></table></div>
+<p>Whoever owns a project administers it, whatever their role in the group.</p>
+<h3 id="projects"><a class="anchor" href="#projects" aria-hidden="true" tabindex="-1">#</a>Projects</h3>
+<div class="table"><table><thead><tr><th scope="col">Setting</th><th scope="col">Choices</th></tr></thead><tbody><tr><td>Who sees it</td><td>Only its owner, chosen members, or the whole group</td></tr>
+<tr><td>Files</td><td>None, only with chosen members, or with everyone who sees the project</td></tr>
+<tr><td>Copies on members&#39; computers</td><td>Allowed, or online only. Online only means fewer copies. It does not stop anyone from copying what they read</td></tr>
+<tr><td>AI</td><td>Off, only a model on the member&#39;s computer, one run by the group&#39;s institution, or a cloud service</td></tr></tbody></table></div>
+<p><strong>Before you let files be shared,</strong> think about the publisher&#39;s rights. ResearchBase asks each person for the reason why they may share a file and records it. It cannot check whether the reason is right.</p>
+<p><strong>Internal Research Group Reading</strong> (a project&#39;s <em>PDF sharing…</em>, or <em>Members and projects…</em> on a server) is off by default. Only the project&#39;s owner, or an owner or admin of the group who can see the project, turns it on, in a project that allows files. When it is on, a member may share a PDF they have through an institutional licence, or whose rights they do not know, with that project&#39;s members for internal research reading, on their confirmation that every member who can open the project is an authorized user under that licence. Turn it on only if that is true of everyone you let into the project. It changes nothing else:</p>
+<ul>
+<li>Publisher-restricted PDFs stay links only.</li>
+<li>Unpublished work, and work under review, needs the institution&#39;s approval.</li>
+<li>Such a file is read in ResearchBase and never offered as <em>Save a copy…</em>, and it is not shared outside the project.</li>
+<li>Turning it off stops such files being listed or served in the project at once. A copy a member&#39;s computer keeps for offline reading stays readable there until that computer next exchanges with the group; after that it is not opened. Turning it on again brings them back; each sharer&#39;s confirmation stays in the record.</li>
+<li>The audit log records who turned it on or off, and each file shared this way with its reason.</li>
+</ul>
+<p>A server older than rc.7 does not offer the option; the window says so. In a group in a shared folder it works differently: the group&#39;s owner or an administrator turns it on, and each member&#39;s computer enforces it for itself (<a href="shared-folder-groups.html#working-together">SHARED_FOLDER_GROUPS.md</a>).</p>
+<p>Making a project visible to more people does not open files that were shared before. Someone has to share them again with everyone.</p>
+<h3 id="when-someone-leaves"><a class="anchor" href="#when-someone-leaves" aria-hidden="true" tabindex="-1">#</a>When someone leaves</h3>
+<ol>
+<li>Give their projects to somebody first, if they own any. You can also do it afterwards.</li>
+<li>Remove them from the group.</li>
+</ol>
+<p>Their computers lose access at the next exchange, and ResearchBase removes the group&#39;s papers and files there. Their own words stay in their own library. <strong>What they exported, printed or copied cannot be taken back,</strong> and neither can what is on a computer that never connects again.</p>
+<h3 id="when-someone-loses-a-computer"><a class="anchor" href="#when-someone-loses-a-computer" aria-hidden="true" tabindex="-1">#</a>When someone loses a computer</h3>
+<p>The person removes it themselves from another computer of theirs: <em>Sync and storage ›</em> the group&#39;s <em>Your computers…</em>.</p>
+<ul>
+<li>Each computer is listed by its system, such as “A Windows computer”, with the day it signed in. <em>(this computer)</em> marks the one they are using.</li>
+<li>Removing one asks them to sign in once more, so that nobody who only found a computer open can do it.</li>
+<li>At its next contact, the lost computer locks its copy of the group (<em>Access ended</em>) and then removes the group&#39;s papers and files. Its own library stays.</li>
+<li>What it showed or copied before that cannot be taken back. Neither can its copy, if it never connects again.</li>
+</ul>
+<p>If the computer turns up again, they choose <em>Remove from this computer…</em> on the group there, then <em>Add a group you belong to</em>, and sign in.</p>
+<p>If they have no other computer, remove them from the group and invite them again.</p>
+<p><strong>In a group without a sign-in provider,</strong> where people join from a link, each computer is a member of its own. There is no <em>Your computers…</em>: an administrator removes the lost computer&#39;s member under <em>Members and projects…</em>. If that computer turns up again, its owner removes the group there with <em>Also delete this computer&#39;s key for this server</em> checked, and joins again with a new invitation.</p>
+<h3 id="what-was-recorded"><a class="anchor" href="#what-was-recorded" aria-hidden="true" tabindex="-1">#</a>What was recorded</h3>
+<p>The same dialog shows who gave, changed or took away access, and when. Admins and owners see the whole record.</p>
+<h2 id="when-something-is-wrong"><a class="anchor" href="#when-something-is-wrong" aria-hidden="true" tabindex="-1">#</a>When something is wrong</h2>
+<p><a href="troubleshooting.html#in-a-group">TROUBLESHOOTING.md</a> has the usual cases, and <a href="backups.html#a-groups-server">BACKUP_AND_RECOVERY.md</a> what to do after a loss.</p>
+
+      </div>
+      <section class="videos" aria-labelledby="watch"><h2 id="watch">Watch it</h2><h3>Run a group: the administrator’s tasks</h3><figure class="player">
+        <video controls preload="none" poster="../media/13-group-admin.jpg" width="1920" height="1080">
+          <source src="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-13-group-admin.mp4" type="video/mp4">
+          <track kind="captions" srclang="en" label="English" src="../media/13-group-admin.en.vtt" default>
+        </video>
+        <figcaption><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-13-group-admin.mp4">Download the video</a> (MP4, with captions and chapters inside) · 4:39</figcaption>
+      </figure>
+<h3>Working as a group</h3><figure class="player">
+        <video controls preload="none" poster="../media/10-group-work.jpg" width="1920" height="1080">
+          <source src="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-10-group-work.mp4" type="video/mp4">
+          <track kind="captions" srclang="en" label="English" src="../media/10-group-work.en.vtt" default>
+        </video>
+        <figcaption><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-10-group-work.mp4">Download the video</a> (MP4, with captions and chapters inside) · 2:51</figcaption>
+      </figure>
+<h3>Joining a group from your computer</h3><figure class="player">
+        <video controls preload="none" poster="../media/18-joining.jpg" width="1920" height="1080">
+          <source src="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-18-joining.mp4" type="video/mp4">
+          <track kind="captions" srclang="en" label="English" src="../media/18-joining.en.vtt" default>
+        </video>
+        <figcaption><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-18-joining.mp4">Download the video</a> (MP4, with captions and chapters inside) · 1:26</figcaption>
+      </figure>
+<h3>What this computer keeps, and why a paper is here</h3><figure class="player">
+        <video controls preload="none" poster="../media/17-keep-and-why.jpg" width="1920" height="1080">
+          <source src="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-17-keep-and-why.mp4" type="video/mp4">
+          <track kind="captions" srclang="en" label="English" src="../media/17-keep-and-why.en.vtt" default>
+        </video>
+        <figcaption><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-17-keep-and-why.mp4">Download the video</a> (MP4, with captions and chapters inside) · 1:43</figcaption>
+      </figure>
+<h3>A group’s files in your own shared storage</h3><figure class="player">
+        <video controls preload="none" poster="../media/16-shared-storage.jpg" width="1920" height="1080">
+          <source src="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-16-shared-storage.mp4" type="video/mp4">
+          <track kind="captions" srclang="en" label="English" src="../media/16-shared-storage.en.vtt" default>
+        </video>
+        <figcaption><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-16-shared-storage.mp4">Download the video</a> (MP4, with captions and chapters inside) · 2:35</figcaption>
+      </figure>
+<h3>Sharing PDFs for internal reading</h3><figure class="player">
+        <video controls preload="none" poster="../media/21-internal-reading.jpg" width="1920" height="1080">
+          <source src="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-21-internal-reading.mp4" type="video/mp4">
+          <track kind="captions" srclang="en" label="English" src="../media/21-internal-reading.en.vtt" default>
+        </video>
+        <figcaption><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-21-internal-reading.mp4">Download the video</a> (MP4, with captions and chapters inside) · 2:41</figcaption>
+      </figure></section>
+      <p class="source small muted">This page is made from <a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/GROUP_ADMIN_GUIDE.md">docs/GROUP_ADMIN_GUIDE.md</a> on GitHub.</p>
+      <nav class="pager" aria-label="Previous and next">
+        <a class="prev" href="shared-folder-groups.html"><span class="muted small">Previous</span>A group in a shared folder</a>
+        <a class="next" href="microsoft.html"><span class="muted small">Next</span>Microsoft sign-in and storage</a>
+      </nav>
+    </article>
+  </div>
+</main>
+<footer class="foot">
+  <div class="wrap cols">
+    <div><p class="brand"><img src="../favicon.svg?v=3bd31f27ac" width="22" height="22" alt=""> ResearchBase</p><p class="muted">A research library for your own computer, and a shared workspace for research groups. Free and open source under the <a href="https://github.com/Gursimran15/ResearchBase/blob/main/LICENSE">Apache License 2.0</a>.</p></div>
+    <div><h2>Product</h2><ul><li><a href="../index.html#download">Download</a></li><li><a href="../tutorials.html">Tutorials</a></li><li><a href="../docs/changelog.html">Release notes</a></li><li><a href="../docs/release-status.html">What was tested</a></li></ul></div>
+    <div><h2>Documentation</h2><ul><li><a href="../docs/quickstart.html">Quick start</a></li><li><a href="../docs/install.html">Install and update</a></li><li><a href="../docs/guide.html">User guide</a></li><li><a href="../docs/shared-folder-groups.html">Research groups</a></li></ul></div>
+    <div><h2>Project</h2><ul><li><a href="https://github.com/Gursimran15/ResearchBase">Source on GitHub</a></li><li><a href="https://github.com/Gursimran15/ResearchBase/issues/new">Report a problem</a></li><li><a href="../docs/security.html">Security</a></li><li><a href="../docs/privacy.html">Privacy</a></li></ul></div>
+  </div>
+  <div class="wrap fine"><p>Version 1.0.0-rc.7. This site sets no cookies and has no analytics; GitHub serves it, under <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</a>. Inspired by <a href="https://github.com/HongyuHe/Paperbraid">Paperbraid</a> and <a href="https://scholaris.study/">Scholaris</a>; no code or assets are copied from either.</p></div>
+</footer>
+</body>
+</html>

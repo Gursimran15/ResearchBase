@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; media-src 'self' https://github.com/Gursimran15/ResearchBase/releases/download/ https://release-assets.githubusercontent.com https://objects.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Building and testing · ResearchBase documentation</title>
+<meta name="description" content="How ResearchBase is put together, and the commands to build and test it. You need Node.js 22.13 or later and Git; Python 3.10 or later for the package scan…">
+<link rel="icon" href="../favicon.ico?v=5c328fce73" sizes="16x16 32x32 48x48">
+<link rel="icon" href="../favicon.svg?v=3bd31f27ac" type="image/svg+xml">
+<link rel="icon" href="../favicon-16.png?v=9a8f88e04c" type="image/png" sizes="16x16">
+<link rel="icon" href="../favicon-32.png?v=77f59add1e" type="image/png" sizes="32x32">
+<link rel="icon" href="../favicon-48.png?v=233d046c11" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png?v=50d15d5399" sizes="180x180">
+<link rel="stylesheet" href="../style.css?v=bd68e82758">
+<script src="../docs/search-index.js" defer></script>
+<script src="../site.js?v=1aabb58711" defer></script>
+</head>
+<body data-version="1.0.0-rc.7" data-release="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../index.html"><img src="../favicon.svg?v=3bd31f27ac" width="28" height="28" alt=""> ResearchBase</a>
+    <nav aria-label="Site">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#groups">Groups</a>
+      <a href="../tutorials.html">Tutorials</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://github.com/Gursimran15/ResearchBase" class="gh">GitHub</a>
+    </nav>
+    <a class="button small" href="../index.html#download">Download</a>
+  </div>
+</header>
+<main id="main">
+
+  <div class="wrap docs">
+    <button class="docnav-toggle" type="button" aria-expanded="false" aria-controls="docnav" hidden>Contents</button>
+    <div id="docnav"><nav class="docnav" aria-label="Documentation">
+      <form class="search" role="search" hidden><label for="q" class="vh">Search the documentation</label><input id="q" name="q" type="search" placeholder="Search the documentation" autocomplete="off"></form>
+      <p class="group">Get started</p><ul><li><a href="quickstart.html">Quick start</a></li><li><a href="install.html">Install and update</a></li><li><a href="release-status.html">What this release was tested on</a></li><li><a href="changelog.html">Release notes</a></li></ul>
+      <p class="group">Use ResearchBase</p><ul><li><a href="guide.html">User guide</a></li><li><a href="zotero.html">Zotero</a></li><li><a href="backups.html">Backups and recovery</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul>
+      <p class="group">Research groups</p><ul><li><a href="shared-folder-groups.html">A group in a shared folder</a></li><li><a href="group-admin.html">Running a group on a server</a></li><li><a href="microsoft.html">Microsoft sign-in and storage</a></li></ul>
+      <p class="group">Host a group server</p><ul><li><a href="self-hosting.html">A server of your own</a></li><li><a href="cloudflare.html">A server at Cloudflare</a></li></ul>
+      <p class="group">Privacy and security</p><ul><li><a href="privacy.html">Privacy</a></li><li><a href="security.html">Security</a></li></ul>
+      <p class="group">Developers</p><ul><li><a href="development.html" aria-current="page">Building and testing</a></li><li><a href="portable-format.html">The portable library format</a></li><li><a href="dependencies.html">Dependencies</a></li></ul>
+    </nav></div>
+    <article class="doc">
+      <p class="crumb muted small">Developers</p>
+      <h1>Building and testing</h1>
+      <details class="onpage"><summary>On this page</summary><ul><li><a href="#how-it-is-built">How it is built</a></li><li><a href="#commands">Commands</a></li><li><a href="#the-group-server">The group server</a></li><li><a href="#releases">Releases</a></li></ul></details>
+      <div class="prose">
+<p>How ResearchBase is put together, and the commands to build and test it. You need Node.js 22.13 or later and Git; Python 3.10 or later for the package scan.</p>
+<pre><code class="language-sh">npm ci
+npm run electron:install -w @researchbase/desktop   # once: Electron&#39;s own binary
+npm run start -w @researchbase/desktop
+</code></pre>
+<p><code>RB_DATA_DIR</code> points the application at another data folder. Set it to an empty folder while you work, so that you do not change your own library.</p>
+<h2 id="how-it-is-built"><a class="anchor" href="#how-it-is-built" aria-hidden="true" tabindex="-1">#</a>How it is built</h2>
+<pre><code class="language-mermaid">flowchart LR
+  subgraph Device[&quot;Your computer&quot;]
+    UI[&quot;Window: React, TypeScript, PDF.js; sandboxed, no network&quot;] -- &quot;MessagePort brokered by main&quot; --&gt; Core[&quot;Core (TypeScript) in a utility process&quot;]
+    UI -- &quot;preload API&quot; --&gt; Main[&quot;Electron main: windows, dialogs, OS key protection&quot;]
+    Main -- &quot;creates and brokers&quot; --&gt; Core
+    Core --&gt; Ext[&quot;Extractor process: PDF parsing, no data or keys&quot;]
+    Core --&gt; DB[(&quot;SQLite databases (node:sqlite, full-text search)&quot;)]
+    Core --&gt; Files[&quot;Files by SHA-256&quot;]
+    Core --&gt; Out[&quot;Outbound gateway: privacy rules, request log&quot;]
+  end
+  Out -. optional .-&gt; Sync[&quot;Group server: Node or Cloudflare Workers&quot;]
+  Out -. optional .-&gt; AI[&quot;AI provider, local or remote&quot;]
+  Out -. optional .-&gt; Disc[&quot;OpenAlex, Crossref, arXiv&quot;]
+  Out -. optional .-&gt; Zot[&quot;Zotero&#39;s local API&quot;]
+  Out -. optional .-&gt; MS[&quot;OneDrive, SharePoint&quot;]
+</code></pre>
+<ul>
+<li><strong>The window</strong> never touches files, the network or keys. It talks to the core through one validated channel.</li>
+<li><strong>The core</strong> owns the library: storage, search, imports, synchronization with a group, AI requests. Every request that leaves the computer goes through its gateway, which applies the privacy rules and records it.</li>
+<li><strong>PDFs</strong> are read in a process of their own, without the database, keys or network.</li>
+<li><strong>Services</strong> (AI, discovery, Zotero, Microsoft, the group server) sit behind interfaces that can be replaced, and tests use stand-ins for each.</li>
+</ul>
+<div class="table"><table><thead><tr><th scope="col">Path</th><th scope="col">What is there</th></tr></thead><tbody><tr><td><code>apps/desktop/</code></td><td>The application: the window (<code>src/</code>), Electron main and preload (<code>electron/</code>), packaging, the window tests (<code>tests/electron/</code>), the tutorial recorder (<code>tutorials/</code>)</td></tr>
+<tr><td><code>packages/domain/</code></td><td>Pure rules and types shared by everything</td></tr>
+<tr><td><code>packages/core/</code></td><td>The core: storage, services, the gateway, the connection for AI applications (<code>src/mcp/</code>)</td></tr>
+<tr><td><code>packages/server/</code></td><td>The group server for Node and for Cloudflare, its operator&#39;s commands, its tests</td></tr>
+<tr><td><code>packages/adapters-microsoft/</code></td><td>OneDrive and SharePoint, outside the core</td></tr>
+<tr><td><code>tools/</code></td><td>Licence texts (<code>notices.mjs</code>), the package scan (<code>scan_package.py</code>), the Linux and macOS packaging script (<code>platforms/</code>), the tutorials&#39; voice</td></tr>
+<tr><td><code>site/</code></td><td>The website, generated by <code>node tools/site/build.mjs</code> from <code>docs/</code> and <code>tools/site/</code>. Never edit it by hand: change the guide or <code>tools/site/</code> and build again</td></tr>
+<tr><td><code>docs/</code></td><td>The guides</td></tr></tbody></table></div>
+<h2 id="commands"><a class="anchor" href="#commands" aria-hidden="true" tabindex="-1">#</a>Commands</h2>
+<p>From the repository root:</p>
+<div class="table"><table><thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>npm run verify</code></td><td>Every package&#39;s typecheck and tests, the production build and its check, the browser tests, the Electron bundles and the window tests (development build)</td></tr>
+<tr><td><code>npm run test -w @researchbase/core</code> (or <code>domain</code>, <code>desktop</code>, <code>server</code>)</td><td>One package&#39;s unit tests</td></tr>
+<tr><td><code>npm run start -w @researchbase/desktop</code></td><td>Builds and starts the application</td></tr>
+<tr><td><code>npm run package -w @researchbase/desktop</code></td><td>Packages <code>release/release</code> (the release build) and <code>release/test</code> (the same, open to the window tests). Build the server first: <code>npm run build -w @researchbase/server</code></td></tr>
+<tr><td><code>npm run installer -w @researchbase/desktop</code></td><td>Makes the installer and the ZIP (Windows), the AppImage and <code>.deb</code> (Linux) or the <code>.dmg</code> and ZIP (macOS) in <code>release/installer</code>, with <code>SHA256SUMS.txt</code>, and compares each with the package file by file</td></tr>
+<tr><td><code>RB_PACKAGED=1 npx playwright test -c playwright.electron.config.ts</code> (in <code>apps/desktop</code>)</td><td>The window tests against the packaged test build</td></tr>
+<tr><td><code>npm run scan:package -w @researchbase/desktop</code></td><td>Scans the packaged release build: nothing in it looks like a credential, a home folder path or your Git identity; no source maps or tests</td></tr>
+<tr><td><code>tools/platforms/verify-package.sh</code></td><td>On Linux or macOS: all of the above from a clean copy, in a temporary folder</td></tr>
+<tr><td><code>node tools/notices.mjs</code></td><td>Writes the licence texts and <code>docs/DEPENDENCIES.md</code> after a dependency changed; <code>npm run check:notices -w @researchbase/desktop</code> says whether they are up to date</td></tr>
+<tr><td><code>node tools/site/build.mjs</code></td><td>Builds the website into <code>site/</code> from the guides; <code>--check</code> says whether <code>site/</code> is up to date. <code>node --test tools/site/</code> runs its tests</td></tr>
+<tr><td><code>npm run demo:group -w @researchbase/desktop</code></td><td>A group to look at on one computer: a server, a stand-in sign-in service with three invented people, and the application twice</td></tr></tbody></table></div>
+<p>The window tests (tests that drive the application&#39;s window) measure time: run nothing beside them, and one worker (<code>--workers=1</code>).</p>
+<p><strong>On Linux the window tests start the program in Chromium&#39;s sandbox</strong> (<code>chromiumSandbox: true</code> in <code>tests/electron/launch.ts</code>; Playwright would otherwise add <code>--no-sandbox</code>), and <code>app.spec.ts</code> fails if it is not sandboxed. On Ubuntu 23.10 and later, which restrict unprivileged user namespaces through AppArmor, the development build&#39;s <code>node_modules/electron/dist/electron</code> then needs a profile that allows them, as <code>tools/platforms/ci-linux-setup.sh</code> loads on GitHub&#39;s runner, or Chromium&#39;s setuid helper; the packaged <code>.deb</code> brings its own. Not tried on such a desktop.</p>
+<h2 id="the-group-server"><a class="anchor" href="#the-group-server" aria-hidden="true" tabindex="-1">#</a>The group server</h2>
+<div class="table"><table><thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>npm run build -w @researchbase/server</code></td><td>Bundles the server to <code>packages/server/dist/server.mjs</code></td></tr>
+<tr><td><code>npm run test -w @researchbase/server</code></td><td>Its tests, with a local OpenID provider on a free port, no network</td></tr>
+<tr><td><code>npm run test:hosted -w @researchbase/server</code></td><td>The same on Cloudflare&#39;s emulator (about four minutes, no account)</td></tr>
+<tr><td><code>node packages/server/dist/server.mjs</code></td><td>Starts it on <code>127.0.0.1:8787</code> (<code>RB_SERVER_PORT</code>)</td></tr></tbody></table></div>
+<p>Running a server for a group: <a href="self-hosting.html">SELF_HOSTING.md</a> and <a href="cloudflare.html">CLOUDFLARE_SETUP.md</a>. Its backups: <code>node server.mjs backup-key</code>, <code>backup</code>, <code>verify-backup</code> and <code>restore</code>, described in <a href="self-hosting.html">SELF_HOSTING.md</a>.</p>
+<h2 id="releases"><a class="anchor" href="#releases" aria-hidden="true" tabindex="-1">#</a>Releases</h2>
+<p><code>.github/workflows/release.yml</code> builds and tests the packages of every system on GitHub&#39;s machines. Started by hand it keeps them as the run&#39;s files; on a tag <code>v*</code> it also makes a draft prerelease with one <code>SHA256SUMS.txt</code>, which a maintainer checks and publishes. The packages are not code-signed. From 1.0.0-rc.7 the release&#39;s list of files is signed for the updater by the project&#39;s owner, with <code>tools/public/sign_release.mjs</code> and a key that never enters the repository; <code>node tools/public/sign_release.mjs verify --manifest FILE --signature FILE --keys packages/core/src/update/updateKeys.ts</code> checks a release&#39;s signature.</p>
+
+      </div>
+      
+      <p class="source small muted">This page is made from <a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/DEVELOPMENT.md">docs/DEVELOPMENT.md</a> on GitHub.</p>
+      <nav class="pager" aria-label="Previous and next">
+        <a class="prev" href="security.html"><span class="muted small">Previous</span>Security</a>
+        <a class="next" href="portable-format.html"><span class="muted small">Next</span>The portable library format</a>
+      </nav>
+    </article>
+  </div>
+</main>
+<footer class="foot">
+  <div class="wrap cols">
+    <div><p class="brand"><img src="../favicon.svg?v=3bd31f27ac" width="22" height="22" alt=""> ResearchBase</p><p class="muted">A research library for your own computer, and a shared workspace for research groups. Free and open source under the <a href="https://github.com/Gursimran15/ResearchBase/blob/main/LICENSE">Apache License 2.0</a>.</p></div>
+    <div><h2>Product</h2><ul><li><a href="../index.html#download">Download</a></li><li><a href="../tutorials.html">Tutorials</a></li><li><a href="../docs/changelog.html">Release notes</a></li><li><a href="../docs/release-status.html">What was tested</a></li></ul></div>
+    <div><h2>Documentation</h2><ul><li><a href="../docs/quickstart.html">Quick start</a></li><li><a href="../docs/install.html">Install and update</a></li><li><a href="../docs/guide.html">User guide</a></li><li><a href="../docs/shared-folder-groups.html">Research groups</a></li></ul></div>
+    <div><h2>Project</h2><ul><li><a href="https://github.com/Gursimran15/ResearchBase">Source on GitHub</a></li><li><a href="https://github.com/Gursimran15/ResearchBase/issues/new">Report a problem</a></li><li><a href="../docs/security.html">Security</a></li><li><a href="../docs/privacy.html">Privacy</a></li></ul></div>
+  </div>
+  <div class="wrap fine"><p>Version 1.0.0-rc.7. This site sets no cookies and has no analytics; GitHub serves it, under <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</a>. Inspired by <a href="https://github.com/HongyuHe/Paperbraid">Paperbraid</a> and <a href="https://scholaris.study/">Scholaris</a>; no code or assets are copied from either.</p></div>
+</footer>
+</body>
+</html>

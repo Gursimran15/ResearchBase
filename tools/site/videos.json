@@ -1,0 +1,170 @@
+[
+ {
+  "id": "walkthrough",
+  "file": "tutorial-walkthrough.mp4",
+  "title": "ResearchBase: the whole walkthrough",
+  "description": "",
+  "seconds": 3505
+ },
+ {
+  "id": "00-overview",
+  "file": "tutorial-00-overview.mp4",
+  "title": "ResearchBase in three minutes",
+  "description": "What ResearchBase is, where your papers live, and a first look at each area: the library, the reader, projects, the graph, the wiki, ideas, Discover, groups, Settings and Help.",
+  "seconds": 163
+ },
+ {
+  "id": "01-first-start",
+  "file": "tutorial-01-first-start.mp4",
+  "title": "The first start",
+  "description": "What ResearchBase asks when it starts the first time, starting on your own without an account, the example project, the first steps, where your library is kept, and the first backup. Installing it is described in INSTALL.md.",
+  "seconds": 72
+ },
+ {
+  "id": "02-import",
+  "file": "tutorial-02-import.mp4",
+  "title": "Bring in papers",
+  "description": "Import PDF files and a whole folder, import references from a BibTeX file, see what happens to a file that is not a PDF and to a paper you already have, and where DOI lookup and Zotero fit in.",
+  "seconds": 169
+ },
+ {
+  "id": "03-details",
+  "file": "tutorial-03-details.mp4",
+  "title": "Check what was read",
+  "description": "After an import, compare what ResearchBase read from each PDF with the paper, correct it in one table, and save it as checked. Then a paper’s details, citation key and reading status.",
+  "seconds": 122
+ },
+ {
+  "id": "04-reading",
+  "file": "tutorial-04-reading.mp4",
+  "title": "Reading and marking",
+  "description": "Open a paper, mark passages by kind, write notes beside them, erase marks and undo or redo each step, bring back a mark erased earlier, find words, zoom, read in focus, and read in three passes with the reading guide.",
+  "seconds": 169
+ },
+ {
+  "id": "05-citations",
+  "file": "tutorial-05-citations.mp4",
+  "title": "Citations and export",
+  "description": "Copy a \\cite command, export BibTeX or BibLaTeX for LaTeX, other formats for other programs, a portable archive and a report.",
+  "seconds": 100
+ },
+ {
+  "id": "06-discover",
+  "file": "tutorial-06-discover.mp4",
+  "title": "Finding new papers",
+  "description": "Discover looks for papers you do not have yet: around papers of yours, or by words. You see what would be sent before the first request. In this video one search by words goes to the real scholarly services.",
+  "seconds": 98
+ },
+ {
+  "id": "07-graphs",
+  "file": "tutorial-07-graphs.mp4",
+  "title": "Graphs",
+  "description": "The graph of your library: which papers cite each other, what the links mean, layouts, filters, the list view for the keyboard and screen readers, and a graph of the papers you selected. Drawn from your library on this computer; nothing is sent.",
+  "seconds": 108
+ },
+ {
+  "id": "08-wiki-ideas",
+  "file": "tutorial-08-wiki-ideas.mp4",
+  "title": "Wiki and ideas",
+  "description": "Small linked wiki pages for concepts, methods and meetings; links to other pages and to papers; and research ideas on a board, open problems, and a comparison of papers.",
+  "seconds": 114
+ },
+ {
+  "id": "09-ai",
+  "file": "tutorial-09-ai.mp4",
+  "title": "AI, if you want it",
+  "description": "AI is off until you turn it on. Where content may go, choosing a model (one on your computer, your institution’s, or a cloud service with your own key), what the check says when no model answers, seeing each request before it is sent. AI applications such as Claude Desktop have a video of their own. No model runs in this video: nothing is shown answering.",
+  "seconds": 106
+ },
+ {
+  "id": "10-group-work",
+  "file": "tutorial-10-group-work.mp4",
+  "title": "Working as a group",
+  "description": "Share a paper and its PDF with your group, open it on another member’s computer, choose what each computer keeps, and keep working when the group’s server cannot be reached. The group’s server runs on this computer for the video.",
+  "seconds": 171
+ },
+ {
+  "id": "11-settings",
+  "file": "tutorial-11-settings.mp4",
+  "title": "Every setting, section by section",
+  "description": "A tour of Settings: your name, theme and density, the colours and kinds of marks, AI and where content may go, sharing papers with AI applications on this computer, Zotero and OneDrive, the scholarly services and their keys, backups, updates, diagnostics, and About.",
+  "seconds": 226
+ },
+ {
+  "id": "12-backups",
+  "file": "tutorial-12-backups.mp4",
+  "title": "Backups, restoring, and moving to a new computer",
+  "description": "Make a backup, keep encrypted copies in another place with their key apart, restore a backup, and bring the whole library to a new computer. In the video the “other place” is a folder on the same disk, which ResearchBase warns about.",
+  "seconds": 157
+ },
+ {
+  "id": "13-group-admin",
+  "file": "tutorial-13-group-admin.mp4",
+  "title": "Run a group: the administrator’s tasks",
+  "description": "For the person who sets up the group: prepare its server with the wizard, create the group, invite a member, approve them with the check code they read out, give roles, make a project and allow files in it, and end someone’s access. The server runs on this computer for the video, not at Cloudflare.",
+  "seconds": 279
+ },
+ {
+  "id": "14-recovery",
+  "file": "tutorial-14-recovery.mp4",
+  "title": "When something goes wrong",
+  "description": "Getting back what was deleted, taking the wrong PDF off a paper, what a damaged backup looks like and what to do, and where to look for help. One backup in this video was damaged on purpose.",
+  "seconds": 103
+ },
+ {
+  "id": "15-ai-applications",
+  "file": "tutorial-15-ai-applications.mp4",
+  "title": "Claude Desktop, ChatGPT desktop and your papers",
+  "description": "Let an AI application on this computer, such as Claude Desktop or ChatGPT desktop, read the papers you choose: setting each one up, sharing papers from the library, testing the connection, and seeing what was read. No AI application runs in this video, and nothing is shown answering.",
+  "seconds": 165
+ },
+ {
+  "id": "16-shared-storage",
+  "file": "tutorial-16-shared-storage.mp4",
+  "title": "A group’s files in your own shared storage",
+  "description": "A group server that keeps the group’s files in a folder your group already shares, through Google Drive, OneDrive, Dropbox or SharePoint: what the set-up asks, what is kept there and how, and a file shared by one member and saved by another. In this video the folder is an ordinary folder, and no storage provider takes part.",
+  "seconds": 155
+ },
+ {
+  "id": "17-keep-and-why",
+  "file": "tutorial-17-keep-and-why.mp4",
+  "title": "What this computer keeps, and why a paper is here",
+  "description": "Each computer chooses what it keeps of a group: for the whole group, a project, a folder or one paper, from every file offline to nothing at all. Why is it here? says which setting decides for a paper, and lets you change it. Nobody else is affected.",
+  "seconds": 103
+ },
+ {
+  "id": "18-joining",
+  "file": "tutorial-18-joining.mp4",
+  "title": "Joining a group from your computer",
+  "description": "For a member: join a group with the invitation you were sent, read the check code to the person who invited you, and find the group’s projects in your library once you are approved. Also: adding your groups on another computer of yours.",
+  "seconds": 86
+ },
+ {
+  "id": "19-folder-group",
+  "file": "tutorial-19-folder-group.mp4",
+  "title": "A group in Google Drive, OneDrive or SharePoint",
+  "description": "Make a group in a folder that Google Drive, OneDrive or SharePoint keeps on your computer: no server, no account with us. Keep the recovery code, invite someone, read them the check code, approve them, and add another computer of your own. In this video a small program stands in for the provider’s application: nothing goes to Google or Microsoft.",
+  "seconds": 291
+ },
+ {
+  "id": "20-folder-group-work",
+  "file": "tutorial-20-folder-group-work.mp4",
+  "title": "Working in a group in a shared folder",
+  "description": "In a group in Google Drive, OneDrive or SharePoint: share a PDF, choose what your computer keeps, read offline, settle a page two people changed at once, give people roles, and keep backups. In this video a small program stands in for the provider’s application: nothing goes to Google or Microsoft.",
+  "seconds": 205
+ },
+ {
+  "id": "21-internal-reading",
+  "file": "tutorial-21-internal-reading.mp4",
+  "title": "Sharing PDFs for internal reading",
+  "description": "Share the PDFs of several papers with a group project at once, including ones you read through your institution’s licence, with one confirmation and a report of what was shared, skipped or failed. Members read them in ResearchBase, offline too, and cannot save them outside it. In this video a small program stands in for the provider; the papers are invented.",
+  "seconds": 161
+ },
+ {
+  "id": "22-updates",
+  "file": "tutorial-22-updates.mp4",
+  "title": "Keeping ResearchBase up to date",
+  "description": "Check for a new version from Help or Settings, read its notes, download it, and install it: what ResearchBase checks first, the backup it makes, stable and prerelease versions, automatic checks, and upgrading once by hand from a version without this. In this video a small server on this computer stands in for GitHub, and nothing is installed.",
+  "seconds": 182
+ }
+]

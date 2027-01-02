@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; media-src 'self' https://github.com/Gursimran15/ResearchBase/releases/download/ https://release-assets.githubusercontent.com https://objects.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>User guide · ResearchBase documentation</title>
+<meta name="description" content="Everything here works on your own computer without an account, a network or AI, unless a section says otherwise. To install: INSTALL.md . In the application…">
+<link rel="icon" href="../favicon.ico?v=5c328fce73" sizes="16x16 32x32 48x48">
+<link rel="icon" href="../favicon.svg?v=3bd31f27ac" type="image/svg+xml">
+<link rel="icon" href="../favicon-16.png?v=9a8f88e04c" type="image/png" sizes="16x16">
+<link rel="icon" href="../favicon-32.png?v=77f59add1e" type="image/png" sizes="32x32">
+<link rel="icon" href="../favicon-48.png?v=233d046c11" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png?v=50d15d5399" sizes="180x180">
+<link rel="stylesheet" href="../style.css?v=bd68e82758">
+<script src="../docs/search-index.js" defer></script>
+<script src="../site.js?v=1aabb58711" defer></script>
+</head>
+<body data-version="1.0.0-rc.7" data-release="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../index.html"><img src="../favicon.svg?v=3bd31f27ac" width="28" height="28" alt=""> ResearchBase</a>
+    <nav aria-label="Site">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#groups">Groups</a>
+      <a href="../tutorials.html">Tutorials</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://github.com/Gursimran15/ResearchBase" class="gh">GitHub</a>
+    </nav>
+    <a class="button small" href="../index.html#download">Download</a>
+  </div>
+</header>
+<main id="main">
+
+  <div class="wrap docs">
+    <button class="docnav-toggle" type="button" aria-expanded="false" aria-controls="docnav" hidden>Contents</button>
+    <div id="docnav"><nav class="docnav" aria-label="Documentation">
+      <form class="search" role="search" hidden><label for="q" class="vh">Search the documentation</label><input id="q" name="q" type="search" placeholder="Search the documentation" autocomplete="off"></form>
+      <p class="group">Get started</p><ul><li><a href="quickstart.html">Quick start</a></li><li><a href="install.html">Install and update</a></li><li><a href="release-status.html">What this release was tested on</a></li><li><a href="changelog.html">Release notes</a></li></ul>
+      <p class="group">Use ResearchBase</p><ul><li><a href="guide.html" aria-current="page">User guide</a></li><li><a href="zotero.html">Zotero</a></li><li><a href="backups.html">Backups and recovery</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul>
+      <p class="group">Research groups</p><ul><li><a href="shared-folder-groups.html">A group in a shared folder</a></li><li><a href="group-admin.html">Running a group on a server</a></li><li><a href="microsoft.html">Microsoft sign-in and storage</a></li></ul>
+      <p class="group">Host a group server</p><ul><li><a href="self-hosting.html">A server of your own</a></li><li><a href="cloudflare.html">A server at Cloudflare</a></li></ul>
+      <p class="group">Privacy and security</p><ul><li><a href="privacy.html">Privacy</a></li><li><a href="security.html">Security</a></li></ul>
+      <p class="group">Developers</p><ul><li><a href="development.html">Building and testing</a></li><li><a href="portable-format.html">The portable library format</a></li><li><a href="dependencies.html">Dependencies</a></li></ul>
+    </nav></div>
+    <article class="doc">
+      <p class="crumb muted small">Use ResearchBase</p>
+      <h1>User guide</h1>
+      <details class="onpage"><summary>On this page</summary><ul><li><a href="#the-first-ten-minutes">The first ten minutes</a></li><li><a href="#add-papers">Add papers</a></li><li><a href="#import-from-zotero">Import from Zotero</a></li><li><a href="#check-and-complete-details">Check and complete details</a></li><li><a href="#find-and-organise">Find and organise</a></li><li><a href="#duplicates">Duplicates</a></li><li><a href="#cite-and-export">Cite and export</a></li><li><a href="#remove-and-restore">Remove and restore</a></li><li><a href="#read-a-paper">Read a paper</a></li><li><a href="#mark-a-paper">Mark a paper</a></li><li><a href="#read-in-three-passes">Read in three passes</a></li><li><a href="#ai-if-you-want-it">AI, if you want it</a></li><li><a href="#wiki">Wiki</a></li><li><a href="#ideas-and-tables">Ideas and tables</a></li><li><a href="#graph">Graph</a></li><li><a href="#find-new-papers">Find new papers</a></li><li><a href="#work-in-a-group">Work in a group</a></li><li><a href="#keep-it-safe">Keep it safe</a></li><li><a href="#updates">Updates</a></li></ul></details>
+      <div class="prose">
+<p>Everything here works on your own computer without an account, a network or AI, unless a section says otherwise. To install: <a href="install.html">INSTALL.md</a>.</p>
+<p>In the application the same guide stands under <em>Help</em> in the left bar, with a search. <code>Ctrl+K</code> finds any action, setting, paper or page, also by everyday words such as “bin” or “dark”. <code>?</code> shows the keyboard shortcuts.</p>
+<h2 id="the-first-ten-minutes"><a class="anchor" href="#the-first-ten-minutes" aria-hidden="true" tabindex="-1">#</a>The first ten minutes</h2>
+<ol>
+<li>Start ResearchBase and choose <em>Continue locally</em>.</li>
+<li><strong>To look around,</strong> press <em>Look at an example</em> on Home. It adds a project with four invented papers, notes, a graph, a table, an idea and wiki pages. <em>Remove the example</em> takes it away again.</li>
+<li><strong>To begin with your own papers,</strong> press <em>Import PDFs</em> on Home, or <em>Import</em> in the Library.</li>
+<li>Check what ResearchBase read from the first pages. The Library says how many papers nobody has checked; <em>Check them in a table…</em> shows them together.</li>
+<li><em>First steps</em> on Home ticks off what you have done. You can close the list.</li>
+<li><strong>Tours.</strong> The first time you open an area, a line offers its tour: <em>Start the tour</em> or <em>Not now</em>. Every tour is in <em>Help › Tours</em>, and in the command palette (Ctrl+K) as <em>Take a tour…</em>. A tour points at the real controls one step at a time; do the step yourself, or choose <em>Show me</em>. Escape in the tour&#39;s panel leaves it, and F6 goes between the panel and the application. The tours that open a paper practise on the example.</li>
+</ol>
+<h2 id="add-papers"><a class="anchor" href="#add-papers" aria-hidden="true" tabindex="-1">#</a>Add papers</h2>
+<div class="table"><table><thead><tr><th scope="col">You want to</th><th scope="col">How</th></tr></thead><tbody><tr><td>Bring in papers</td><td><em>Import</em>: PDFs, a folder, Zotero, BibTeX, RIS, CSL-JSON or CSV, a DOI or arXiv ID</td></tr>
+<tr><td>Add a PDF to a record</td><td>In the paper&#39;s details, <em>Files › Add the PDF…</em> If that PDF is a paper of its own already, ResearchBase offers to put the two together</td></tr>
+<tr><td>Add further material</td><td><em>Files</em> in the paper&#39;s details, for supplements and data</td></tr>
+<tr><td>Separate a PDF from the wrong paper</td><td>In the paper&#39;s details, <em>Not this paper’s PDF?</em> below the file takes it off. It becomes a paper of its own, with the notes on its pages</td></tr></tbody></table></div>
+<h2 id="import-from-zotero"><a class="anchor" href="#import-from-zotero" aria-hidden="true" tabindex="-1">#</a>Import from Zotero</h2>
+<p>Zotero must be running on the same computer, with access for other programs allowed in its settings. ResearchBase reads it and never writes to it. <em>Import › Import from Zotero…</em>:</p>
+<ol>
+<li>Tick collections, or <em>The whole library</em>. The papers go into a project <em>Zotero</em> with the same folders, unless you choose another place.</li>
+<li>You see the folders the files lie in. Tick those ResearchBase may copy from.</li>
+<li>Decide about papers you may have already. <em>Merge the … that match surely</em> does the clear ones at once. What you do not decide waits.</li>
+<li>A report names every entry of Zotero and what became of it. <em>To look at</em> shows what is missing, with the reason. You find it again in the same window.</li>
+</ol>
+<p>Papers, PDFs, further files, notes, tags, citation keys and annotations come along. A PDF without a record becomes a paper too; check its details. To bring what is new later, import the same again: nothing comes twice, and your own corrections stay.</p>
+<h2 id="check-and-complete-details"><a class="anchor" href="#check-and-complete-details" aria-hidden="true" tabindex="-1">#</a>Check and complete details</h2>
+<div class="table"><table><thead><tr><th scope="col">You want to</th><th scope="col">How</th></tr></thead><tbody><tr><td>Check the details of many papers</td><td><em>Check them in a table…</em> above the list, or tick papers and choose <em>Check details</em>. Correct what is wrong, tick the rows, then <em>Save</em>. About one list of authors in eight is missing or not complete, so compare with the paper</td></tr>
+<tr><td>Correct one paper</td><td><em>Edit details</em> on the right. The fields follow the type: a thesis has a university, a chapter has editors. What the PDF gives beside is offered below the field</td></tr>
+<tr><td>Read details again</td><td>In the table: <em>Read the PDFs again</em>. Details you checked stay as they are, and so do citation keys</td></tr>
+<tr><td>Complete details from the internet</td><td>Tick papers, then <em>Look up details…</em> Look at the list of what would be sent: identifiers are public, titles may not be. Then <em>Fill in what is missing or unchecked</em>, look at the rows, and <em>Save</em></td></tr>
+<tr><td>Say that papers are published</td><td>Tick them, then <em>Publication status…</em> Until you confirm it, their text goes to no model outside this computer</td></tr></tbody></table></div>
+<h2 id="find-and-organise"><a class="anchor" href="#find-and-organise" aria-hidden="true" tabindex="-1">#</a>Find and organise</h2>
+<div class="table"><table><thead><tr><th scope="col">You want to</th><th scope="col">How</th></tr></thead><tbody><tr><td>Find a paper</td><td>Type in the search field. It looks in titles, authors, keys, the full text and your notes</td></tr>
+<tr><td>Keep a search</td><td>Save it. It shows the papers that match at the moment</td></tr>
+<tr><td>Put papers in order</td><td>Projects with folders, and tags. A paper can be in several projects</td></tr>
+<tr><td>Change tags</td><td>Click the <code>×</code> on a tag to take it off this paper. <em>All tags…</em> renames, joins or deletes a tag everywhere. To tag several papers, tick them first</td></tr>
+<tr><td>Take a paper out of a folder or project</td><td>Open the folder or project, tick the paper, then <em>Remove from this folder</em> or <em>Remove from this project</em>. The paper stays in the library</td></tr></tbody></table></div>
+<h2 id="duplicates"><a class="anchor" href="#duplicates" aria-hidden="true" tabindex="-1">#</a>Duplicates</h2>
+<div class="table"><table><thead><tr><th scope="col">You want to</th><th scope="col">How</th></tr></thead><tbody><tr><td>Put two copies of a paper together</td><td><em>Duplicates</em>, or tick any two, then <em>Merge</em>. You choose field by field. Restore the other one from Trash to undo it</td></tr></tbody></table></div>
+<h2 id="cite-and-export"><a class="anchor" href="#cite-and-export" aria-hidden="true" tabindex="-1">#</a>Cite and export</h2>
+<div class="table"><table><thead><tr><th scope="col">You want to</th><th scope="col">How</th></tr></thead><tbody><tr><td>Export references</td><td>Select papers, then <em>Export BibTeX or TeX</em>. Keys stay the same from one export to the next. If the Library says that a key may mean more than one paper, <em>Decide…</em> shows them</td></tr>
+<tr><td>Copy one citation</td><td>Select text in a paper, then <em>Copy</em>. The passage comes with its key and page</td></tr>
+<tr><td>Change a key</td><td><em>Edit details</em>. A key you set stays, also when the details are corrected later</td></tr>
+<tr><td>Make a report</td><td>In the export window choose the report: a PDF that lists the papers you selected</td></tr></tbody></table></div>
+<h2 id="remove-and-restore"><a class="anchor" href="#remove-and-restore" aria-hidden="true" tabindex="-1">#</a>Remove and restore</h2>
+<div class="table"><table><thead><tr><th scope="col">You want to</th><th scope="col">How</th></tr></thead><tbody><tr><td>Remove a paper</td><td>It goes to <em>Trash</em>. <em>Undo</em> or <code>Ctrl+Z</code> takes it back at once; later, tick papers in <em>Trash</em> and choose <em>Restore</em></td></tr>
+<tr><td>Delete for good</td><td>In <em>Trash</em>: <em>Delete for good…</em> or <em>Empty Trash…</em> You are told first what goes. Backups made before still hold it</td></tr></tbody></table></div>
+<h2 id="read-a-paper"><a class="anchor" href="#read-a-paper" aria-hidden="true" tabindex="-1">#</a>Read a paper</h2>
+<p>Open a paper with a double click.</p>
+<div class="table"><table><thead><tr><th scope="col">You want to</th><th scope="col">How</th></tr></thead><tbody><tr><td>Find words in the paper</td><td><code>Ctrl+F</code></td></tr>
+<tr><td>Make it larger</td><td><code>+</code> and <code>−</code> above the paper, at the right</td></tr>
+<tr><td>See two papers side by side</td><td>The button with two columns above the paper</td></tr>
+<tr><td>Have more room</td><td><code>Ctrl+\</code> hides both side panels. The button with the arrows hides everything but the paper; <code>Esc</code> brings it back</td></tr>
+<tr><td>Go on where you stopped</td><td><em>Continue reading</em> on Home</td></tr></tbody></table></div>
+<h2 id="mark-a-paper"><a class="anchor" href="#mark-a-paper" aria-hidden="true" tabindex="-1">#</a>Mark a paper</h2>
+<p>The tools stand above the paper: <em>Select, Highlight, Underline, Note, Region, Eraser</em>, with <em>Undo</em> and <em>Redo</em>. The tool you used last (highlight, underline or note) is chosen again the next time.</p>
+<ul>
+<li><strong>One mark:</strong> select text. Buttons appear at the selection; the right mouse button offers the same.</li>
+<li><strong>Many marks:</strong> choose a tool first. What you select next is marked at once, until you press <code>Esc</code>.</li>
+<li><strong>Kind and colour:</strong> choose the kind above the paper (<em>Research question, Claim, Evidence, Assumption, Note</em>). <em>Settings › Appearance</em> lets you change the colours and add kinds of your own, such as “Method”.</li>
+<li><strong>Figure, table or equation:</strong> choose <em>Region</em> and drag over it.</li>
+<li><strong>Across pages:</strong> a selection that runs onto the next page makes one mark on each page, undone together. Pages far from the part you are reading are not drawn; a selection that runs over one of them marks nothing and names those pages. Select a shorter passage then, or one page at a time.</li>
+<li><strong>Text that cannot be matched:</strong> now and then a PDF draws a line otherwise than the text ResearchBase read from it, as with an unusual font. The page then says so, and a selection there is <strong>marked by area</strong>: the place is kept, line by line, and the mark is labelled <em>Marked by area: the text here could not be matched</em>. It has no words, so it cannot be copied with a citation or found by its words, and a new version of the paper lists it as not placed. It is called a mark by area also in your exported notes and on the paper&#39;s wiki page. ResearchBase takes care not to put a mark of words on other words than you selected: where the same words stand several times, as in a table of numbers, and the page could not tell which is which, the selection is marked by area instead. A mark of words made earlier on such a line is not drawn, and the page says so.</li>
+<li><strong>Scanned pages:</strong> a page that is only a picture has no text to select, and says so. Mark a part of it with <em>Region</em> (<code>R</code>). ResearchBase does not recognise text in pictures.</li>
+<li><strong>Change a mark:</strong> click it. You can change its kind, colour and note, copy it or delete it, in place.</li>
+<li><strong>Erase:</strong> choose <em>Eraser</em> or press <code>X</code>. Point at one of your marks to see which would go; click it, or drag across several. Another member&#39;s mark is never erased: the eraser says whose it is. The eraser stays on until you choose another tool or press <code>Esc</code>. On a Mac that draws scroll bars over the page (the usual setting with a trackpad), choose <em>Select</em> before dragging the reader&#39;s scroll bar: with the eraser on, the press may not scroll and may erase a mark under it (<code>⌘Z</code> brings it back).</li>
+<li><strong>Undo and redo:</strong> each paper has its own history, shared by its tab and kept until the tab closes. <code>Ctrl+Z</code> undoes the last change of marks in the paper you are reading: a mark made, deleted, erased (one step for a whole drag) or changed. <code>Ctrl+Y</code> or <code>Ctrl+Shift+Z</code> redoes it; on a Mac, <code>Command</code> in place of <code>Ctrl</code>. In a field, such as a note or <em>Find</em>, these keys undo your typing instead. A step is refused, and says so, when its mark was changed meanwhile somewhere else; change it by hand then. Keeping a model&#39;s proposal as your own, saving a question and its answer as a note, and <em>Bring back</em> in <em>Notes › Deleted marks</em> are steps too. A change to a shared mark is not undone this way, since others may have it already.</li>
+<li><strong>Go through them:</strong> <em>Previous</em> and <em>Next</em> above the paper, for all marks or one kind.</li>
+</ul>
+<div class="table"><table><thead><tr><th scope="col">Key</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>H</code>, <code>U</code>, <code>N</code>, <code>R</code></td><td>Highlight, underline, note, region</td></tr>
+<tr><td><code>1</code> to <code>4</code></td><td>Highlight as question, claim, evidence, assumption</td></tr>
+<tr><td><code>.</code> and <code>,</code></td><td>Next and previous mark</td></tr>
+<tr><td><code>E</code></td><td>Change the present mark</td></tr>
+<tr><td><code>X</code></td><td>Eraser</td></tr>
+<tr><td><code>Delete</code></td><td>Delete the present mark</td></tr>
+<tr><td><code>Ctrl+Z</code>, <code>Ctrl+Y</code></td><td>Undo and redo in this paper</td></tr>
+<tr><td><code>?</code></td><td>Every shortcut</td></tr></tbody></table></div>
+<p>Marks are private until you share them. Notes belong to a place in the PDF. A note whose place was found again in another version of the PDF has a dashed outline until you confirm it.</p>
+<h2 id="read-in-three-passes"><a class="anchor" href="#read-in-three-passes" aria-hidden="true" tabindex="-1">#</a>Read in three passes</h2>
+<p>Choose the mode above the paper. The guided mode follows <em>How to Read a Paper</em> by S. Keshav, and <em>How to Read a Paper Using AI</em> by S. Keshav and Yashar Ganjali:</p>
+<ul>
+<li><strong>Pass 1:</strong> what kind of paper it is and whether to go on, with the five Cs.</li>
+<li><strong>Pass 2:</strong> section by section. Mark a section as read when you have read it. Compare the paper with its neighbours.</li>
+<li><strong>Pass 3:</strong> rebuild the paper from memory, then compare. Keep nuggets, links and open problems. A handout puts them together.</li>
+</ul>
+<p><em>Critical review</em> collects what speaks for and against a paper. Each step can be done by hand. A model can help if you set one up.</p>
+<h2 id="ai-if-you-want-it"><a class="anchor" href="#ai-if-you-want-it" aria-hidden="true" tabindex="-1">#</a>AI, if you want it</h2>
+<p>ResearchBase brings no model and is set to <em>Off</em>. In <em>Settings › AI and privacy</em>, turn it on and choose where the model runs, then the service: Ollama or LM Studio on this computer, OpenAI or Claude with an API key, your institution&#39;s server, or another server with the OpenAI-compatible API. Choosing a service fills in its address and links to where to get it or its key. Each choice says first what it costs and where your text goes:</p>
+<ul>
+<li><strong>A model on this computer</strong> is free and keeps the text here. Install Ollama or LM Studio and one of its models, then press <em>Look for a model on this computer</em> and pick a model. Its answer appears beside the button; when neither program answers, it links to both downloads.</li>
+<li><strong>A model server of your institution:</strong> its address, and a key if it needs one, come from its IT staff.</li>
+<li><strong>A cloud service with a key of your own:</strong> the service charges the key&#39;s account for each request. For Claude, enter <code>https://api.anthropic.com/v1</code> and a key from the Claude Console. A chat subscription such as ChatGPT Plus or Claude Pro does not pay for this. Anthropic does not allow other programs to use a Claude subscription; using a ChatGPT plan is prepared but not offered yet.</li>
+</ul>
+<p><em>Save and check</em> asks the server for its models and sends it up to three short requests of ResearchBase&#39;s own, never a paper: whether it answers, whether it can read a picture, and, for the agent that looks up, whether it can search. A cloud service may charge for them, as the settings say beside the button. When the check fails, it lists its steps (the address is allowed, the server is reached, it takes the key, it lists its models, it has the model named, the model answers) and marks the one that failed.</p>
+<p>If <em>Where content may go</em> forbids the place you chose, for example a cloud service while it says <em>This computer only</em>, the settings say so at once and offer to change it.</p>
+<ul>
+<li>You see the whole text before it goes, unless you say that you do not need to. A request to a cloud service also says that it may cost money, and how long it is.</li>
+<li>The strictest of your own setting, the paper&#39;s and the project&#39;s counts.</li>
+<li>In Pass 2 nothing about a section is shown before you marked it as read.</li>
+<li><em>From the paper</em> means that the quoted words were found in the paper. Whether they support the answer is for you to check.</li>
+</ul>
+<p>No real model has answered ResearchBase yet: it was tried only with stand-ins.</p>
+<h3 id="the-assistant-ctrlshifta"><a class="anchor" href="#the-assistant-ctrlshifta" aria-hidden="true" tabindex="-1">#</a>The assistant (Ctrl+Shift+A)</h3>
+<p>Press <strong>Ctrl+Shift+A</strong> in any area to open the assistant beside it. It uses the model you set up in <em>Settings › AI and privacy</em>.</p>
+<ul>
+<li><strong>With a paper open,</strong> it asks about that paper, as <em>Ask</em> in the reader does, under the paper&#39;s rules; the answer is kept with the paper. Press the × beside the paper&#39;s name to ask without it.</li>
+<li><strong>Without a paper,</strong> only the words you type are sent, nothing of any paper. The answer is shown and not kept.</li>
+<li>A line under the box says where the question goes. Before it is sent you see exactly what goes, unless you chose not to see this again for that place.</li>
+<li><strong>Connection</strong> holds the same model form as Settings, with its check.</li>
+<li>Ctrl+Enter asks; Escape or Ctrl+Shift+A closes it.</li>
+</ul>
+<h3 id="your-papers-in-claude-desktop-and-chatgpt-desktop"><a class="anchor" href="#your-papers-in-claude-desktop-and-chatgpt-desktop" aria-hidden="true" tabindex="-1">#</a>Your papers in Claude Desktop and ChatGPT desktop</h3>
+<p>AI applications on this computer that start a local MCP server, such as Claude Desktop with ResearchBase&#39;s extension, may read the papers you share with them, while ResearchBase is open. ChatGPT desktop can too where its settings offer a local (STDIO) MCP server; that was not confirmed when this version was made, and it may accept only servers on the internet. ResearchBase signs in nowhere and sends nothing itself; the application reads, and <strong>what it reads goes to its provider (Anthropic, OpenAI) under your plan&#39;s terms</strong>. Any program on this computer that holds the connection&#39;s token can read what you share: ResearchBase does not check which application connects.</p>
+<p><strong>Share what it may read.</strong> Right-click a paper or several papers in the library, or use a project&#39;s <em>Share with AI applications…</em> button, or a folder&#39;s actions, and choose:</p>
+<ul>
+<li>the parts: details (always), abstract, the text page by page, the passages you marked, your own notes;</li>
+<li>for how long: until you revoke it, or only until sharing stops or ResearchBase quits.</li>
+</ul>
+<p>A paper whose status nobody confirmed as public is shared only when you choose it by itself or with other papers, and confirm it in the dialog. The dialog lists each such paper with its status. A paper whose status is not known, an unpublished paper and a paper under review each need a tick of their own, which names the paper. Papers said to be published, accepted or a preprint whose status nobody confirmed are listed together and confirmed by one tick. Its status stays as it is; if it changes, even while the dialog is open, sharing it stops until you confirm again. A project or a folder never shares such a paper. Sharing never overrides: AI turned off, a paper&#39;s or a project&#39;s rule that keeps it on this computer, papers of groups and papers kept from a group, a project that keeps its papers out of searches, or, in Pass 2, the parts you have not marked as read. The dialog lists the papers that stay unreadable, and why.</p>
+<p>Where AI features are off, the dialog offers to turn them on, with <em>Local only</em>, once something is shared: shared papers cannot be read while AI is off. <em>Local only</em> lets ResearchBase&#39;s own AI use a model on this computer only, and lets AI applications read only what you shared. Untick it to keep AI off.</p>
+<p><strong>Set up the application</strong> in <em>Settings › AI applications</em>, and turn on <em>Share with AI applications on this computer</em> there. The status bar then says <em>Serving the library</em>, with <em>Stop</em>.</p>
+<ul>
+<li><em>Claude Desktop</em>: press <em>Save the extension…</em>, then double-click the saved <code>researchbase.mcpb</code>, or in Claude Desktop open <em>Settings</em>, <em>Extensions</em>, <em>Advanced settings</em>, <em>Install Extension…</em> and choose it.</li>
+<li><em>ChatGPT desktop, Codex and others</em> whose settings offer a local (STDIO) MCP server: press <em>Prepare the script</em>. ResearchBase writes its script to a fixed place, refreshes it when ResearchBase is updated, and shows what to enter:<ul>
+<li>in ChatGPT desktop, where offered, an MCP server of the type STDIO with the command <code>node</code>, the script as its one argument and the variable <code>RESEARCHBASE_FOLDER</code>;</li>
+<li>for Codex, a <code>[mcp_servers.researchbase]</code> table to paste into <code>config.toml</code>.
+These need Node.js 18 or later on this computer. Where the application does not find <code>node</code>, enter its full path (<code>where node</code> on Windows, <code>which node</code> elsewhere). Where the script&#39;s path has a space and the form splits arguments at spaces, put the path in double quotes.</li>
+</ul>
+</li>
+</ul>
+<p><em>Test connection</em> tries the connection as an application would; it is not counted as an application&#39;s request. <em>Why can&#39;t Claude or ChatGPT see my papers?</em> checks each reason in order (sharing available, on and listening, AI on, the test, an application connected, something readable) and, for a paper you choose, shows every rule over it.</p>
+<p>An application asks with words, as a person would. Common words such as &quot;papers&quot; or &quot;about&quot; are left out. Where no paper has every other word, those with most of them are given, and the application is told so. <em>get_notes</em> gives your marks as many at a time as fit, and the application asks for the next ones. <em>Papers readable now</em> lists them; <em>What was read</em> lists each day&#39;s reads by paper, with counts only; <em>Revoke</em> and <em>Revoke all</em> end sharing at the next request.</p>
+<p>What you share is kept on this computer only, never in a backup: after a restore or on another computer, share again. Nothing is written in your library. Not yet tried with a real Claude Desktop or a real ChatGPT desktop.</p>
+<h2 id="wiki"><a class="anchor" href="#wiki" aria-hidden="true" tabindex="-1">#</a>Wiki</h2>
+<p>Short pages of your own: concepts, methods, handouts.</p>
+<ul>
+<li><strong>Write</strong> in Markdown, with formulas between <code>$</code>.</li>
+<li><strong>Link:</strong> press <em>Link</em> above the text, or type two square brackets. ResearchBase suggests your pages and papers; <code>Enter</code> takes one. A title that does not exist yet becomes a new page when you click it.</li>
+<li><strong>Make a page from a passage:</strong> select the text, then <em>New page from selection</em>. A link stays in its place.</li>
+<li><strong>Backlinks</strong> on the right show which pages lead here, and which only mention the title.</li>
+<li><strong>Earlier versions</strong> stand under <em>History</em>. Deleted pages can be restored from the end of the wiki&#39;s start page.</li>
+<li><strong>A page for each paper and project</strong> is made from your library. It holds the details and citation, your reading state, your marks by kind (each leads to its page), your notes, related papers and the pages that link to it. Open it from <em>Pages made from your library</em> on the wiki&#39;s start page, from <em>Its page</em> in a paper&#39;s details, or from <em>Project page</em> in a project&#39;s overview. It is made again each time you open it, so a new mark is there at once. <em>Write on this page</em> gives it a page of your own notes, shown under the rest and never changed by it.</li>
+</ul>
+<h2 id="ideas-and-tables"><a class="anchor" href="#ideas-and-tables" aria-hidden="true" tabindex="-1">#</a>Ideas and tables</h2>
+<ul>
+<li><strong>Ideas:</strong> problem, gap, approach and risks, with the papers and nuggets they rest on. An idea stays <em>provisional</em> until you say that you compared it with the literature.</li>
+<li><strong>Open problems</strong> come from your reading. Each can become an idea.</li>
+<li><strong>Tables</strong> put papers side by side: <em>Ideas › Compare papers</em>. Beside each cell ResearchBase offers what you recorded.</li>
+</ul>
+<h2 id="graph"><a class="anchor" href="#graph" aria-hidden="true" tabindex="-1">#</a>Graph</h2>
+<p><em>Graph</em> in the left bar shows your whole library; a project has its own. It shows who cites whom, from the papers&#39; own reference lists, and the links you made. Nothing is sent. Where no list was recognised it says so.</p>
+<p>Choose a layout: by year, around one paper, what builds on what, or with your notes and ideas. Select papers to open, export or search around them.</p>
+<p><strong>A graph of only some papers.</strong> Select them in the Library or in a project&#39;s papers, then choose <em>Graph of these papers</em> in the bar above the list, or right-click. Exactly those papers are drawn, and nothing else; a paper with no link stands alone. Besides citations, it links:</p>
+<ul>
+<li>papers by the same author;</li>
+<li>papers at the same venue (not arXiv or another preprint server);</li>
+<li>papers whose titles and abstracts use the same words, naming them.</li>
+</ul>
+<p>These links need no reference list or DOI, and none of them is a citation. Each kind can be turned off under <em>Links</em>. <em>Keep in a project…</em> keeps the papers as a folder; the project&#39;s <em>Graph</em> tab shows them again. <em>Show links</em> is different: it shows the papers with what is around them in your library.</p>
+<h2 id="find-new-papers"><a class="anchor" href="#find-new-papers" aria-hidden="true" tabindex="-1">#</a>Find new papers</h2>
+<p><em>Discover</em> needs a network, and asks before the first search of each kind.</p>
+<ul>
+<li><strong>By words, or around papers</strong> you have: in OpenAlex, Crossref and arXiv, and in Semantic Scholar if you switch it on. All are asked at once, and what comes is ordered by your words. Each can be switched on or off under <em>Settings › Discovery services</em>.</li>
+<li><strong>When a service pauses,</strong> Discover says until when, and goes on with the others. OpenAlex gives each network a small free budget a day; a free OpenAlex key gives you your own. Add it under <em>Settings › Discovery services › Keys and contact</em>; the key is kept encrypted with your system&#39;s protection (Windows, the macOS Keychain or a Linux keyring) and sent only to OpenAlex. The same place takes a Semantic Scholar key, and an e-mail address that Crossref asks callers to give.</li>
+<li><strong>What was sent:</strong> under each search, <em>What was sent</em> lists the requests of Discover.</li>
+<li><strong>Google Scholar, Google, Bing and DuckDuckGo</strong> open in your browser with your words. Paste references from there to add them.</li>
+<li><strong>The internet,</strong> with your own Brave Search key or SearXNG server.</li>
+<li><strong>An AI agent</strong> of your choice. Each paper it names is looked up, and only one that a scholarly service knows can be added. It is not told of papers that you have not confirmed to be public.</li>
+<li><strong>Triage</strong> puts many results in order by what you have, with the reason beside each.</li>
+</ul>
+<p>Nothing stays unless you add it. The services were asked live once during development, with synthetic words; Semantic Scholar refused that day without a key.</p>
+<h2 id="work-in-a-group"><a class="anchor" href="#work-in-a-group" aria-hidden="true" tabindex="-1">#</a>Work in a group</h2>
+<p>A group works in one of two ways, and you can be in groups of both kinds:</p>
+<ul>
+<li><strong>In a shared folder</strong> (no server): Google Drive, OneDrive, SharePoint, another synchronized folder or a network folder carries the group&#39;s encrypted files. You join with an invitation code that begins with <code>rbg1.</code> and the folder shared with you in your provider: <em>Sync and storage › Join a group in a shared folder</em>. Everything about it, for each provider: <a href="shared-folder-groups.html">SHARED_FOLDER_GROUPS.md</a>.</li>
+<li><strong>On a server</strong> that somebody runs: you join with an invitation link, as below.</li>
+</ul>
+<p>Working in the group, sharing papers, notes and files, keeping work offline and settling changes made on two computers are the same in both.</p>
+<ol>
+<li><em>Sync and storage › Join with an invitation</em>. Paste the invitation link, check the server&#39;s address, and continue. Opened in a browser, the link only shows these steps; the invitation in it never reaches the server that way.<ul>
+<li><strong>A group with a sign-in service:</strong> sign in through your browser.</li>
+<li><strong>A group without one,</strong> where you join with this computer: type the name the group will see and choose <em>Join</em>. Your request waits. Under the group, ResearchBase shows a <strong>check code</strong> of sixteen digits. Read it out to an owner or admin of the group by phone or in person, not in the message that carried the link; they type it to approve you.</li>
+</ul>
+</li>
+<li>The group&#39;s papers stand in the Library beside yours. <em>Shared with me</em> shows what is new, and <em>Reading group</em> the sessions.</li>
+<li>To give the group a paper of yours, select it in the Library and share it. Details and file are shared in two steps. For a file you say why you may share it.<ul>
+<li><strong>Several PDFs at once:</strong> in <em>Share with a group…</em> tick <em>Then share their PDFs…</em>, or select papers of a group&#39;s project that have no PDF in the group and choose <em>Share their PDFs…</em>. You give one reason for all of them, change it for a paper where it differs, and confirm once. A report then lists what was shared, what was skipped and why, and what failed with its error; nothing is retried behind your back.</li>
+<li><strong>Internal Research Group Reading:</strong> if it was turned on for the project (the project&#39;s <em>PDF sharing…</em>; on a server by the project&#39;s owner or an admin, in a shared folder by the group&#39;s owner or an administrator), a PDF you read through your institution&#39;s licence, or whose rights you do not know, can be shared with the project&#39;s members for internal reading. You confirm that everyone who can open the project is an authorized user under that licence. Members read such a file in ResearchBase and can keep it offline there, but there is no <em>Save a copy…</em> for it, and it is never shared outside the project. Publisher-restricted PDFs stay links only. Work under review or unpublished needs your institution&#39;s approval. A paper whose status nobody confirmed is asked about one by one. ResearchBase cannot read a licence: the confirmation is yours, and the group&#39;s record keeps it.</li>
+<li><strong>Remember my preference for this project</strong> keeps your reason and confirmations on this computer. PDFs of papers you add to that project later are then shared the same way, and the report says what came of it. A paper whose status nobody in the group has confirmed (as for a PDF just imported) is skipped under the preference, and the report says so: confirm its status, or share it yourself. If the project opens to the whole group or closes to selected members, or someone joins or leaves the group, you are asked again. Who is added to a project of selected members is not seen, so that alone does not ask you again. Turn it off in the project&#39;s <em>PDF sharing…</em>.</li>
+</ul>
+</li>
+<li>At a paper of the group, <em>Notes and discussion…</em> holds shared notes on passages, discussions and comments. At a group&#39;s project, <em>Pages, ideas and reading group…</em> holds its pages in Markdown, its reading sessions and its <strong>research ideas</strong>: <em>Share an idea…</em> writes one with the idea template, a status and the project&#39;s papers it builds on. Everyone who sees the project reads it; everyone of them but viewers comments, changes it and removes it. Your own ideas under <em>Ideas</em> stay on your computer: an idea reaches the group only when you write it there.</li>
+</ol>
+<p><strong>What the group never gets:</strong> your library, your private notes and highlights, your reading status and your links. Whoever runs the server can read what is shared there.</p>
+<p>Work goes on without the network and is sent later. If two people changed the same thing, ResearchBase shows both and asks you: <em>Keep theirs…</em>, <em>Use mine</em>, or, for a text such as a note, an abstract or a session&#39;s questions, <em>Keep both</em>, which keeps theirs and then yours, apart by an empty line. <em>Keep on this computer…</em> for the group, a project or a folder says how many papers and files are in it, the space they take as last listed, and how much of it is already on this computer. <em>Sync and storage</em> sets what this computer keeps, when it exchanges, and which computers of yours are signed in. <strong>Why is it here?</strong> (one paper selected) and <strong>Why?</strong> (beside <em>Keep here</em>, or for a paper excluded on this computer) say what is kept, which setting it comes from, which of a paper&#39;s places counts, a project its administrators keep online only, kinds of content you turned off, and whether its files are on this computer now.</p>
+<p><strong>When your access ends,</strong> the group&#39;s papers leave your computer at the next exchange. Your own words stay: they move to your own library.</p>
+<p><strong>To start a group yourself</strong> without a server, choose <em>Sync and storage › Create a group in a shared folder</em>: make an empty folder in your provider, and ResearchBase guides you in eight steps (<a href="shared-folder-groups.html">SHARED_FOLDER_GROUPS.md</a>). Such a group is in <strong>trusted shared-folder mode</strong>: each computer checks what the others wrote, and anyone who has the folder and a member&#39;s computer can read what that member reads. For a server&#39;s check of every change, project rules for files and AI, or an access log, choose <em>Sync and storage › Create a group on a server</em>. ResearchBase asks first whether somebody runs a server for you. If not, it leads you through running one: at Cloudflare or on a computer of the group, prepared by ResearchBase without a sign-in provider; for several computers with a sign-in provider you have; or on this computer to try it. It shows each command ready to copy, checks the server from here, and says what to do when the address, the certificate or the sign-in is wrong. Running a server needs a terminal and Node.js. More: <a href="group-admin.html">GROUP_ADMIN_GUIDE.md</a> and <a href="self-hosting.html">SELF_HOSTING.md</a>.</p>
+<h2 id="keep-it-safe"><a class="anchor" href="#keep-it-safe" aria-hidden="true" tabindex="-1">#</a>Keep it safe</h2>
+<p>Make a backup now and then: <em>Settings › Backup and restore</em>. It is not made by itself; after 14 days without one ResearchBase reminds you. Choose a folder on another disk there too, and each backup is copied to it, encrypted. Save the key file it offers: without it nobody can open the copies. Everything about it: <a href="backups.html">BACKUP_AND_RECOVERY.md</a>. What leaves your computer and when: <a href="privacy.html">PRIVACY.md</a>. When something does not work: <a href="troubleshooting.html">TROUBLESHOOTING.md</a>.</p>
+<h2 id="updates"><a class="anchor" href="#updates" aria-hidden="true" tabindex="-1">#</a>Updates</h2>
+<p><em>Settings › Updates</em>, or <em>Check for updates</em> in <em>Help</em>, shows your version and how it was installed. Press <em>Check for updates</em> to ask GitHub whether a newer version exists. If one does, its release notes are shown, with <em>Download</em> and then <em>Install</em>. Each step says what it will do before you press it.</p>
+<ul>
+<li><strong>Channel:</strong> <em>Stable</em> offers finished versions only; <em>Prerelease</em> also offers release candidates.</li>
+<li><strong>Automatic checks:</strong> off until you turn them on, and then at most once a day. A new version is announced once, with <em>See the update…</em>. Nothing is downloaded or installed without you.</li>
+<li><strong>Safety:</strong> ResearchBase installs only a release signed by its authors, whose file has exactly the signed size and digest. It makes a backup of your library first.</li>
+<li><strong>If something goes wrong:</strong> the next start says whether the update took place. If the new version cannot bring your library up to date, it puts every database back as it was and says so.</li>
+</ul>
+<p>How each kind of installation is updated, and the one manual upgrade from 1.0.0-rc.6 and earlier, are in <a href="install.html#upgrade">INSTALL.md</a>.</p>
+
+      </div>
+      <section class="videos" aria-labelledby="watch"><h2 id="watch">Watch it</h2><h3>Bring in papers</h3><figure class="player">
+        <video controls preload="none" poster="../media/02-import.jpg" width="1920" height="1080">
+          <source src="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-02-import.mp4" type="video/mp4">
+          <track kind="captions" srclang="en" label="English" src="../media/02-import.en.vtt" default>
+        </video>
+        <figcaption><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-02-import.mp4">Download the video</a> (MP4, with captions and chapters inside) · 2:49</figcaption>
+      </figure>
+<h3>Check what was read</h3><figure class="player">
+        <video controls preload="none" poster="../media/03-details.jpg" width="1920" height="1080">
+          <source src="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-03-details.mp4" type="video/mp4">
+          <track kind="captions" srclang="en" label="English" src="../media/03-details.en.vtt" default>
+        </video>
+        <figcaption><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-03-details.mp4">Download the video</a> (MP4, with captions and chapters inside) · 2:02</figcaption>
+      </figure>
+<h3>Reading and marking</h3><figure class="player">
+        <video controls preload="none" poster="../media/04-reading.jpg" width="1920" height="1080">
+          <source src="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-04-reading.mp4" type="video/mp4">
+          <track kind="captions" srclang="en" label="English" src="../media/04-reading.en.vtt" default>
+        </video>
+        <figcaption><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-04-reading.mp4">Download the video</a> (MP4, with captions and chapters inside) · 2:49</figcaption>
+      </figure>
+<h3>Citations and export</h3><figure class="player">
+        <video controls preload="none" poster="../media/05-citations.jpg" width="1920" height="1080">
+          <source src="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-05-citations.mp4" type="video/mp4">
+          <track kind="captions" srclang="en" label="English" src="../media/05-citations.en.vtt" default>
+        </video>
+        <figcaption><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-05-citations.mp4">Download the video</a> (MP4, with captions and chapters inside) · 1:40</figcaption>
+      </figure>
+<h3>Finding new papers</h3><figure class="player">
+        <video controls preload="none" poster="../media/06-discover.jpg" width="1920" height="1080">
+          <source src="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-06-discover.mp4" type="video/mp4">
+          <track kind="captions" srclang="en" label="English" src="../media/06-discover.en.vtt" default>
+        </video>
+        <figcaption><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-06-discover.mp4">Download the video</a> (MP4, with captions and chapters inside) · 1:38</figcaption>
+      </figure>
+<h3>Graphs</h3><figure class="player">
+        <video controls preload="none" poster="../media/07-graphs.jpg" width="1920" height="1080">
+          <source src="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-07-graphs.mp4" type="video/mp4">
+          <track kind="captions" srclang="en" label="English" src="../media/07-graphs.en.vtt" default>
+        </video>
+        <figcaption><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-07-graphs.mp4">Download the video</a> (MP4, with captions and chapters inside) · 1:48</figcaption>
+      </figure>
+<h3>Wiki and ideas</h3><figure class="player">
+        <video controls preload="none" poster="../media/08-wiki-ideas.jpg" width="1920" height="1080">
+          <source src="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-08-wiki-ideas.mp4" type="video/mp4">
+          <track kind="captions" srclang="en" label="English" src="../media/08-wiki-ideas.en.vtt" default>
+        </video>
+        <figcaption><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-08-wiki-ideas.mp4">Download the video</a> (MP4, with captions and chapters inside) · 1:54</figcaption>
+      </figure>
+<h3>AI, if you want it</h3><figure class="player">
+        <video controls preload="none" poster="../media/09-ai.jpg" width="1920" height="1080">
+          <source src="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-09-ai.mp4" type="video/mp4">
+          <track kind="captions" srclang="en" label="English" src="../media/09-ai.en.vtt" default>
+        </video>
+        <figcaption><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-09-ai.mp4">Download the video</a> (MP4, with captions and chapters inside) · 1:46</figcaption>
+      </figure>
+<h3>Every setting, section by section</h3><figure class="player">
+        <video controls preload="none" poster="../media/11-settings.jpg" width="1920" height="1080">
+          <source src="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-11-settings.mp4" type="video/mp4">
+          <track kind="captions" srclang="en" label="English" src="../media/11-settings.en.vtt" default>
+        </video>
+        <figcaption><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-11-settings.mp4">Download the video</a> (MP4, with captions and chapters inside) · 3:46</figcaption>
+      </figure></section>
+      <p class="source small muted">This page is made from <a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/USER_GUIDE.md">docs/USER_GUIDE.md</a> on GitHub.</p>
+      <nav class="pager" aria-label="Previous and next">
+        <a class="prev" href="changelog.html"><span class="muted small">Previous</span>Release notes</a>
+        <a class="next" href="zotero.html"><span class="muted small">Next</span>Zotero</a>
+      </nav>
+    </article>
+  </div>
+</main>
+<footer class="foot">
+  <div class="wrap cols">
+    <div><p class="brand"><img src="../favicon.svg?v=3bd31f27ac" width="22" height="22" alt=""> ResearchBase</p><p class="muted">A research library for your own computer, and a shared workspace for research groups. Free and open source under the <a href="https://github.com/Gursimran15/ResearchBase/blob/main/LICENSE">Apache License 2.0</a>.</p></div>
+    <div><h2>Product</h2><ul><li><a href="../index.html#download">Download</a></li><li><a href="../tutorials.html">Tutorials</a></li><li><a href="../docs/changelog.html">Release notes</a></li><li><a href="../docs/release-status.html">What was tested</a></li></ul></div>
+    <div><h2>Documentation</h2><ul><li><a href="../docs/quickstart.html">Quick start</a></li><li><a href="../docs/install.html">Install and update</a></li><li><a href="../docs/guide.html">User guide</a></li><li><a href="../docs/shared-folder-groups.html">Research groups</a></li></ul></div>
+    <div><h2>Project</h2><ul><li><a href="https://github.com/Gursimran15/ResearchBase">Source on GitHub</a></li><li><a href="https://github.com/Gursimran15/ResearchBase/issues/new">Report a problem</a></li><li><a href="../docs/security.html">Security</a></li><li><a href="../docs/privacy.html">Privacy</a></li></ul></div>
+  </div>
+  <div class="wrap fine"><p>Version 1.0.0-rc.7. This site sets no cookies and has no analytics; GitHub serves it, under <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</a>. Inspired by <a href="https://github.com/HongyuHe/Paperbraid">Paperbraid</a> and <a href="https://scholaris.study/">Scholaris</a>; no code or assets are copied from either.</p></div>
+</footer>
+</body>
+</html>

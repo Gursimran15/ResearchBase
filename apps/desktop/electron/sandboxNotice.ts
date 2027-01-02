@@ -30,6 +30,20 @@ export function relaunchArgs(args: readonly string[]): string[] {
   return args.filter((a) => !/^--(inspect|inspect-brk|inspect-port|remote-debugging-[a-z-]+)(=.*)?$/.test(a) && !NO_SANDBOX.test(a));
 }
 
+/**
+ * How an AppImage starts its successor (release run 53275035213, D-254): a shell from the system waits until this process
+ * has ended, then starts the AppImage file. Not Electron's `app.relaunch`: its helper is this program's own file, which
+ * lives in the AppImage's mount (or the folder it was unpacked to), and that is taken away when this process ends, so the
+ * helper can die before it starts anything. The shell and `sleep` are the system's, outside the AppImage; waiting for the
+ * end also keeps the new start from meeting this one's single-instance lock.
+ */
+export function appImageRestart(pid: number, appImage: string, args: readonly string[], longestSeconds = 60): { command: string; args: string[] } {
+  // At most `longestSeconds`: a process its parent never reaps answers `kill -0` for good (review R7-6e-07).
+  const rounds = Math.max(1, Math.round(longestSeconds / 0.2));
+  const wait = `n=0; while kill -0 "$0" 2>/dev/null && [ "$n" -lt ${rounds} ]; do sleep 0.2; n=$((n + 1)); done; exec "$@"`;
+  return { command: '/bin/sh', args: ['-c', wait, String(pid), appImage, ...relaunchArgs(args)] };
+}
+
 /** The question's titles, which the container check looks for as the window's name. */
 export const SANDBOX_TITLE = 'ResearchBase cannot use its sandbox here';
 export const SANDBOX_FLAG_TITLE = 'ResearchBase was started without its sandbox';

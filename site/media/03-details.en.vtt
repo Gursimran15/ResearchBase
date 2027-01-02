@@ -1,0 +1,117 @@
+WEBVTT
+
+1
+00:00:00.696 --> 00:00:06.694
+Two papers were just imported. The Library
+says how many papers nobody has checked
+
+2
+00:00:06.694 --> 00:00:10.937
+yet, and each of them carries
+a small sign: check details.
+
+3
+00:00:11.365 --> 00:00:14.781
+Details read from a PDF
+can be wrong or missing,
+
+4
+00:00:14.781 --> 00:00:19.548
+so ResearchBase never treats them
+as certain until you have looked.
+
+5
+00:00:21.472 --> 00:00:27.587
+Each row is one paper: its title, authors,
+year, where it appeared and its type,
+
+6
+00:00:27.587 --> 00:00:33.014
+as read from the PDF. The last column
+says where each detail came from.
+
+7
+00:00:34.203 --> 00:00:37.543
+Here the year was not printed
+clearly enough to read,
+
+8
+00:00:37.543 --> 00:00:39.749
+so it is empty rather than guessed.
+
+9
+00:00:45.516 --> 00:00:48.433
+Correct what is wrong,
+from the paper itself.
+
+10
+00:00:48.433 --> 00:00:50.701
+A row you change is ticked for you;
+
+11
+00:00:50.701 --> 00:00:54.266
+tick the others that you have
+compared and found right.
+
+12
+00:00:54.690 --> 00:00:58.726
+Only ticked rows are saved, and
+they then count as checked.
+
+13
+00:00:58.726 --> 00:01:03.241
+Rows you leave alone stay as they
+were, still marked for checking.
+
+14
+00:01:05.534 --> 00:01:11.457
+Read the PDFs again starts over from the
+text, for details nobody has checked.
+
+15
+00:01:11.457 --> 00:01:17.153
+Look up online asks scholarly services,
+and shows first what would be sent.
+
+16
+00:01:20.208 --> 00:01:23.788
+Selecting a paper shows
+its details at the side.
+
+17
+00:01:23.788 --> 00:01:28.264
+Edit details opens every field,
+beyond the few in the table.
+
+18
+00:01:28.679 --> 00:01:33.160
+The citation key is what you
+write in LaTeX to cite the paper.
+
+19
+00:01:33.160 --> 00:01:37.208
+ResearchBase proposes one,
+and keeps it once it is used,
+
+20
+00:01:37.208 --> 00:01:39.449
+so your documents do not break.
+
+21
+00:01:40.149 --> 00:01:46.208
+Reading status says where you are with a
+paper: unread, read later, first pass done,
+
+22
+00:01:46.208 --> 00:01:48.877
+reading, read, or kept for reference.
+
+23
+00:01:52.231 --> 00:01:56.646
+Tags are words of your own
+for finding papers again;
+
+24
+00:01:56.646 --> 00:02:00.722
+the Library’s filters and
+the side bar use them.

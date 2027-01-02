@@ -1,0 +1,174 @@
+WEBVTT
+
+1
+00:00:00.699 --> 00:00:06.362
+ResearchBase can look for a newer version
+of itself, download it and install it.
+
+2
+00:00:06.362 --> 00:00:08.840
+Nothing is asked until you want it.
+
+3
+00:00:13.634 --> 00:00:17.965
+Check for updates in Help
+opens Settings, Updates.
+
+4
+00:00:17.965 --> 00:00:23.855
+It names the version you have,
+1.0.0-rc.7, and how it was installed,
+
+5
+00:00:23.855 --> 00:00:27.407
+which decides how an update is installed.
+
+6
+00:00:27.833 --> 00:00:32.642
+The same page is in Settings, in the
+list of sections, under Updates.
+
+7
+00:00:34.694 --> 00:00:39.402
+In this video a small server on
+this computer stands in for GitHub,
+
+8
+00:00:39.402 --> 00:00:45.235
+with an example release signed by a key
+made for the video. Nothing goes to GitHub.
+
+9
+00:00:45.646 --> 00:00:51.451
+A check asks GitHub only which releases
+exist. Nothing of your library is sent.
+
+10
+00:00:53.843 --> 00:00:57.591
+A newer version was found: 1.0.0-rc.8.
+
+11
+00:00:57.591 --> 00:01:02.622
+Its notes are shown as the
+release page gives them.
+
+12
+00:01:03.035 --> 00:01:09.122
+Before offering it, ResearchBase checked
+the release’s signature with the key it
+
+13
+00:01:09.122 --> 00:01:12.926
+carries. A release that is
+not signed by that key,
+
+14
+00:01:12.926 --> 00:01:17.339
+or whose list of files was
+changed, is not offered at all.
+
+15
+00:01:20.065 --> 00:01:26.027
+The file is downloaded, and its size and
+checksum are compared with the signed list.
+
+16
+00:01:26.027 --> 00:01:30.072
+A file that differs is deleted,
+and nothing is installed.
+
+17
+00:01:30.481 --> 00:01:35.674
+Before the button, ResearchBase says
+what installing does on this computer.
+
+18
+00:01:35.674 --> 00:01:41.353
+Here, with the Windows installer, it replaces
+this version without uninstalling it
+
+19
+00:01:41.353 --> 00:01:41.768
+first.
+
+20
+00:01:45.173 --> 00:01:49.398
+First a backup of your whole
+library is made, like Back up now,
+
+21
+00:01:49.398 --> 00:01:51.745
+and listed with your other backups.
+
+22
+00:01:51.745 --> 00:01:55.768
+Then ResearchBase would close
+and the installer would start.
+
+23
+00:01:56.182 --> 00:01:59.291
+In this video the
+installer is not started.
+
+24
+00:01:59.291 --> 00:02:03.847
+On your computer, ResearchBase
+starts again as the new version,
+
+25
+00:02:03.847 --> 00:02:06.377
+and brings your library up to date.
+
+26
+00:02:06.377 --> 00:02:12.379
+If that fails, every database is put back
+as it was, and the start says what to do.
+
+27
+00:02:12.794 --> 00:02:15.494
+Stable offers finished versions only.
+
+28
+00:02:15.494 --> 00:02:20.310
+Prerelease also offers release
+candidates, which may still change.
+
+29
+00:02:20.310 --> 00:02:24.177
+A release candidate uses
+Prerelease until you choose.
+
+30
+00:02:26.392 --> 00:02:29.846
+Automatic checks are off
+unless you turn them on.
+
+31
+00:02:29.846 --> 00:02:35.696
+Then ResearchBase checks at most once a
+day, tells you once about each new version,
+
+32
+00:02:35.696 --> 00:02:38.938
+and downloads or installs
+nothing without you.
+
+33
+00:02:40.332 --> 00:02:44.839
+Versions up to 1.0.0-rc.6
+cannot update themselves.
+
+34
+00:02:44.839 --> 00:02:51.644
+Install this version once by hand, over
+the old one, without uninstalling it:
+
+35
+00:02:51.644 --> 00:02:56.504
+your library stays. Later
+versions then come from here.
+
+36
+00:02:56.504 --> 00:03:00.746
+The installation guide
+has every system’s steps.

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; media-src 'self' https://github.com/Gursimran15/ResearchBase/releases/download/ https://release-assets.githubusercontent.com https://objects.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Quick start · ResearchBase documentation</title>
+<meta name="description" content="For version 1.0.0-rc.7. Names in italics are what you see on the screen. The full guide, also inside the application under Help : USER_GUIDE.md . Each section…">
+<link rel="icon" href="../favicon.ico?v=5c328fce73" sizes="16x16 32x32 48x48">
+<link rel="icon" href="../favicon.svg?v=3bd31f27ac" type="image/svg+xml">
+<link rel="icon" href="../favicon-16.png?v=9a8f88e04c" type="image/png" sizes="16x16">
+<link rel="icon" href="../favicon-32.png?v=77f59add1e" type="image/png" sizes="32x32">
+<link rel="icon" href="../favicon-48.png?v=233d046c11" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png?v=50d15d5399" sizes="180x180">
+<link rel="stylesheet" href="../style.css?v=bd68e82758">
+<script src="../docs/search-index.js" defer></script>
+<script src="../site.js?v=1aabb58711" defer></script>
+</head>
+<body data-version="1.0.0-rc.7" data-release="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../index.html"><img src="../favicon.svg?v=3bd31f27ac" width="28" height="28" alt=""> ResearchBase</a>
+    <nav aria-label="Site">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#groups">Groups</a>
+      <a href="../tutorials.html">Tutorials</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://github.com/Gursimran15/ResearchBase" class="gh">GitHub</a>
+    </nav>
+    <a class="button small" href="../index.html#download">Download</a>
+  </div>
+</header>
+<main id="main">
+
+  <div class="wrap docs">
+    <button class="docnav-toggle" type="button" aria-expanded="false" aria-controls="docnav" hidden>Contents</button>
+    <div id="docnav"><nav class="docnav" aria-label="Documentation">
+      <form class="search" role="search" hidden><label for="q" class="vh">Search the documentation</label><input id="q" name="q" type="search" placeholder="Search the documentation" autocomplete="off"></form>
+      <p class="group">Get started</p><ul><li><a href="quickstart.html" aria-current="page">Quick start</a></li><li><a href="install.html">Install and update</a></li><li><a href="release-status.html">What this release was tested on</a></li><li><a href="changelog.html">Release notes</a></li></ul>
+      <p class="group">Use ResearchBase</p><ul><li><a href="guide.html">User guide</a></li><li><a href="zotero.html">Zotero</a></li><li><a href="backups.html">Backups and recovery</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul>
+      <p class="group">Research groups</p><ul><li><a href="shared-folder-groups.html">A group in a shared folder</a></li><li><a href="group-admin.html">Running a group on a server</a></li><li><a href="microsoft.html">Microsoft sign-in and storage</a></li></ul>
+      <p class="group">Host a group server</p><ul><li><a href="self-hosting.html">A server of your own</a></li><li><a href="cloudflare.html">A server at Cloudflare</a></li></ul>
+      <p class="group">Privacy and security</p><ul><li><a href="privacy.html">Privacy</a></li><li><a href="security.html">Security</a></li></ul>
+      <p class="group">Developers</p><ul><li><a href="development.html">Building and testing</a></li><li><a href="portable-format.html">The portable library format</a></li><li><a href="dependencies.html">Dependencies</a></li></ul>
+    </nav></div>
+    <article class="doc">
+      <p class="crumb muted small">Get started</p>
+      <h1>Quick start</h1>
+      <details class="onpage"><summary>On this page</summary><ul><li><a href="#papers">Papers</a></li><li><a href="#reading-and-marking-tested-in-the-app">Reading and marking (tested in the app)</a></li><li><a href="#ai-tested-with-a-stand-in">AI (tested with a stand-in)</a></li><li><a href="#zotero-tested-with-a-stand-in">Zotero (tested with a stand-in)</a></li><li><a href="#wiki-graph-and-discovery-tested-in-the-app-discovery-with-a-stand-in">Wiki, graph and discovery (tested in the app; discovery with a stand-in)</a></li><li><a href="#groups">Groups</a></li><li><a href="#onedrive-tested-with-a-stand-in">OneDrive (tested with a stand-in)</a></li><li><a href="#protect-your-work-tested-in-the-app">Protect your work (tested in the app)</a></li><li><a href="#how-each-section-was-tested">How each section was tested</a></li></ul></details>
+      <div class="prose">
+<p>For version 1.0.0-rc.7. Names in <em>italics</em> are what you see on the screen. The full guide, also inside the application under <em>Help</em>: <a href="guide.html">USER_GUIDE.md</a>. Each section says how it was checked:</p>
+<ul>
+<li><strong>Tested in the app:</strong> an automated test (a &quot;window test&quot;) does it in the real application&#39;s window, built from the same code.</li>
+<li><strong>Tested with a stand-in:</strong> the same, with a program on the same computer answering in place of the outside service.</li>
+<li><strong>Tested without the window:</strong> tests of the screen and of the core, but no test in the real application.</li>
+<li><strong>Not tried:</strong> nobody did it.</li>
+</ul>
+<p>The tests behind each section are named at the end, in <a href="#how-each-section-was-tested">How each section was tested</a>.</p>
+<blockquote>
+<p><strong>Back up first:</strong> <em>Settings › Backup and restore › Back up now</em>, and again before a large import or many merges.</p>
+<p><strong>Then know these four things.</strong></p>
+<ol>
+<li><strong>Check details before you cite.</strong> ResearchBase reads details from the PDF&#39;s first pages and never invents them, but about one author list in eight is not exactly right (measured on 156 published papers it had not seen). <em>Look up details…</em> corrects much of this; check what you cite.</li>
+<li><strong>Mark unpublished work as <em>Unpublished</em>.</strong> Until you confirm that a paper is published, its text and its title go nowhere outside this computer. A DOI or arXiv identifier read from it may still be looked up, or searched around once you ask; <em>Unpublished</em> keeps that here too.</li>
+<li><strong>Outside services were tried with stand-ins.</strong> The automated tests never contact Crossref, OpenAlex, arXiv, AI models, OneDrive, SharePoint, Cloudflare or a real Zotero. (The scholarly services were asked live once during development; see <a href="guide.html#find-new-papers">USER_GUIDE.md</a>.) If a real service behaves differently from this guide, please report it.</li>
+<li><strong>Your personal library is not synchronized between your computers.</strong> Groups are; for your own library use backups.</li>
+</ol>
+</blockquote>
+<h2 id="papers"><a class="anchor" href="#papers" aria-hidden="true" tabindex="-1">#</a>Papers</h2>
+<h3 id="import-pdfs-tested-in-the-app"><a class="anchor" href="#import-pdfs-tested-in-the-app" aria-hidden="true" tabindex="-1">#</a>Import PDFs (tested in the app)</h3>
+<p><em>Library › Import › Import PDFs…</em> (or <em>Import a folder…</em>), choose the files. Each paper says <em>check details</em> until you have checked it. A PDF whose paper is in your library already without a file: open that paper&#39;s details, <em>Files › Add the PDF…</em>.</p>
+<h3 id="check-and-correct-details-tested-in-the-app"><a class="anchor" href="#check-and-correct-details-tested-in-the-app" aria-hidden="true" tabindex="-1">#</a>Check and correct details (tested in the app)</h3>
+<ul>
+<li><strong>Many at once:</strong> <em>Check them in a table…</em> above the list. Correct, tick the rows, <em>Save</em>.</li>
+<li><strong>One paper:</strong> <em>Edit details</em>. The fields follow the type: article, conference paper, chapter, book, thesis, report, preprint and others, with volume, pages, publisher and editors where they belong.</li>
+<li><strong>Publication status:</strong> <em>Unpublished</em>, <em>Under review</em> or <em>Published</em>. Tick papers, <em>Publication status…</em>.</li>
+<li><strong>Citation key:</strong> stored at the first save, and kept from then on, also when details are corrected. A key 1.0.0-rc.1 exported is kept as an earlier key.</li>
+</ul>
+<h3 id="look-up-details-online-tested-with-a-stand-in"><a class="anchor" href="#look-up-details-online-tested-with-a-stand-in" aria-hidden="true" tabindex="-1">#</a>Look up details online (tested with a stand-in)</h3>
+<p>Tick papers, <em>Look up details…</em>. The list shows what would be sent: identifiers are public, titles of unconfirmed papers are not ticked, and drafts never go. <em>Fill in what is missing or unchecked</em>, look at the rows, <em>Save</em>. A record that may be another version of the paper (a preprint, a supplement) is marked, and its venue and type are not taken over at once.</p>
+<h3 id="merge-two-records-of-one-paper-tested-without-the-window"><a class="anchor" href="#merge-two-records-of-one-paper-tested-without-the-window" aria-hidden="true" tabindex="-1">#</a>Merge two records of one paper (tested without the window)</h3>
+<p><em>Duplicates</em>, or tick any two papers, then <em>Merge</em>. Choose field by field. The notes on the passes of the other record become a note of the kept one, and <em>Unpublished</em> on either record is kept. The other record goes to <em>Trash</em>; restoring it undoes the merge.</p>
+<h3 id="trash-tested-in-the-app-taking-a-paper-out-of-a-project-without-the-window"><a class="anchor" href="#trash-tested-in-the-app-taking-a-paper-out-of-a-project-without-the-window" aria-hidden="true" tabindex="-1">#</a>Trash (tested in the app; taking a paper out of a project, without the window)</h3>
+<p><em>Move to Trash</em>, then <em>Undo</em> or <code>Ctrl+Z</code>. In <em>Trash</em>: tick several, <em>Restore</em>; <em>Delete for good…</em> or <em>Empty Trash…</em> names first what goes. To take a paper out of one project or folder only: open it, tick the paper, <em>Remove from this project</em> or <em>Remove from this folder</em>.</p>
+<h3 id="projects-and-export-tested-in-the-app"><a class="anchor" href="#projects-and-export-tested-in-the-app" aria-hidden="true" tabindex="-1">#</a>Projects and export (tested in the app)</h3>
+<p><em>Projects › New project</em>; folders inside; <em>Add to…</em> from the Library. Select papers, <em>Export BibTeX or TeX</em>. A key that may mean more than one paper is shown in the Library with <em>Decide…</em>.</p>
+<h2 id="reading-and-marking-tested-in-the-app"><a class="anchor" href="#reading-and-marking-tested-in-the-app" aria-hidden="true" tabindex="-1">#</a>Reading and marking (tested in the app)</h2>
+<p>Double-click a paper. Above it: <em>Select, Highlight, Underline, Note, Region, Eraser</em>, and <em>Undo</em> and <em>Redo</em>.</p>
+<ul>
+<li>Select text: buttons appear at the selection, and the right mouse button offers the same. Letting go of the mouse beside the page keeps the selection.</li>
+<li>Choose a tool first to mark many passages in a row; <code>Esc</code> ends it.</li>
+<li>Kinds: research question, claim, evidence, assumption, note, and kinds of your own (<em>Settings › Appearance</em>). Click a mark to change its kind, colour or note, or delete it.</li>
+<li><em>Eraser</em> (<code>X</code>): click one of your marks, or drag across several. <code>Ctrl+Z</code> and <code>Ctrl+Y</code> undo and redo the changes of marks in the paper you are reading, each paper on its own.</li>
+<li><em>Region</em> marks a figure, table or equation.</li>
+<li><code>H</code>, <code>U</code>, <code>N</code>, <code>R</code>, <code>1</code>–<code>4</code>, <code>.</code> and <code>,</code>, <code>Ctrl+\</code>: every listed shortcut does what it says (<code>?</code> lists them).</li>
+</ul>
+<h2 id="ai-tested-with-a-stand-in"><a class="anchor" href="#ai-tested-with-a-stand-in" aria-hidden="true" tabindex="-1">#</a>AI (tested with a stand-in)</h2>
+<p><em>Settings › AI and privacy</em>, tick <em>AI features enabled</em>, choose where the model runs; each choice says what it costs and where the text goes.</p>
+<ul>
+<li><strong>On this computer:</strong> install Ollama or LM Studio and a model, start it, then <em>Look for a model on this computer</em> and pick a model. <em>Save and check</em> must say <em>The model answers</em>. Not tried with a real Ollama or LM Studio.</li>
+<li><strong>A cloud service with your own key:</strong> its address (for Claude <code>https://api.anthropic.com/v1</code>), the model and the key. Each request may cost money, and the preview says so before it is sent. Not tried with a real service.</li>
+<li><strong>A ChatGPT or Claude subscription cannot be used.</strong> Anthropic does not allow other programs to use a Claude subscription, and a ChatGPT plan cannot be used yet either.</li>
+</ul>
+<p>Open a paper, tab <em>Ask</em>, type, <em>Ask</em>. <em>Before it is sent</em> shows the whole text and where it goes.</p>
+<h3 id="your-papers-in-claude-desktop-or-chatgpt-desktop-tested-in-the-app-with-a-stand-in-for-the-ai-application"><a class="anchor" href="#your-papers-in-claude-desktop-or-chatgpt-desktop-tested-in-the-app-with-a-stand-in-for-the-ai-application" aria-hidden="true" tabindex="-1">#</a>Your papers in Claude Desktop or ChatGPT desktop (tested in the app, with a stand-in for the AI application)</h3>
+<p>ResearchBase can let an AI application on this computer read papers you choose, while ResearchBase is open. It sends nothing itself; what the application reads goes to its provider under your plan&#39;s terms.</p>
+<ol>
+<li><em>Settings › AI applications</em>, tick <em>Share with AI applications on this computer</em>.</li>
+<li>In the Library, select papers (or open a project or folder), then <em>Share with AI applications…</em> on the right-click menu or the actions. Choose what may be read; a paper whose status is not confirmed public needs your tick. The reader then says <em>AI applications can read it</em>, <em>Shared with AI applications, not readable now</em> (with why), or <em>Not shared with AI applications</em>.</li>
+<li>Set up the application, under <em>Set up an application</em>:<ul>
+<li><strong>Claude Desktop:</strong> <em>Save the extension…</em>, then double-click the saved <code>researchbase.mcpb</code> (or Claude Desktop › Settings › Extensions › Advanced settings › <em>Install Extension…</em>).</li>
+<li><strong>ChatGPT desktop:</strong> <em>Prepare the script</em>, then paste the fields shown into ChatGPT desktop&#39;s settings for a local (STDIO) MCP server. Not tried with a real ChatGPT desktop: if its settings offer only servers on the internet, it cannot use this. Codex is set up from the same place.</li>
+</ul>
+</li>
+<li><em>Test connection</em> checks ResearchBase&#39;s side; <em>Last request</em> shows when the application has asked. <em>Why can&#39;t Claude or ChatGPT see my papers?</em> goes through what to check. <em>Revoke</em> ends a share.</li>
+</ol>
+<p>Not tried with a real Claude Desktop either: the test runs the same script as the applications would.</p>
+<h2 id="zotero-tested-with-a-stand-in"><a class="anchor" href="#zotero-tested-with-a-stand-in" aria-hidden="true" tabindex="-1">#</a>Zotero (tested with a stand-in)</h2>
+<p>In Zotero: <em>Settings › Advanced</em>, tick <em>Allow other applications on this computer to communicate with Zotero</em>, keep Zotero open. In ResearchBase: <em>Import › Import from Zotero…</em>, tick collections or <em>The whole library</em>, tick the folders whose files may be copied, decide about papers you may have, read the report. Folders, PDFs, notes, tags, keys and annotations come along. ResearchBase never writes to Zotero. Not tried with a real Zotero.</p>
+<h2 id="wiki-graph-and-discovery-tested-in-the-app-discovery-with-a-stand-in"><a class="anchor" href="#wiki-graph-and-discovery-tested-in-the-app-discovery-with-a-stand-in" aria-hidden="true" tabindex="-1">#</a>Wiki, graph and discovery (tested in the app; discovery with a stand-in)</h2>
+<ul>
+<li><strong>Wiki:</strong> <em>Link</em>, or two square brackets, links pages and papers.</li>
+<li><strong>Graph</strong> in the left bar: who cites whom among your papers, without a network.</li>
+<li><strong>Discover:</strong> asks before the first search of each kind; nothing stays unless you add it.</li>
+</ul>
+<h2 id="groups"><a class="anchor" href="#groups" aria-hidden="true" tabindex="-1">#</a>Groups</h2>
+<p>A group works through a folder your storage provider already shares (no server), or through a group server. You can be in groups of both kinds.</p>
+<h3 id="a-group-in-a-shared-folder-tested-in-the-app-with-a-stand-in-for-the-provider"><a class="anchor" href="#a-group-in-a-shared-folder-tested-in-the-app-with-a-stand-in-for-the-provider" aria-hidden="true" tabindex="-1">#</a>A group in a shared folder (tested in the app, with a stand-in for the provider)</h3>
+<ul>
+<li><strong>Create:</strong> make a new, empty folder in Google Drive, OneDrive, a SharePoint library you sync, another synchronized folder or a network folder. <em>Sync and storage › Create a group in a shared folder</em>, choose your provider, the group&#39;s name and yours, <em>Choose the folder and create</em>. Keep the recovery code it shows, on paper. Share the folder with each person in your provider, with edit access, then <em>Make an invitation</em> and send the code (<code>rbg1.…</code>) by email or chat.</li>
+<li><strong>Join:</strong> accept the shared folder in your provider so that it is on your computer and available offline. <em>Sync and storage › Join a group in a shared folder</em>, paste the code, type your name, <em>Choose the folder and ask to join</em>, and read the check code to the person who invited you, by phone or in person. They approve you under <em>Requests to join…</em>.</li>
+<li><strong>Another computer of yours:</strong> on a computer already in the group, <em>Add another of my computers…</em> › <em>Make a code for my other computer</em>. On the new one, <em>Join a group in a shared folder</em> with that code: it joins as you, not as a new member. Approve it under <em>Requests to join…</em> with the check code it shows.</li>
+</ul>
+<p>This is <strong>trusted shared-folder mode</strong>: each computer checks what the others wrote, and anyone who has the folder and a member&#39;s computer can read what that member reads. Every step, each provider, and the limits: <a href="shared-folder-groups.html">SHARED_FOLDER_GROUPS.md</a>. By hand it has been tried only with Google Drive, with the previous version (1.0.0-rc.6): the author created a group in a shared Google Drive folder on one Windows computer and joined it from a second. OneDrive, SharePoint, other synchronized folders and network shares have not been tried yet.</p>
+<h3 id="join-a-group-on-a-server-tested-with-a-stand-in"><a class="anchor" href="#join-a-group-on-a-server-tested-with-a-stand-in" aria-hidden="true" tabindex="-1">#</a>Join a group on a server (tested with a stand-in)</h3>
+<p><em>Sync and storage › Join with an invitation</em>, paste the link, <em>Continue</em>, and check the server&#39;s name with the person who gave it. Then one of two things happens, depending on the server:</p>
+<ul>
+<li><strong>A server with a sign-in provider:</strong> <em>Sign in and join</em>; your browser opens. If the invitation named you, you are in; otherwise an administrator approves you.</li>
+<li><strong>A server without one</strong> (<em>no account anywhere else is needed</em>): type your name as the group will see it and <em>Join</em>. The group shows <em>Waiting for approval</em> and a <strong>check code</strong> of sixteen digits. Read it out to the administrator, by phone or in person, not in the same message as the invitation. They type it under <em>Members and projects… › Approve…</em>, and you are a member at your next exchange. A wrong code is refused.</li>
+</ul>
+<p><em>Why is it here?</em> (a paper selected in the group&#39;s library) says what this computer keeps of it and why. A group whose server keeps its files in a shared Google Drive, OneDrive or Dropbox folder is joined in the same way: the folder belongs to the server, not to you (<a href="self-hosting.html">SELF_HOSTING.md</a>).</p>
+<h3 id="create-or-run-a-server-yourself-tested-in-the-app"><a class="anchor" href="#create-or-run-a-server-yourself-tested-in-the-app" aria-hidden="true" tabindex="-1">#</a>Create, or run a server yourself (tested in the app)</h3>
+<p><em>Sync and storage › Create a group on a server</em>. <em>Does somebody run a group server for you?</em></p>
+<ul>
+<li><strong>Yes:</strong> its address and the group&#39;s name, <em>Continue</em>, <em>Sign in and create</em>.</li>
+<li><strong>No, I want to run one › Only this computer, to try it:</strong> install Node.js 22.13 or later; copy the command shown and run it in PowerShell; keep its window open. <em>Check the server</em>, then the group&#39;s name and <em>Sign in and create</em>; the browser asks for the code the server printed. A window test followed exactly these steps.</li>
+<li><strong>No › At Cloudflare, prepared by ResearchBase:</strong> ResearchBase prepares a folder; you run its one script once with your Cloudflare account. No sign-in provider; members join with an invitation link (<a href="cloudflare.html">CLOUDFLARE_SETUP.md</a>). Tried on Cloudflare&#39;s emulator only.</li>
+<li><strong>No › On a computer of the group, prepared by ResearchBase:</strong> a folder with the server and its settings, for a computer that is always on, with an <code>https</code> address (<a href="self-hosting.html">SELF_HOSTING.md</a>). No sign-in provider.</li>
+<li><strong>No › Several computers, with a sign-in provider I have:</strong> a sign-in provider, an address with a certificate, and who may create groups; the commands appear filled in. Not tried with a real provider, Caddy or certificate.</li>
+</ul>
+<p>Then <em>Members and projects…</em> beside the group: <em>New project</em>, <em>Make an invitation</em>.</p>
+<h2 id="onedrive-tested-with-a-stand-in"><a class="anchor" href="#onedrive-tested-with-a-stand-in" aria-hidden="true" tabindex="-1">#</a>OneDrive (tested with a stand-in)</h2>
+<p>It keeps encrypted copies of your backups and nothing else. If ResearchBase brings its own registration at Microsoft, <em>Settings › Zotero and Microsoft</em> says so and you only sign in. <strong>This version brings none yet</strong>, so someone must register an application at Microsoft and give you its identifier (<a href="microsoft.html">MICROSOFT_SETUP.md</a>). Then: <em>Sign in with Microsoft…</em>, <em>Save the backup key…</em> to a place outside OneDrive, <em>Back up and copy now</em>.</p>
+<h2 id="protect-your-work-tested-in-the-app"><a class="anchor" href="#protect-your-work-tested-in-the-app" aria-hidden="true" tabindex="-1">#</a>Protect your work (tested in the app)</h2>
+<p><em>Settings › Backup and restore › Back up now</em>. ResearchBase reminds you after 14 days without one. A backup lies in the data folder; choose a folder on another disk there, and each backup is copied to it, encrypted, with a key file you keep elsewhere. <em>Restore…</em> puts a backup back; the library it replaces is kept.</p>
+<h2 id="how-each-section-was-tested"><a class="anchor" href="#how-each-section-was-tested" aria-hidden="true" tabindex="-1">#</a>How each section was tested</h2>
+<p>The automated tests behind each section. Files ending in <code>.spec.ts</code> are window tests, which drive the real application&#39;s window; the others test the screen or the core without it.</p>
+<div class="table"><table><thead><tr><th scope="col">Section</th><th scope="col">How</th><th scope="col">Tests</th></tr></thead><tbody><tr><td>Import PDFs</td><td>In the app</td><td><code>app.spec.ts</code>, <code>details.spec.ts</code></td></tr>
+<tr><td>Check and correct details</td><td>In the app</td><td><code>details.spec.ts</code></td></tr>
+<tr><td>Look up details online</td><td>With a stand-in for the services</td><td><code>lookup.spec.ts</code>, <code>discovery.spec.ts</code></td></tr>
+<tr><td>Merge two records of one paper</td><td>Without the window</td><td><code>mergeWorks.test.ts</code>, <code>status.test.tsx</code></td></tr>
+<tr><td>Trash</td><td>In the app; taking a paper out of a project without the window</td><td><code>trash.spec.ts</code></td></tr>
+<tr><td>Projects and export</td><td>In the app</td><td><code>workspace.spec.ts</code>, <code>app.spec.ts</code></td></tr>
+<tr><td>Reading and marking</td><td>In the app</td><td><code>marks.spec.ts</code>, <code>selection.spec.ts</code>, <code>reader.spec.ts</code>, <code>history.spec.ts</code></td></tr>
+<tr><td>AI</td><td>With a stand-in for the model</td><td><code>ai.spec.ts</code>, <code>AiProvider.test.tsx</code></td></tr>
+<tr><td>Your papers in Claude Desktop or ChatGPT desktop</td><td>In the app; the test runs the same script as such an application would, not the real application</td><td><code>serve.spec.ts</code></td></tr>
+<tr><td>Zotero</td><td>With a stand-in: a synthetic Zotero</td><td><code>zotero.spec.ts</code></td></tr>
+<tr><td>Wiki and graph</td><td>In the app</td><td><code>wiki.spec.ts</code>, <code>graph.spec.ts</code></td></tr>
+<tr><td>Discovery</td><td>With a stand-in for the services</td><td><code>discovery.spec.ts</code></td></tr>
+<tr><td>A group in a shared folder</td><td>In the app, with a stand-in for the provider</td><td><code>folderGroups.spec.ts</code>, <code>folderScenario.spec.ts</code></td></tr>
+<tr><td>Join a group on a server</td><td>With a stand-in</td><td><code>groups.spec.ts</code>, <code>groupKeys.spec.ts</code></td></tr>
+<tr><td>Create, or run a server yourself</td><td>In the app</td><td><code>runServer.spec.ts</code></td></tr>
+<tr><td>OneDrive</td><td>With a stand-in for Microsoft</td><td><code>onedrive.spec.ts</code></td></tr>
+<tr><td>Protect your work</td><td>In the app</td><td><code>backupFolder.spec.ts</code>, <code>restore.spec.ts</code></td></tr></tbody></table></div>
+
+      </div>
+      <section class="videos" aria-labelledby="watch"><h2 id="watch">Watch it</h2><h3>ResearchBase in three minutes</h3><figure class="player">
+        <video controls preload="none" poster="../media/00-overview.jpg" width="1920" height="1080">
+          <source src="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-00-overview.mp4" type="video/mp4">
+          <track kind="captions" srclang="en" label="English" src="../media/00-overview.en.vtt" default>
+        </video>
+        <figcaption><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-00-overview.mp4">Download the video</a> (MP4, with captions and chapters inside) · 2:43</figcaption>
+      </figure>
+<h3>The first start</h3><figure class="player">
+        <video controls preload="none" poster="../media/01-first-start.jpg" width="1920" height="1080">
+          <source src="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-01-first-start.mp4" type="video/mp4">
+          <track kind="captions" srclang="en" label="English" src="../media/01-first-start.en.vtt" default>
+        </video>
+        <figcaption><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-01-first-start.mp4">Download the video</a> (MP4, with captions and chapters inside) · 1:12</figcaption>
+      </figure></section>
+      <p class="source small muted">This page is made from <a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/USER_QUICKSTART.md">docs/USER_QUICKSTART.md</a> on GitHub.</p>
+      <nav class="pager" aria-label="Previous and next">
+        <span></span>
+        <a class="next" href="install.html"><span class="muted small">Next</span>Install and update</a>
+      </nav>
+    </article>
+  </div>
+</main>
+<footer class="foot">
+  <div class="wrap cols">
+    <div><p class="brand"><img src="../favicon.svg?v=3bd31f27ac" width="22" height="22" alt=""> ResearchBase</p><p class="muted">A research library for your own computer, and a shared workspace for research groups. Free and open source under the <a href="https://github.com/Gursimran15/ResearchBase/blob/main/LICENSE">Apache License 2.0</a>.</p></div>
+    <div><h2>Product</h2><ul><li><a href="../index.html#download">Download</a></li><li><a href="../tutorials.html">Tutorials</a></li><li><a href="../docs/changelog.html">Release notes</a></li><li><a href="../docs/release-status.html">What was tested</a></li></ul></div>
+    <div><h2>Documentation</h2><ul><li><a href="../docs/quickstart.html">Quick start</a></li><li><a href="../docs/install.html">Install and update</a></li><li><a href="../docs/guide.html">User guide</a></li><li><a href="../docs/shared-folder-groups.html">Research groups</a></li></ul></div>
+    <div><h2>Project</h2><ul><li><a href="https://github.com/Gursimran15/ResearchBase">Source on GitHub</a></li><li><a href="https://github.com/Gursimran15/ResearchBase/issues/new">Report a problem</a></li><li><a href="../docs/security.html">Security</a></li><li><a href="../docs/privacy.html">Privacy</a></li></ul></div>
+  </div>
+  <div class="wrap fine"><p>Version 1.0.0-rc.7. This site sets no cookies and has no analytics; GitHub serves it, under <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</a>. Inspired by <a href="https://github.com/HongyuHe/Paperbraid">Paperbraid</a> and <a href="https://scholaris.study/">Scholaris</a>; no code or assets are copied from either.</p></div>
+</footer>
+</body>
+</html>

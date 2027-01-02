@@ -47,12 +47,12 @@ async function body(d: Director): Promise<void> {
   const rp = robin.page;
 
   d.chapter('The invitation');
-  await d.say(`This is ${MEMBER}’s computer. The person who runs the group sent them an invitation: a link, by e-mail or chat. It can be used once, and expires.`);
+  await d.say(`This is ${MEMBER}’s computer. The person who runs the group sent them an invitation, a link by e-mail or chat. It can be used once, and it expires.`);
   await robin.click(rp.getByRole('button', { name: 'Join with an invitation' }), { settle: 600 });
   const join = rp.getByRole('dialog', { name: 'Join a group' });
   await robin.click(join.getByLabel('Invitation link'), { settle: 100 });
   await join.getByLabel('Invitation link').fill(link);
-  await d.say('Paste the link, and continue. No account anywhere else is needed.', { during: () => robin.click(join.getByRole('button', { name: 'Continue' }), { settle: 800 }) });
+  await d.say('Paste the link and continue. You don’t need an account anywhere else.', { during: () => robin.click(join.getByRole('button', { name: 'Continue' }), { settle: 800 }) });
   await join.getByLabel('Your name, as the group will see it').fill('');
   await robin.type(join.getByLabel('Your name, as the group will see it'), MEMBER);
   await robin.click(join.getByRole('button', { name: 'Join' }), { settle: 1500 });
@@ -66,7 +66,7 @@ async function body(d: Director): Promise<void> {
   await d.unzoom();
   // The person who runs the group approves with that code, as video 13 shows; not recorded here.
   await approve(d.actors.get('me')!, GROUP, MEMBER, code);
-  await d.say('Once they typed the code, you are a member. Your computer learns it at its next exchange, or at once with Exchange now.', {
+  await d.say('Once they’ve typed the code, you’re a member. Your computer finds out at its next exchange, or straight away with Exchange now.', {
     during: () => robin.click(rp.getByRole('button', { name: 'Exchange now' }), { settle: 2000 }),
   });
   await expect(row.getByText('Joined')).toBeVisible({ timeout: 30_000 });
@@ -76,16 +76,16 @@ async function body(d: Director): Promise<void> {
   d.chapter('The group in your library');
   await robin.click(rp.getByRole('navigation').getByRole('button', { name: 'Library', exact: true }), { settle: 800 });
   const group = rp.getByRole('group', { name: `Group ${GROUP}` });
-  await d.say('The group appears in your library, below your own papers, with the projects you may see. Your own library stays yours: nothing in it is shared until you share it.', {
+  await d.say('The group appears in your library, below your own papers, with the projects you may see. Your own library stays yours, and nothing in it is shared until you share it.', {
     during: () => robin.highlight(group),
   });
   await robin.highlight(null);
   await robin.click(group.getByRole('button', { name: new RegExp(`^${PROJECT}`) }), { settle: 800 });
-  await d.say('What this computer keeps of the group is for you to choose, with Keep here. Another video shows it.', { during: () => robin.point(rp.getByRole('button', { name: /^Keep here:/ })) });
+  await d.say('You choose what this computer keeps of the group with Keep here. Another video shows how.', { during: () => robin.point(rp.getByRole('button', { name: /^Keep here:/ })) });
 
   d.chapter('On another computer of yours');
   await toGroups(robin);
-  await d.say('For groups you joined on another computer, Add a group you belong to adds them here from their server. A group you have never joined needs its invitation.', {
+  await d.say('For groups you joined on another computer, Add a group you belong to adds them here from their server. A group you’ve never joined needs its invitation.', {
     during: () => robin.point(rp.getByRole('button', { name: 'Add a group you belong to' })),
   });
   await exchange(robin);

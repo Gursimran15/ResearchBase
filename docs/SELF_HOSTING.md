@@ -2,7 +2,7 @@
 
 A small computer that is always on is enough. It needs Node 22.13 or later and one file, `packages/server/dist/server.mjs`. Records are kept in SQLite, files in a folder.
 
-> **What was tried.** The server runs and is tested on Windows. On Linux it ran in the window tests of groups, started with `node server.mjs` on Ubuntu 22.04 in WSL (ADR 0056 §7). The set-ups below for systemd and Caddy follow their documentation and were not run.
+> **What was tried.** The server runs and is tested on Windows. On Linux it ran in the window tests of groups, started with `node server.mjs` on Ubuntu 22.04 in WSL. The set-ups below for systemd and Caddy follow their documentation and were not run.
 
 **To try a group on one computer,** ResearchBase leads you through it: *Sync and storage › Create a group on a server › No, I want to run one › Only this computer, to try it*. It shows the command, with the path of the server's files that come with ResearchBase (`resources\server` in its folder):
 
@@ -18,7 +18,7 @@ With a sign-in provider, for several computers, you need the steps below, an add
 
 ## Set it up
 
-1. Take `server.mjs` from `resources\server` in ResearchBase's folder, or the same file from the release's page, or build it on any computer with this repository (`packages/server/dist/server.mjs`), and copy it to the one that is to run it. One taken from the release's page is checked by its line in the release's `SHA256SUMS.txt` (`sha256sum server.mjs`, or `Get-FileHash server.mjs` in PowerShell); from 1.0.0-rc.7 on, the signed list of the updater covers the application's packages only, not this file (D-240). The copy in ResearchBase's folder came with the package that the updater or your system checked:
+1. Take `server.mjs` from `resources\server` in ResearchBase's folder, or the same file from the release's page, or build it on any computer with this repository (`packages/server/dist/server.mjs`), and copy it to the one that is to run it. One taken from the release's page is checked by its line in the release's `SHA256SUMS.txt` (`sha256sum server.mjs`, or `Get-FileHash server.mjs` in PowerShell); from 1.0.0-rc.7 on, the signed list of the updater covers the application's packages only, not this file. The copy in ResearchBase's folder came with the package that the updater or your system checked:
 
    ```powershell
    npm install
@@ -74,7 +74,7 @@ WantedBy=multi-user.target
 
 ## Files in the group's shared storage
 
-The server can keep the group's files in a folder that the group already shares: Google Drive for desktop, OneDrive, Dropbox, a SharePoint library synchronized to this computer, or a network folder. The provider's own application does the copying, so no account or key of the provider is needed. The database, the signing key and the access ledger stay on the server's computer: only the files go to the folder, never a database (ADR 0058 §7).
+The server can keep the group's files in a folder that the group already shares: Google Drive for desktop, OneDrive, Dropbox, a SharePoint library synchronized to this computer, or a network folder. The provider's own application does the copying, so no account or key of the provider is needed. The database, the signing key and the access ledger stay on the server's computer: only the files go to the folder, never a database.
 
 1. Make the key the files are encrypted with, outside the shared folder, and keep a copy in a safe place:
 

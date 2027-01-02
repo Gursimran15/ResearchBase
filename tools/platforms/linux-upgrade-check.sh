@@ -60,7 +60,7 @@ put_library() {
   python3 - "$library" "$data" "$shared" <<'PY'
 import base64, gzip, json, os, sys
 try:
-    import pysqlite3 as sqlite3  # installed below where the system's SQLite cannot read STRICT tables
+    import pysqlite3 as sqlite3  # installed above where the system's SQLite cannot read STRICT tables
 except ImportError:
     import sqlite3
 library, data, shared = sys.argv[1:4]
@@ -87,7 +87,7 @@ PY
   python3 - "$data" > /tmp/formats-before.json <<'PY'
 import glob, json, os, sys
 try:
-    import pysqlite3 as sqlite3  # installed below where the system's SQLite cannot read STRICT tables
+    import pysqlite3 as sqlite3  # installed above where the system's SQLite cannot read STRICT tables
 except ImportError:
     import sqlite3
 data = sys.argv[1]
@@ -118,7 +118,7 @@ read_library() {
   python3 - "$data" "${1:-}" "${2:-}" <<'PY'
 import glob, hashlib, json, os, sys
 try:
-    import pysqlite3 as sqlite3  # installed below where the system's SQLite cannot read STRICT tables
+    import pysqlite3 as sqlite3  # installed above where the system's SQLite cannot read STRICT tables
 except ImportError:
     import sqlite3
 data, app_format, library_format = sys.argv[1], int(sys.argv[2] or -1), int(sys.argv[3] or -1)
@@ -184,6 +184,7 @@ echo "== installed now: $version"
 check "the installed version is this release's, above 1.0.0~rc.6" dpkg --compare-versions "$version" gt 1.0.0~rc.6
 check "dpkg has it installed and configured" bash -c "dpkg-query -W -f='\${Status}' researchbase | grep -qx 'install ok installed'"
 check "researchbase on the path is still the installed program (rc.6's update-alternatives entry gone)" bash -c '[ "$(readlink -f "$(command -v researchbase)")" = /opt/ResearchBase/researchbase ] && ! update-alternatives --query researchbase >/dev/null 2>&1'
+check "/opt/ResearchBase is 755 after the upgrade over rc.6's private folder (K-119)" bash -c '[ "$(stat -c %a /opt/ResearchBase)" = 755 ]'
 check "chrome-sandbox is root's and set-uid (4755) after the upgrade" bash -c '[ "$(stat -c "%U:%G %a" /opt/ResearchBase/chrome-sandbox)" = "root:root 4755" ]'
 check "the menu entry's StartupWMClass is researchbase after the upgrade" grep -qx 'StartupWMClass=researchbase' /usr/share/applications/researchbase.desktop
 out=$(start_as_rb researchbase); echo "$out" | sed 's/^/   /'

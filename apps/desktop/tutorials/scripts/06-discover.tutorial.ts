@@ -21,12 +21,12 @@ tutorial({
   const where = main.getByRole('radiogroup', { name: 'Where to look' });
   // The Discover tour's own steps (one source with the tour, ADR 0053 §4).
   await tourScene(d, 'discover', { steps: [0, 1, 2] });
-  await d.say('Local looks in your own library, without the network; Outside asks scholarly services; Triage keeps what you found to decide on later.', {
+  await d.say('Local looks in your own library, without the network. Outside asks scholarly services. And Triage keeps what you’ve found, to decide on later.', {
     during: () => me.highlight(where),
   });
   await me.highlight(null);
   const how = main.getByRole('combobox', { name: 'How to search' });
-  await d.say('Around papers starts from papers you have: what they cite, what cites them, and recent work around them. Only their identifiers are sent, never a title or anything you wrote.', {
+  await d.say('Around papers starts from papers you already have: what they cite, what cites them, and recent work around them. Only their identifiers are sent, never a title or anything you wrote.', {
     during: () => me.highlight(main.getByRole('group', { name: 'Look for' })),
   });
   await me.highlight(null);
@@ -39,12 +39,12 @@ tutorial({
   await me.click(main.getByRole('button', { name: 'Search by words' }), { settle: 1000 });
   const before = p.getByRole('dialog', { name: 'Before it is sent' });
   await expect(before).toBeVisible();
-  await d.say('The first search of each kind shows exactly what would be sent, and to which services, before anything goes.', { during: () => me.highlight(before.getByRole('list', { name: 'What is sent' })) });
+  await d.say('The first search of each kind shows you exactly what would be sent, and to which services, before anything goes out.', { during: () => me.highlight(before.getByRole('list', { name: 'What is sent' })) });
   await me.highlight(null);
-  await d.say('In this video the search really goes to them.', { during: () => me.click(before.getByRole('button', { name: 'Send and search' }), { settle: 4000 }) });
+  await d.say('In this video, the search really does go to them.', { during: () => me.click(before.getByRole('button', { name: 'Send and search' }), { settle: 4000 }) });
   const results = main.getByRole('toolbar', { name: 'Results' });
   await expect(results).toBeVisible({ timeout: 60_000 });
-  await d.say('Each result shows its authors, year, venue and how often it is cited. Sort them by how well they fit the papers you have, or by year.', {
+  await d.say('Each result shows its authors, year, venue, and how often it’s been cited. You can sort them by how well they fit the papers you have, or by year.', {
     during: () => me.point(main.getByRole('combobox', { name: 'Sort results' })),
   });
 
@@ -54,5 +54,5 @@ tutorial({
   await d.say('Select the papers you want, and Preview and import shows them before anything is added.', {
     during: () => me.point(main.getByRole('button', { name: /Preview and import/ })),
   });
-  await d.say('Discover never adds papers by itself, and a service that does not answer is named, with what you can do.');
+  await d.say('Discover never adds papers on its own. If a service doesn’t answer, it’s named, along with what you can do.');
 });

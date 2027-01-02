@@ -81,10 +81,10 @@ async function body(d: Director): Promise<void> {
   await tourScene(d, 'groups', { steps: [0, 1, 2, 3] });
 
   d.chapter('A server for the group');
-  await d.say('A group shares its papers through a server of its own. This video is for the one person who sets it up. Everyone else only joins.');
+  await d.say('A group on a server shares its papers through that server. This video is for the one person who sets it up. Everyone else only joins.');
   await me.click(p.getByRole('button', { name: 'Create a group on a server' }), { settle: 700 });
-  await d.say('Without a server yet, choose No, I want to run one. The wizard prepares it.', { during: () => me.click(create.getByLabel('No, I want to run one')) });
-  await d.say('Cloudflare is recommended: it runs the server on the internet, for a small group usually without cost. A computer of the group can run it instead.', {
+  await d.say('If you don’t have a server yet, choose No, I want to run one. The wizard prepares it.', { during: () => me.click(create.getByLabel('No, I want to run one')) });
+  await d.say('Cloudflare is recommended. It runs the server on the internet, usually at no cost for a small group. One of the group’s computers can run it instead.', {
     during: () => me.highlight(create.getByLabel('At Cloudflare, prepared by ResearchBase (recommended for a group)')),
   });
   await me.highlight(null);
@@ -93,7 +93,7 @@ async function body(d: Director): Promise<void> {
   await me.click(create.getByRole('button', { name: 'Choose a folder and prepare…' }), { settle: 1500 });
   await expect(create.getByText(/The folder is ready/)).toBeVisible({ timeout: 30_000 });
   await d.say('ResearchBase writes a folder with the server, its keys and one script, and sends nothing anywhere.');
-  await d.say('At Cloudflare you would now make an account, run the script once with node deploy dot m j s, and paste the address it prints. Cloudflare’s own pages are not shown in this video.', {
+  await d.say('At Cloudflare, you’d now make an account, run the script once with node deploy dot m j s, and paste the address it prints. Cloudflare’s own pages aren’t shown in this video.', {
     during: () => me.highlight(create.getByLabel('Deploy commands')),
   });
   await me.highlight(null);
@@ -108,9 +108,9 @@ async function body(d: Director): Promise<void> {
   await me.click(create.getByRole('button', { name: 'Create the group' }), { settle: 1500 });
   const done = create.getByRole('region', { name: 'The group was created' });
   await expect(done).toBeVisible({ timeout: 30_000 });
-  await d.say('The group exists, with you as its owner. The wizard lists what comes next.');
+  await d.say('The group now exists, with you as its owner, and the wizard lists what comes next.');
   await d.zoom(done.getByText(/Make a second owner/), 1.4);
-  await d.say('Most important: make a second owner as soon as one member is approved. Your key is on this computer only; if the computer is lost, a second owner keeps the group running.');
+  await d.say('Most important, make a second owner as soon as one member is approved. Your key is only on this computer, so if this computer is lost, a second owner keeps the group running.');
   await d.unzoom();
   await d.say('And keep the server’s key and operator token from the folder somewhere safe, apart from this computer.');
   await me.click(create.getByRole('button', { name: 'Done' }));
@@ -121,7 +121,7 @@ async function body(d: Director): Promise<void> {
   const admin = p.getByRole('dialog', { name: /Reading group/ });
   await me.click(admin.getByRole('button', { name: 'Make an invitation' }), { settle: 800 });
   const invitation = await admin.getByLabel('Invitation link, shown only now').inputValue();
-  await d.say('An invitation is a link, shown only now. Copy it and send it to the person, by e-mail or chat. It can be used once and expires.', {
+  await d.say('An invitation is a link, and it’s shown only now. Copy it and send it to the person by e-mail or chat. It can be used once, and it expires.', {
     during: () => me.highlight(admin.getByLabel('Invitation link, shown only now')),
   });
   await me.highlight(null);
@@ -137,7 +137,7 @@ async function body(d: Director): Promise<void> {
   await robin.click(join.getByLabel('Invitation link'), { settle: 100 });
   await join.getByLabel('Invitation link').fill(invitation);
   await robin.click(join.getByRole('button', { name: 'Continue' }), { settle: 800 });
-  await d.say('No account anywhere else is needed. They give the name the group will see, and join.');
+  await d.say('They don’t need an account anywhere else. They give the name the group will see, and join.');
   await join.getByLabel('Your name, as the group will see it').fill('');
   await robin.type(join.getByLabel('Your name, as the group will see it'), MEMBER);
   await robin.click(join.getByRole('button', { name: 'Join' }), { settle: 1500 });
@@ -145,23 +145,23 @@ async function body(d: Director): Promise<void> {
   await expect(rGroup.getByText('Waiting for approval')).toBeVisible({ timeout: 30_000 });
   const code = (await rGroup.locator('strong.mono').innerText()).trim();
   await d.zoom(rGroup.locator('strong.mono'), 1.6);
-  await d.say('They now wait for approval, and their screen shows a check code. They read it out to you, by phone or in person, never by the same message as the link.');
+  await d.say('Now they wait for approval, and their screen shows a check code. They read it out to you, by phone or in person, never in the same message as the link.');
   await d.unzoom();
 
   d.chapter('Approve with the check code');
   await d.cut('me');
   await me.click(group.getByRole('button', { name: 'Members and projects…' }), { settle: 800 });
   const row = admin.getByRole('listitem', { name: MEMBER });
-  await d.say('In Members, the new person waits. Choose Approve, and type the code they read to you.', { during: () => me.click(row.getByRole('button', { name: 'Approve…' })) });
+  await d.say('In Members, the new person is waiting. Choose Approve, and type the code they read to you.', { during: () => me.click(row.getByRole('button', { name: 'Approve…' })) });
   const typed = row.getByLabel(/read you the check code/);
   await me.type(typed, '1234-5678-0000-0000');
   await me.click(row.getByRole('button', { name: 'Approve', exact: true }), { settle: 800 });
-  await d.say('A code that does not match is refused. That protects the group from someone who got hold of the link.', { during: () => me.highlight(admin.getByRole('alert')) });
+  await d.say('A code that doesn’t match is refused. That protects the group from someone who got hold of the link.', { during: () => me.highlight(admin.getByRole('alert')) });
   await me.highlight(null);
   await me.type(typed, code, { clear: true });
   await me.click(row.getByRole('button', { name: 'Approve', exact: true }), { settle: 1000 });
   await expect(admin.getByRole('status').filter({ hasText: `${MEMBER} is a member now.` })).toBeVisible();
-  await d.say(`With the right code, ${MEMBER} is a member. Their computer learns it at its next exchange.`);
+  await d.say(`With the right code, ${MEMBER} becomes a member. Their computer finds out at its next exchange.`);
   await d.cut('robin');
   await robin.click(rp.getByRole('button', { name: 'Exchange now' }), { settle: 2000 });
   await expect(rGroup.getByText('Joined')).toBeVisible({ timeout: 30_000 });
@@ -170,17 +170,17 @@ async function body(d: Director): Promise<void> {
 
   d.chapter('Roles, projects and files');
   await d.cut('me');
-  await d.say('Each member has a role. A researcher shares and reads; an admin also invites and approves; an owner can do everything, also make another member an owner.', {
+  await d.say('Each member has a role. A researcher shares and reads. An admin also invites and approves. And an owner can do everything, including making another member an owner.', {
     during: () => me.point(row.getByRole('combobox', { name: `Role of ${MEMBER}` })),
   });
   await me.type(admin.getByLabel('New project'), 'Shared reading');
   await me.click(admin.getByRole('button', { name: 'Create the project' }), { settle: 1000 });
   const project = admin.getByRole('list', { name: 'Projects' }).getByRole('listitem', { name: 'Shared reading' });
-  await d.say('Papers are shared through projects. A new project is seen by everyone in the group; Who sees it can narrow that to some members, or to its owner.', {
+  await d.say('Papers are shared through projects. Everyone in the group sees a new project, and Who sees it can narrow that to some members, or to its owner.', {
     during: () => me.highlight(project),
   });
   await me.highlight(null);
-  await d.say('Files are not shared until you allow them. Here, any member who sees the project may share PDFs in it; each person still confirms they may pass a file on.', {
+  await d.say('Files aren’t shared until you allow them. Here, any member who sees the project may share PDFs in it, though each person still confirms they may pass a file on.', {
     during: async () => {
       await me.point(admin.getByRole('combobox', { name: 'Files in Shared reading' }));
       await admin.getByRole('combobox', { name: 'Files in Shared reading' }).selectOption('any-audience');
@@ -189,13 +189,13 @@ async function body(d: Director): Promise<void> {
   });
 
   d.chapter('When someone leaves');
-  await d.say('When someone leaves the group, or loses their computer, remove them. Their computer stops receiving anything new, and removes the group’s papers and files at its next exchange. Their own library stays theirs.', {
+  await d.say('When someone leaves the group or loses their computer, remove them. Their computer stops receiving anything new, and removes the group’s papers and files at its next exchange. Their own library stays theirs.', {
     during: () => me.click(row.getByRole('button', { name: 'Remove…' })),
   });
   await me.click(p.getByRole('dialog', { name: `Remove ${MEMBER} from the group?` }).getByRole('button', { name: 'Remove from the group' }), { settle: 1200 });
   await d.cut('robin');
   await robin.click(rp.getByRole('button', { name: 'Exchange now' }), { settle: 2000 });
   await expect(rGroup.getByText('Access ended')).toBeVisible({ timeout: 30_000 });
-  await d.say('On their computer the group now says Access ended. With a new computer, they are simply invited again.', { during: () => robin.highlight(rGroup.getByText('Access ended')) });
+  await d.say('On their computer, the group now says Access ended. With a new computer, they’re invited again.', { during: () => robin.highlight(rGroup.getByText('Access ended')) });
   await robin.highlight(null);
 }

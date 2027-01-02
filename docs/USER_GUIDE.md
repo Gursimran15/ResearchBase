@@ -1,4 +1,4 @@
-# Using ResearchBase
+# User guide
 
 Everything here works on your own computer without an account, a network or AI, unless a section says otherwise. To install: [INSTALL.md](INSTALL.md).
 
@@ -6,7 +6,7 @@ In the application the same guide stands under *Help* in the left bar, with a se
 
 ## The first ten minutes
 
-1. Start ResearchBase and choose to use it on this computer.
+1. Start ResearchBase and choose *Continue locally*.
 2. **To look around,** press *Look at an example* on Home. It adds a project with four invented papers, notes, a graph, a table, an idea and wiki pages. *Remove the example* takes it away again.
 3. **To begin with your own papers,** press *Import PDFs* on Home, or *Import* in the Library.
 4. Check what ResearchBase read from the first pages. The Library says how many papers nobody has checked; *Check them in a table…* shows them together.
@@ -215,7 +215,7 @@ These links need no reference list or DOI, and none of them is a citation. Each 
 *Discover* needs a network, and asks before the first search of each kind.
 
 - **By words, or around papers** you have: in OpenAlex, Crossref and arXiv, and in Semantic Scholar if you switch it on. All are asked at once, and what comes is ordered by your words. Each can be switched on or off under *Settings › Discovery services*.
-- **When a service pauses,** Discover says until when, and goes on with the others. OpenAlex gives each network a small free budget a day; a free OpenAlex key gives you your own. Add it under *Settings › Discovery services › Keys and contact*; the key is kept encrypted with Windows' own protection and sent only to OpenAlex. The same place takes a Semantic Scholar key, and an e-mail address that Crossref asks callers to give.
+- **When a service pauses,** Discover says until when, and goes on with the others. OpenAlex gives each network a small free budget a day; a free OpenAlex key gives you your own. Add it under *Settings › Discovery services › Keys and contact*; the key is kept encrypted with your system's protection (Windows, the macOS Keychain or a Linux keyring) and sent only to OpenAlex. The same place takes a Semantic Scholar key, and an e-mail address that Crossref asks callers to give.
 - **What was sent:** under each search, *What was sent* lists the requests of Discover.
 - **Google Scholar, Google, Bing and DuckDuckGo** open in your browser with your words. Paste references from there to add them.
 - **The internet,** with your own Brave Search key or SearXNG server.
@@ -239,7 +239,7 @@ Working in the group, sharing papers, notes and files, keeping work offline and 
 2. The group's papers stand in the Library beside yours. *Shared with me* shows what is new, and *Reading group* the sessions.
 3. To give the group a paper of yours, select it in the Library and share it. Details and file are shared in two steps. For a file you say why you may share it.
    - **Several PDFs at once:** in *Share with a group…* tick *Then share their PDFs…*, or select papers of a group's project that have no PDF in the group and choose *Share their PDFs…*. You give one reason for all of them, change it for a paper where it differs, and confirm once. A report then lists what was shared, what was skipped and why, and what failed with its error; nothing is retried behind your back.
-   - **Internal Research Group Reading:** if the project's owner or an admin turned it on (the project's *PDF sharing…*), a PDF you read through your institution's licence, or whose rights you do not know, can be shared with the project's members for internal reading. You confirm that everyone who can open the project is an authorized user under that licence. Members read such a file in ResearchBase and can keep it offline there, but there is no *Save a copy…* for it, and it is never shared outside the project. Publisher-restricted PDFs stay links only. Work under review or unpublished needs your institution's approval. A paper whose status nobody confirmed is asked about one by one. ResearchBase cannot read a licence: the confirmation is yours, and the group's record keeps it.
+   - **Internal Research Group Reading:** if it was turned on for the project (the project's *PDF sharing…*; on a server by the project's owner or an admin, in a shared folder by the group's owner or an administrator), a PDF you read through your institution's licence, or whose rights you do not know, can be shared with the project's members for internal reading. You confirm that everyone who can open the project is an authorized user under that licence. Members read such a file in ResearchBase and can keep it offline there, but there is no *Save a copy…* for it, and it is never shared outside the project. Publisher-restricted PDFs stay links only. Work under review or unpublished needs your institution's approval. A paper whose status nobody confirmed is asked about one by one. ResearchBase cannot read a licence: the confirmation is yours, and the group's record keeps it.
    - **Remember my preference for this project** keeps your reason and confirmations on this computer. PDFs of papers you add to that project later are then shared the same way, and the report says what came of it. A paper whose status nobody in the group has confirmed (as for a PDF just imported) is skipped under the preference, and the report says so: confirm its status, or share it yourself. If the project opens to the whole group or closes to selected members, or someone joins or leaves the group, you are asked again. Who is added to a project of selected members is not seen, so that alone does not ask you again. Turn it off in the project's *PDF sharing…*.
 4. At a paper of the group, *Notes and discussion…* holds shared notes on passages, discussions and comments. At a group's project, *Pages, ideas and reading group…* holds its pages in Markdown, its reading sessions and its **research ideas**: *Share an idea…* writes one with the idea template, a status and the project's papers it builds on. Everyone who sees the project reads it; everyone of them but viewers comments, changes it and removes it. Your own ideas under *Ideas* stay on your computer: an idea reaches the group only when you write it there.
 

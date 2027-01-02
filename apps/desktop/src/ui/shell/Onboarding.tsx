@@ -34,7 +34,7 @@ export function Onboarding() {
   const options = [
     { id: 'local', title: 'Continue locally', text: 'Everything stays on this computer. No account, network or server. You can join a group later.' },
     { id: 'join', title: 'Join a research group', text: group ? `You have been invited to ${group.name}. Sign in with your institution or another provider.` : 'Use an invitation from your group’s administrator.' },
-    { id: 'create', title: 'Create a group', text: 'Needs a server that your group approves. Nothing is created or paid for without your explicit action.' },
+    { id: 'create', title: 'Create a group', text: 'In a folder your group already shares, or on a server your group runs. Nothing is created or paid for without your explicit action.' },
     { id: 'zotero', title: 'Connect Zotero', text: 'Import selected collections, with their hierarchy and citation keys.' },
     { id: 'microsoft', title: 'Connect a Microsoft account', text: 'Optional: encrypted copies of your own backups in OneDrive. Needs a registration at Microsoft. Never required for a group.' },
     { id: 'server', title: 'Connect to a server', text: 'For groups that run their own server.' },

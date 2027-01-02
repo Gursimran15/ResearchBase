@@ -20,13 +20,18 @@ cp "$(command -v sleep)" "$w/opt/researchbase"
 
 cat >"$w/bin/researchbase" <<P
 #!/bin/bash
-# MODE: ok | fatal | exits | slow-close | old | question
+# MODE: ok | fatal | exits | unpacked | slow-close | old | question
 l() { echo "2027-01-01T00:00:00Z main \$*" >>"\$RB_LOG"; }
 [ "\$MODE" = old ] || l "startup: ResearchBase 1.0.0-rc.7 (linux-deb)"
 sleep 1
 case "\$MODE" in
   fatal) l "fatal (migration): Updating the data failed" ;;
   exits) exit 3 ;;
+  # As the AppImage's runtime does on a system without a library (release run 53263079474): the list of what it unpacked,
+  # the loader's error joined to a cut path of that list, then the rest of the list (review R7-6d-06).
+  unpacked) d=/tmp/appimage_extracted_0123abcd; for i in \$(seq 1 40); do echo "\$d/resources/f\$i"; done
+    printf '%s' "\$d/locales/e"; echo "/opt/x/researchbase: error while loading shared libraries: libgbm.so.1: cannot open shared object file: No such file or directory"
+    for i in \$(seq 41 60); do echo "\$d/resources/f\$i"; done; exit 127 ;;
   question) ;;
   old) l "startup: shell shown 900 ms after the process started" ;;
   *) l "migration: app.db brought to this version's data format; a copy of each made before is in the backups folder beside it"
@@ -97,6 +102,11 @@ expect "no window is claimed after a fatal line" ! '^window: '
 run exits bash "$script" "$w/bin/researchbase"
 expect "a program that ends is no start" '^no start: .*the program ended \(exit status 3\);'
 expect "no window is claimed" ! '^window: '
+
+run unpacked bash "$script" "$w/bin/researchbase"
+expect "the AppImage's list is left out, and the loader's error joined to it is kept" '^  out \| /tmp/appimage_extracted_0123abcd/locales/e/opt/x/researchbase: error while loading shared libraries: libgbm\.so\.1'
+expect "no path of the list is shown by itself" ! '^  out \| /tmp/appimage_extracted_0123abcd/resources/'
+expect "the exit status of a missing library" '^no start: .*the program ended \(exit status 127\);'
 
 run old bash "$script" "$w/bin/researchbase"
 expect "without RB_OLD, rc.6's log is no start (no start line)" '^no start: no start line in the log;'

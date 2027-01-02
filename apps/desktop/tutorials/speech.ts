@@ -3,6 +3,9 @@
  * spoken text changes. Whole words only, case-sensitive, applied in order.
  */
 const SPOKEN: ReadonlyArray<readonly [RegExp, string]> = [
+  [/\b(\d+)\.(\d+)\.(\d+)\.(\d+)\b/g, '$1 dot $2 dot $3 dot $4'],
+  [/\b(\d+)\.(\d+)\.(\d+)-rc\.(\d+)\b/g, '$1 point $2 point $3, release candidate $4'],
+  [/\b(\d+)\.(\d+)\.(\d+)\b/g, '$1 point $2 point $3'],
   [/\bResearchBase\b/g, 'Research Base'],
   [/\bBibLaTeX\b/g, 'bib lay tech'],
   [/\bBibTeX\b/g, 'bib tech'],

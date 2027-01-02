@@ -30,23 +30,23 @@ tutorial({
   d.chapter('Import PDF files');
   await d.say('Papers come into the library through Import, at the top of the Library.', { during: () => me.point(importMenu) });
   await me.click(importMenu);
-  await d.say('Each way in is one item of this menu. Start with PDF files.');
+  await d.say('Each way in has its own item here. Let’s start with PDF files.');
   await me.click(p.getByRole('menuitem', { name: /^Import PDFs/ }));
-  await d.say('Drop PDF files here, or choose them. In this video the files are picked for you; on your computer a window opens to choose them.');
+  await d.say('Drop PDF files here, or choose them. In this video they’re picked for you. On your computer, a window opens so you can choose them.');
   await me.chooseFiles(dialog('Import PDFs').getByRole('button', { name: 'Choose files…' }), files.pdfs);
-  await d.say('The dialog lists the files and where they will go: into the library, or straight into a project or collection.', {
+  await d.say('The dialog lists the files and where they’ll go: into the library, or straight into a project or collection.', {
     during: () => me.highlight(dialog('Import PDFs').getByRole('list', { name: 'Files to import' })),
   });
   await me.highlight(null);
   await me.click(dialog('Import PDFs').getByRole('button', { name: 'Import 2' }), { settle: 2500 });
   await expect(dialog('Import PDFs')).toHaveCount(0, { timeout: 30_000 });
-  await d.say('The files are copied into the library and stay on this computer. Their text is read in the background, for search and for reading.');
-  await d.say('Each new paper is marked for checking: what could be read from the PDF is filled in, and anything unclear stays empty rather than guessed. The next video shows how to check them.');
+  await d.say('The files are copied into the library and stay on this computer. Their text is read in the background, so you can search and read them.');
+  await d.say('Each new paper is marked for checking. Whatever could be read from the PDF is filled in, and anything unclear is left empty rather than guessed. The next video shows how to check them.');
 
   d.chapter('Import a whole folder');
   await me.click(importMenu);
   await me.click(p.getByRole('menuitem', { name: 'Import a folder…' }));
-  await d.say('A folder brings in every PDF inside it, and its subfolders if you want.');
+  await d.say('A folder brings in every PDF inside it, and its subfolders too, if you want.');
   await me.chooseFiles(dialog('Import a folder').getByRole('button', { name: 'Choose folder…' }), [files.folder]);
   await me.click(dialog('Import a folder').getByRole('button', { name: /^Import \d+$/ }), { settle: 2500 });
   await expect(dialog('Import a folder')).toHaveCount(0, { timeout: 30_000 });
@@ -54,11 +54,11 @@ tutorial({
   d.chapter('Import references from BibTeX');
   await me.click(importMenu);
   await me.click(p.getByRole('menuitem', { name: /^Import references/ }));
-  await d.say('References from another program come in as BibTeX, RIS, CSL JSON or CSV. Each entry becomes a paper, with its citation key kept.');
+  await d.say('References from another program can come in as BibTeX, RIS, CSL JSON or CSV. Each entry becomes a paper, and keeps its citation key.');
   await me.chooseFiles(dialog('Import references').getByRole('button', { name: 'Choose a file…' }), [files.bibtex]);
-  await d.say('Before anything is added you see every entry, and you can choose for each one what to do with it.');
+  await d.say('Before anything is added, you see every entry, and you can decide what to do with each one.');
   await me.click(dialog('Import references').getByRole('button', { name: /^Import \d+$/ }), { settle: 2000 });
-  await d.say('Papers without a PDF can have one added later, from their details.');
+  await d.say('If a paper has no PDF, you can add one later from its details.');
   const close = dialog('Import references').getByText('Close', { exact: true });
   if (await close.count()) await me.click(close);
 
@@ -67,7 +67,7 @@ tutorial({
   await me.click(p.getByRole('menuitem', { name: /^Import PDFs/ }));
   await me.chooseFiles(dialog('Import PDFs').getByRole('button', { name: 'Choose files…' }), [path.join(path.dirname(files.bibtex), 'notes.pdf'), files.pdfs[0]!]);
   await me.click(dialog('Import PDFs').getByRole('button', { name: 'Import 2' }), { settle: 2500 });
-  await d.say('Here one file is not a PDF at all, only named like one, and the other is a paper you already have. Nothing is added twice, and the refused file is named, so you know what to look at.', {
+  await d.say('Here, one file isn’t a PDF at all, it’s only named like one, and the other is a paper you already have. Nothing is added twice, and the refused file is named, so you know what to look at.', {
     during: () => me.highlight(dialog('Import PDFs').getByRole('status').last()),
   });
   await me.highlight(null);
@@ -75,7 +75,7 @@ tutorial({
 
   d.chapter('Other ways in');
   await me.click(importMenu);
-  await d.say('Add by DOI or arXiv ID looks the paper up and fills in its details; only the identifier is sent. Import from Zotero brings in a library from the Zotero program on this computer, and reports what came over.', {
+  await d.say('Add by DOI or arXiv ID looks the paper up and fills in its details, sending only the identifier. Import from Zotero brings in a library from the Zotero program on this computer, and reports what came over.', {
     during: () => me.highlight(p.getByRole('menuitem', { name: 'Add by DOI or arXiv ID…' })),
   });
   await me.highlight(null);

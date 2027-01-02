@@ -78,31 +78,31 @@ async function body(d: Director): Promise<void> {
   const p = me.page;
 
   d.chapter('Where a group’s files are kept');
-  await d.say('A group’s server keeps the group’s papers, notes and files. Its files can be kept instead in a folder your group already shares, through Google Drive, OneDrive, Dropbox or a SharePoint library. The server still coordinates everything.');
+  await d.say('A group’s server keeps the group’s papers, notes and files. Instead, its files can be kept in a folder your group already shares, through Google Drive, OneDrive, Dropbox or a SharePoint library. The server still coordinates everything.');
   await me.click(p.getByRole('button', { name: 'Create a group on a server' }), { settle: 700 });
   const create = p.getByRole('dialog', { name: 'Create a group' });
   await me.click(create.getByLabel('No, I want to run one'), { settle: 500 });
   await me.click(create.getByLabel('Several computers, with a sign-in provider I have'), { settle: 800 });
-  await d.say('This is for a server on a computer of the group, with your institution’s sign-in. The examples typed here are invented.');
+  await d.say('This is for a server on one of the group’s computers, with your institution’s sign-in. The examples typed here are invented.');
   await me.type(create.getByLabel('Issuer'), 'https://login.example.org');
   await me.type(create.getByLabel('Client ID'), 'researchbase-desktop');
   await me.type(create.getByLabel('Address of the server'), 'https://rb.example.org');
   await me.type(create.getByLabel('Creators'), 'admin@example.org');
   const shared = create.getByLabel('Files in our shared storage (optional)');
   await me.type(shared, 'D:\\Google Drive\\Reading group files');
-  await d.say('Files in our shared storage names that folder, on the server’s computer. Give it a folder of its own.', { during: () => me.highlight(shared) });
+  await d.say('Files in our shared storage is where you name that folder, on the server’s computer. Give it a folder of its own.', { during: () => me.highlight(shared) });
   await me.highlight(null);
   await d.say('The server keeps every file there encrypted, under names that say nothing. Its database and its key never go there.', {
     during: () => me.highlight(create.locator('.field-hint').filter({ hasText: 'encrypted' })),
   });
   await me.highlight(null);
-  await d.say('A file is safe in the group’s storage only once the provider’s application has uploaded it, and nothing is uploaded while it is paused or signed out. Anyone who may change the folder can delete the files.');
+  await d.say('A file is only safe in the group’s storage once the provider’s application has uploaded it, and nothing is uploaded while it’s paused or signed out. Anyone allowed to change the folder can delete the files.');
   await d.say('The commands to start that server appear below, with the key made once in the server’s own folder.', { during: () => me.highlight(create.getByLabel('Server commands')) });
   await me.highlight(null);
   await me.click(create.getByRole('button', { name: 'Close' }).last(), { settle: 600 });
 
   d.chapter('A file shared by one member');
-  await d.say('For this video, a server like that already runs on this computer, with its files in an ordinary folder of this computer. No storage provider takes part.');
+  await d.say('For this video, a server like that is already running on this computer, with its files in an ordinary folder on this computer. No storage provider takes part.');
   const before = inFolder().length;
   await me.click(p.getByRole('navigation').getByRole('button', { name: 'Library', exact: true }), { settle: 600 });
   await me.click(p.getByRole('group', { name: `Group ${GROUP}` }).getByRole('button', { name: new RegExp(`^${PROJECT}`) }), { settle: 800 });
@@ -135,7 +135,7 @@ async function body(d: Director): Promise<void> {
   await robin.click(rp.getByRole('button', { name: 'Files…' }), { settle: 800 });
   const theirs = rp.getByRole('dialog', { name: /^Files of/ });
   const row = theirs.getByRole('listitem').filter({ hasText: '.pdf' }).first();
-  await d.say('On another member’s computer nothing changes: Save a copy fetches the file through the server, which reads it from the folder.', {
+  await d.say('On another member’s computer, nothing is different. Save a copy fetches the file through the server, which reads it from the folder.', {
     during: () => robin.click(row.getByRole('button', { name: 'Save a copy…' }), { settle: 1500 }),
   });
   await expect(row.getByText('Kept on this computer')).toBeVisible({ timeout: 60_000 });

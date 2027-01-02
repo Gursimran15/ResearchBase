@@ -130,15 +130,23 @@ describe('a .deb an ordinary user can start (release run 53263079474)', () => {
       '-rw-r--r-- 0/0            1227 2027-01-02 00:57 ./usr/share/polkit-1/actions/org.researchbase.update.policy',
       'lrwxrwxrwx 0/0               0 2027-01-02 00:58 ./opt/ResearchBase/libfoo.so -> libfoo.so.1',
     ].join('\n');
-    expect(unusableEntries(listing)).toEqual(['./opt/ResearchBase/ (drwx------)']);
-    expect(unusableEntries(listing.replace('drwx------', 'drwxr-xr-x'))).toEqual([]);
+    const few = { least: 6 };
+    expect(unusableEntries(listing, few)).toEqual(['./opt/ResearchBase/ (drwx------)']);
+    expect(unusableEntries(listing.replace('drwx------', 'drwxr-xr-x'), few)).toEqual([]);
+    // What it cannot read is refused, not passed (R7-6d-05): too few entries, a line of another form, no program
+    // folder, and an entry not owned by root.
+    expect(unusableEntries(listing.replace('drwx------', 'drwxr-xr-x'))).toEqual(['the listing: only 6 entries read, at least 30 expected']);
+    expect(unusableEntries(`${listing.replace('drwx------', 'drwxr-xr-x')}\n?rw-r--r-- 0/0 1 2027-01-02 00:57 ./x`, few)).toEqual([expect.stringMatching(/^a line of the listing that could not be read/)]);
+    expect(unusableEntries(listing.replace('drwx------', 'drwxr-xr-x').replace('./opt/ResearchBase/\n', './opt/Other/\n'), few)).toEqual(['the listing: no ./opt/ResearchBase/']);
+    expect(unusableEntries(listing.replace('drwx------', 'drwxr-xr-x').replace('-rwxr-xr-x 0/0       235674952', '-rwxr-xr-x 1000/1000 235674952'), few)).toEqual(['./opt/ResearchBase/researchbase (owned by 1000/1000, not root)']);
     // A file others cannot read, a program they cannot run, and anything they may change.
     expect(unusableEntries([
       '-rw------- 0/0 10 2027-01-02 00:57 ./opt/ResearchBase/resources/app.asar',
       '-rwxr--r-- 0/0 10 2027-01-02 00:57 ./opt/ResearchBase/researchbase',
       '-rw-rw-rw- 0/0 10 2027-01-02 00:57 ./usr/share/applications/researchbase.desktop',
       'drwxrwxr-x 0/0 0 2027-01-02 00:57 ./usr/share/doc/researchbase/',
-    ].join('\n'))).toHaveLength(4);
+      'drwxr-xr-x 0/0 0 2027-01-02 00:57 ./opt/ResearchBase/',
+    ].join('\n'), { least: 5 })).toHaveLength(4);
   });
 
   it('names what Electron needs that the Depends field leaves out', () => {
@@ -146,6 +154,9 @@ describe('a .deb an ordinary user can start (release run 53263079474)', () => {
     expect(missingDepends(builderDefault)).toEqual(expect.arrayContaining(['libgbm1', 'libasound2']));
     expect(missingDepends(DEB_DEPENDS.join(', '))).toEqual([]);
     expect(missingDepends(`${DEB_DEPENDS.join(', ').replace('libasound2', 'libasound2t64 | libasound2')}`)).toEqual([]);
+    // libasound2 must carry its version: the bare name is also provided by an emulation on Ubuntu 24.04 (R7-6d-02).
+    expect(missingDepends(DEB_DEPENDS.join(', ').replace('libasound2 (>= 1.0.17)', 'libasound2'))).toEqual(['libasound2']);
+    expect(missingDepends(DEB_DEPENDS.join(', ').replace('libasound2 (>= 1.0.17)', 'libasound2 (>=1.0.17)'))).toEqual([]);
   });
 
   it.skipIf(process.platform === 'win32')('opens a folder made private, keeping which files run', () => {

@@ -1,0 +1,92 @@
+WEBVTT
+
+1
+00:00:03.857 --> 00:00:09.605
+Select papers, and Copy backslash cite puts
+one cite command with their keys on the
+
+2
+00:00:09.605 --> 00:00:12.444
+clipboard, ready for your LaTeX document.
+
+3
+00:00:12.866 --> 00:00:18.250
+Each paper keeps its citation key, so a
+document that cites it keeps working when
+
+4
+00:00:18.250 --> 00:00:19.513
+its details change.
+
+5
+00:00:21.355 --> 00:00:25.251
+Export shows exactly what will
+be written, before you save it.
+
+6
+00:00:27.693 --> 00:00:33.278
+Choose classic BibTeX, which writes
+accents as TeX commands, or BibLaTeX,
+
+7
+00:00:33.278 --> 00:00:37.868
+which keeps them as they are.
+Copy it, or save it as a file.
+
+8
+00:00:38.295 --> 00:00:42.536
+The citation check lists details
+a bibliography would miss,
+
+9
+00:00:42.536 --> 00:00:46.562
+such as a venue or a year,
+with a way to fix them first.
+
+10
+00:00:48.578 --> 00:00:55.010
+TeX citations gives the cite commands
+themselves, or a small document that compiles.
+
+11
+00:00:56.474 --> 00:01:02.367
+Other formats are for other programs:
+RIS, CSL JSON, a spreadsheet,
+
+12
+00:01:02.367 --> 00:01:04.038
+or a Markdown list.
+
+13
+00:01:05.682 --> 00:01:10.136
+A portable archive holds every
+one of these formats at once,
+
+14
+00:01:10.136 --> 00:01:14.590
+with the PDFs on this computer
+and a checksum for each file.
+
+15
+00:01:14.590 --> 00:01:18.302
+Your notes go with Export
+everything, in Settings.
+
+16
+00:01:19.824 --> 00:01:25.507
+And a report lists the papers with their
+details, and their abstracts if you want,
+
+17
+00:01:25.507 --> 00:01:27.655
+as a document to print or send.
+
+18
+00:01:28.953 --> 00:01:34.780
+A project’s bibliography exports the
+same way, from its Bibliography tab,
+
+19
+00:01:34.780 --> 00:01:38.692
+and the reader exports the
+paper you are reading.

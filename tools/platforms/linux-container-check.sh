@@ -55,8 +55,13 @@ echo "== installed version: $version"
 check "its version sorts after 1.0.0~rc.6 and before 1.0.0" bash -c "dpkg --compare-versions '$version' gt 1.0.0~rc.6 && dpkg --compare-versions '$version' lt 1.0.0"
 check "/opt/ResearchBase/researchbase is executable by anyone" bash -c '[ "$(stat -c %a /opt/ResearchBase/researchbase)" = 755 ]'
 check "/opt/ResearchBase is everyone's to read and run (755), so an ordinary user reaches the program" bash -c '[ "$(stat -c %a /opt/ResearchBase)" = 755 ]'
-check "an ordinary user can run the program (its version)" su rb -s /bin/bash -c 'test -x /opt/ResearchBase/researchbase && command -v researchbase >/dev/null'
+check "an ordinary user finds the program on the path and may run it" su rb -s /bin/bash -c 'test -x /opt/ResearchBase/researchbase && command -v researchbase >/dev/null'
 check "chrome-sandbox is root's and set-uid (4755)" bash -c '[ "$(stat -c "%U:%G %a" /opt/ResearchBase/chrome-sandbox)" = "root:root 4755" ]'
+# Which package brought the sound library (review R7-6d-02): the real one (libasound2, or libasound2t64 on 24.04), never an
+# emulation that provides its name.
+alsa=$(dpkg-query -S 'libasound.so.2' 2>/dev/null | cut -d: -f1 | sort -u | tr '\n' ' ')
+echo "== libasound.so.2 comes from: ${alsa:-nothing}"
+check "the sound library is ALSA's own (libasound2 or libasound2t64)" bash -c "echo '$alsa' | grep -qE '(^| )libasound2(t64)?( |$)'"
 check "researchbase on the path is the installed program" bash -c '[ "$(readlink -f "$(command -v researchbase)")" = /opt/ResearchBase/researchbase ]'
 check "the update helper is root's and not writable by others" bash -c '[ "$(stat -c "%U:%G %a" /opt/ResearchBase/resources/update-helper)" = "root:root 755" ]'
 check "the update's polkit action is installed" test -f /usr/share/polkit-1/actions/org.researchbase.update.policy

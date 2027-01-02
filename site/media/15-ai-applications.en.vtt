@@ -1,0 +1,144 @@
+WEBVTT
+
+1
+00:00:00.679 --> 00:00:06.561
+An AI application on this computer, such
+as Claude Desktop or ChatGPT desktop,
+
+2
+00:00:06.561 --> 00:00:11.539
+can read the papers you share with
+it, while ResearchBase is open.
+
+3
+00:00:11.539 --> 00:00:13.575
+Nothing is shared at first.
+
+4
+00:00:13.995 --> 00:00:19.626
+What the application reads goes to its
+company, under the terms of your plan there.
+
+5
+00:00:19.626 --> 00:00:22.136
+ResearchBase itself signs in nowhere.
+
+6
+00:00:24.047 --> 00:00:29.524
+For Claude Desktop, save
+ResearchBase’s extension and open it:
+
+7
+00:00:29.524 --> 00:00:36.944
+Claude Desktop installs it and runs it with
+its own Node.js. Nothing else is needed.
+
+8
+00:00:38.629 --> 00:00:45.058
+ChatGPT desktop, Codex and other
+applications that start a local server run
+
+9
+00:00:45.058 --> 00:00:51.916
+ResearchBase’s script instead. Prepare
+the script shows exactly what to enter in
+
+10
+00:00:51.916 --> 00:00:53.202
+their settings.
+
+11
+00:00:53.625 --> 00:00:59.247
+This was not tried with a real ChatGPT
+desktop when this version was made,
+
+12
+00:00:59.247 --> 00:01:04.868
+and its settings may offer only servers
+on the internet. The page says so.
+
+13
+00:01:10.751 --> 00:01:16.276
+You choose what an application may read,
+paper by paper or a whole project:
+
+14
+00:01:16.276 --> 00:01:22.244
+the details always, the text, and your
+marked passages and notes only if you tick
+
+15
+00:01:22.244 --> 00:01:22.612
+them.
+
+16
+00:01:23.033 --> 00:01:28.193
+A paper whose status is not known is
+shared only if you confirm it here,
+
+17
+00:01:28.193 --> 00:01:31.346
+by its own tick, as is
+an unpublished paper.
+
+18
+00:01:31.767 --> 00:01:37.272
+AI features are off in this library,
+so the dialog offers to turn them on,
+
+19
+00:01:37.272 --> 00:01:40.248
+with Local only, and to turn sharing on.
+
+20
+00:01:49.872 --> 00:01:55.982
+Test connection goes through ResearchBase’s
+side of the connection, step by step.
+
+21
+00:01:55.982 --> 00:02:00.357
+Whether an application is set
+up shows under Last request,
+
+22
+00:02:00.357 --> 00:02:02.469
+once you asked it something.
+
+23
+00:02:04.610 --> 00:02:08.914
+Papers readable now lists exactly
+what an application may read,
+
+24
+00:02:08.914 --> 00:02:12.056
+and What was read lists
+every request it made.
+
+25
+00:02:14.036 --> 00:02:19.593
+If an application finds nothing, this
+goes through it in order: is sharing on,
+
+26
+00:02:19.593 --> 00:02:23.583
+is ResearchBase listening, is
+AI on, does the test pass,
+
+27
+00:02:23.583 --> 00:02:27.288
+has an application connected,
+may any paper be read.
+
+28
+00:02:27.288 --> 00:02:32.133
+It marks the first step that stands
+in the way, and says what to do.
+
+29
+00:02:36.159 --> 00:02:41.408
+For one paper, it says whether it may
+be read, and which rule decides: here,
+
+30
+00:02:41.408 --> 00:02:43.480
+a paper that was never shared.

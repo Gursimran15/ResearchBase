@@ -68,7 +68,7 @@ async function body(d: Director): Promise<void> {
   await me.click(p.getByRole('checkbox', { name: new RegExp(`^Select ${PAPER.slice(0, 16)}`) }));
   await me.click(p.getByRole('button', { name: 'Share with a group…' }), { settle: 800 });
   const share = p.getByRole('dialog', { name: 'Share 1 paper with a group' });
-  await d.say('Share with a group copies the paper’s details into a project of the group. Your own copy, with your private notes, stays as it is.', { during: () => me.highlight(share) });
+  await d.say('Share with a group copies the paper’s details into one of the group’s projects. Your own copy, with your private notes, stays as it is.', { during: () => me.highlight(share) });
   await me.highlight(null);
   await me.click(share.getByRole('button', { name: 'Copy to the group' }), { settle: 1500 });
   await me.click(p.getByRole('dialog', { name: 'Shared with the group' }).getByRole('button', { name: 'Close' }).last());
@@ -78,7 +78,7 @@ async function body(d: Director): Promise<void> {
   await me.click(p.getByRole('table', { name: 'The group’s papers' }).getByRole('checkbox', { name: new RegExp(`^Select ${PAPER.slice(0, 16)}`) }));
   await me.click(p.getByRole('button', { name: 'Files…' }), { settle: 800 });
   const files = p.getByRole('dialog', { name: /^Files of/ });
-  await d.say('The PDF is shared separately, because not every PDF may be passed on. Say why this one may be: here, it is the group’s own work.', {
+  await d.say('The PDF is shared separately, because not every PDF may be passed on. You say why this one may be. Here, it’s the group’s own work.', {
     during: async () => {
       await me.point(files.getByRole('combobox', { name: 'Why may it be passed on?' }));
       await files.getByRole('combobox', { name: 'Why may it be passed on?' }).selectOption('own-work');
@@ -87,11 +87,11 @@ async function body(d: Director): Promise<void> {
   await me.click(files.getByRole('checkbox', { name: /I confirm/ }));
   await me.click(files.getByRole('button', { name: 'Share the file' }), { settle: 1500 });
   await expect(files.getByText('The file is shared.')).toBeVisible({ timeout: 60_000 });
-  await d.say('The file goes to the group’s server. Only members who see this project can fetch it, and only while they are members.');
+  await d.say('The file goes to the group’s server. Only members who see this project can fetch it, and only while they’re members.');
   await me.click(files.getByRole('button', { name: 'Close' }).last());
   await toGroups(me);
   await me.click(p.getByRole('button', { name: 'Exchange now' }), { settle: 2000 });
-  await d.say('Exchanges happen by themselves shortly after a change and every five minutes; Exchange now does one at once.', { during: () => me.highlight(groupRow(me, GROUP).getByRole('status')) });
+  await d.say('Exchanges happen on their own, shortly after a change and every five minutes. Exchange now does one straight away.', { during: () => me.highlight(groupRow(me, GROUP).getByRole('status')) });
   await me.highlight(null);
 
   d.chapter('On another member’s computer');
@@ -100,7 +100,7 @@ async function body(d: Director): Promise<void> {
   await exchange(robin);
   await robin.click(rp.getByRole('navigation').getByRole('button', { name: 'Library', exact: true }));
   await robin.click(rp.getByRole('group', { name: `Group ${GROUP}` }).getByRole('button', { name: new RegExp(`^${PROJECT}`) }), { settle: 800 });
-  await d.say(`On ${MEMBER}’s computer the paper is in the project after the next exchange.`, {
+  await d.say(`On ${MEMBER}’s computer, the paper shows up in the project after the next exchange.`, {
     during: () => robin.highlight(rp.getByRole('table', { name: 'The group’s papers' })),
   });
   await robin.highlight(null);
@@ -108,17 +108,17 @@ async function body(d: Director): Promise<void> {
   await robin.click(rp.getByRole('button', { name: 'Files…' }), { settle: 800 });
   const theirs = rp.getByRole('dialog', { name: /^Files of/ });
   const row = theirs.getByRole('listitem').filter({ hasText: '.pdf' }).first();
-  await d.say('Its file is listed with who shared it. Save a copy fetches it and keeps it on this computer.', { during: () => robin.click(row.getByRole('button', { name: 'Save a copy…' }), { settle: 1500 }) });
+  await d.say('Its file is listed along with who shared it. Save a copy fetches it and keeps it on this computer.', { during: () => robin.click(row.getByRole('button', { name: 'Save a copy…' }), { settle: 1500 }) });
   await expect(row.getByText('Kept on this computer')).toBeVisible({ timeout: 60_000 });
   await robin.click(theirs.getByRole('button', { name: 'Close' }).last());
 
   d.chapter('What this computer keeps');
   await robin.click(rp.getByRole('button', { name: /^Keep here:/ }), { settle: 800 });
   const keep = rp.getByRole('dialog', { name: /^Keep on this computer:/ });
-  await d.say('Each computer chooses what it keeps of a group, for the whole group, a project, a folder or one paper. Nobody else is affected.', { during: () => robin.highlight(keep.getByRole('group')) });
+  await d.say('Each computer chooses what it keeps of a group: for the whole group, a project, a folder, or a single paper. Nobody else is affected.', { during: () => robin.highlight(keep.getByRole('group')) });
   await robin.highlight(null);
   await robin.click(keep.getByRole('radio', { name: /^Always available offline/ }));
-  await d.say('Always available offline fetches every file by itself, so the project opens without the server. On demand keeps a file once you opened it; the others keep only the details.');
+  await d.say('Always available offline fetches every file on its own, so the project opens without the server. On demand keeps a file once you’ve opened it, and the other choices keep only the details.');
   await robin.click(keep.getByRole('button', { name: 'Save' }), { settle: 1500 });
 
   d.chapter('When the server cannot be reached');
@@ -126,7 +126,7 @@ async function body(d: Director): Promise<void> {
   await toGroups(robin);
   await robin.click(rp.getByRole('button', { name: 'Exchange now' }), { settle: 3000 });
   const status = groupRow(robin, GROUP).getByRole('status');
-  await d.say('Here the group’s server is switched off, as when its computer is down or you are travelling. ResearchBase says it could not reach it, and keeps working with what this computer holds.', {
+  await d.say('Here, the group’s server is switched off, as if its computer were down or you were travelling. ResearchBase says it couldn’t reach it, and keeps working with what this computer holds.', {
     during: () => robin.highlight(status),
   });
   await robin.highlight(null);
@@ -134,13 +134,13 @@ async function body(d: Director): Promise<void> {
   await robin.click(rp.getByRole('group', { name: `Group ${GROUP}` }).getByRole('button', { name: new RegExp(`^${PROJECT}`) }), { settle: 800 });
   await robin.click(rp.getByRole('table', { name: 'The group’s papers' }).getByRole('checkbox', { name: new RegExp(`^Select ${PAPER.slice(0, 16)}`) }));
   await robin.click(rp.getByRole('button', { name: 'Files…' }), { settle: 800 });
-  await d.say('The group’s paper is still here, and its PDF opens from this computer, with the server off.', {
+  await d.say('The group’s paper is still here, and its PDF opens from this computer, even with the server off.', {
     during: () => robin.click(rp.getByRole('dialog', { name: /^Files of/ }).getByRole('button', { name: /^Read reading-in-passes/ }), { settle: 2500 }),
   });
   await expect(rp.locator('[data-pdf-page]').first()).toBeVisible({ timeout: 20_000 });
-  await d.say('What you change is kept here, and sent at the first exchange once the server answers again.');
+  await d.say('Anything you change is kept here, and sent at the first exchange once the server answers again.');
   await server!.resume();
   await exchange(robin);
-  await d.say('With the server back, the next exchange catches up by itself. Nothing is lost on either side.', { during: () => robin.highlight(groupRow(robin, GROUP).getByRole('status')) });
+  await d.say('Once the server is back, the next exchange catches up on its own. Nothing is lost on either side.', { during: () => robin.highlight(groupRow(robin, GROUP).getByRole('status')) });
   await robin.highlight(null);
 }

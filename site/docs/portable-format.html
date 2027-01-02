@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; media-src 'self' https://github.com/Gursimran15/ResearchBase/releases/download/ https://release-assets.githubusercontent.com https://objects.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>The portable library format · ResearchBase documentation</title>
+<meta name="description" content="What is in a ZIP archive that ResearchBase writes, so that another program or a person can use it without ResearchBase. There are two ways to get one: Export &gt;…">
+<link rel="icon" href="../favicon.ico?v=5c328fce73" sizes="16x16 32x32 48x48">
+<link rel="icon" href="../favicon.svg?v=3bd31f27ac" type="image/svg+xml">
+<link rel="icon" href="../favicon-16.png?v=9a8f88e04c" type="image/png" sizes="16x16">
+<link rel="icon" href="../favicon-32.png?v=77f59add1e" type="image/png" sizes="32x32">
+<link rel="icon" href="../favicon-48.png?v=233d046c11" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png?v=50d15d5399" sizes="180x180">
+<link rel="stylesheet" href="../style.css?v=bd68e82758">
+<script src="../docs/search-index.js" defer></script>
+<script src="../site.js?v=1aabb58711" defer></script>
+</head>
+<body data-version="1.0.0-rc.7" data-release="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../index.html"><img src="../favicon.svg?v=3bd31f27ac" width="28" height="28" alt=""> ResearchBase</a>
+    <nav aria-label="Site">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#groups">Groups</a>
+      <a href="../tutorials.html">Tutorials</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://github.com/Gursimran15/ResearchBase" class="gh">GitHub</a>
+    </nav>
+    <a class="button small" href="../index.html#download">Download</a>
+  </div>
+</header>
+<main id="main">
+
+  <div class="wrap docs">
+    <button class="docnav-toggle" type="button" aria-expanded="false" aria-controls="docnav" hidden>Contents</button>
+    <div id="docnav"><nav class="docnav" aria-label="Documentation">
+      <form class="search" role="search" hidden><label for="q" class="vh">Search the documentation</label><input id="q" name="q" type="search" placeholder="Search the documentation" autocomplete="off"></form>
+      <p class="group">Get started</p><ul><li><a href="quickstart.html">Quick start</a></li><li><a href="install.html">Install and update</a></li><li><a href="release-status.html">What this release was tested on</a></li><li><a href="changelog.html">Release notes</a></li></ul>
+      <p class="group">Use ResearchBase</p><ul><li><a href="guide.html">User guide</a></li><li><a href="zotero.html">Zotero</a></li><li><a href="backups.html">Backups and recovery</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul>
+      <p class="group">Research groups</p><ul><li><a href="shared-folder-groups.html">A group in a shared folder</a></li><li><a href="group-admin.html">Running a group on a server</a></li><li><a href="microsoft.html">Microsoft sign-in and storage</a></li></ul>
+      <p class="group">Host a group server</p><ul><li><a href="self-hosting.html">A server of your own</a></li><li><a href="cloudflare.html">A server at Cloudflare</a></li></ul>
+      <p class="group">Privacy and security</p><ul><li><a href="privacy.html">Privacy</a></li><li><a href="security.html">Security</a></li></ul>
+      <p class="group">Developers</p><ul><li><a href="development.html">Building and testing</a></li><li><a href="portable-format.html" aria-current="page">The portable library format</a></li><li><a href="dependencies.html">Dependencies</a></li></ul>
+    </nav></div>
+    <article class="doc">
+      <p class="crumb muted small">Developers</p>
+      <h1>The portable library format</h1>
+      <details class="onpage"><summary>On this page</summary><ul><li><a href="#the-files">The files</a></li><li><a href="#manifestjson">manifest.json</a></li><li><a href="#notesmd">notes.md</a></li><li><a href="#pages">Pages</a></li><li><a href="#researchbase-recordsjson">researchbase-records.json</a></li><li><a href="#what-is-not-in-it">What is not in it</a></li><li><a href="#libraries-with-more-than-2000-mb-of-pdfs">Libraries with more than 2,000 MB of PDFs</a></li><li><a href="#changes">Changes</a></li></ul></details>
+      <div class="prose">
+<p>What is in a ZIP archive that ResearchBase writes, so that another program or a person can use it without ResearchBase.</p>
+<p>There are two ways to get one:</p>
+<ul>
+<li><strong>Export &gt; Portable archive (ZIP)</strong>, for the selected papers. Your notes and reading progress go in only when you tick &quot;Include my private notes and reading progress&quot;.</li>
+<li><strong>Settings &gt; Backup and restore &gt; Export everything</strong>, for the whole personal library, with your notes. The PDFs can be left out.</li>
+</ul>
+<p>An archive is not encrypted, and it is not a backup: ResearchBase restores a library only from its backups (<a href="backups.html">BACKUP_AND_RECOVERY.md</a>). It can import the references again, from any of the files named <code>references.*</code> except the Markdown list, or from <code>researchbase-works.json</code>.</p>
+<h2 id="the-files"><a class="anchor" href="#the-files" aria-hidden="true" tabindex="-1">#</a>The files</h2>
+<p>All text is UTF-8. The archive&#39;s entries are stored without compression.</p>
+<div class="table"><table><thead><tr><th scope="col">File</th><th scope="col">Content</th></tr></thead><tbody><tr><td><code>README.txt</code></td><td>What is in this archive, for a person</td></tr>
+<tr><td><code>manifest.json</code></td><td>Which folder and which files belong to which paper</td></tr>
+<tr><td><code>references.bib</code>, <code>.ris</code>, <code>.csl.json</code>, <code>.csv</code>, <code>.md</code></td><td>The papers as BibLaTeX, RIS, CSL-JSON, spreadsheet and Markdown list</td></tr>
+<tr><td><code>researchbase-works.json</code></td><td>The papers with every bibliographic detail ResearchBase keeps</td></tr>
+<tr><td><code>papers/&lt;paper&gt;/&lt;file&gt;</code></td><td>The PDFs, as they were imported, byte for byte</td></tr>
+<tr><td><code>papers/&lt;paper&gt;/notes.md</code></td><td>With notes: what you wrote about the paper</td></tr>
+<tr><td><code>projects.md</code></td><td>With notes, whole library: projects, folders and the papers in them</td></tr>
+<tr><td><code>wiki/&lt;title&gt;.md</code></td><td>With notes, whole library: your pages</td></tr>
+<tr><td><code>ideas/&lt;title&gt;.md</code></td><td>With notes, whole library: your research ideas</td></tr>
+<tr><td><code>tables/&lt;title&gt;.md</code></td><td>With notes, whole library: your comparison tables</td></tr>
+<tr><td><code>open-problems.md</code></td><td>With notes, whole library: open problems</td></tr>
+<tr><td><code>notes-on-papers-of-groups.md</code></td><td>With notes, whole library: your own words about papers shared in your groups</td></tr>
+<tr><td><code>researchbase-records.json</code></td><td>With notes: every record of the above, for programs</td></tr></tbody></table></div>
+<p>A file of which there is nothing to say is not written. <code>&lt;paper&gt;</code> is the citation key, or the first author and the year, or the title.</p>
+<p>Names are made safe for Windows, macOS and Linux: characters that a system refuses become <code>_</code>, a part of a path has at most 100 characters, and a name that is taken gets a number, as in <code>notes (2).md</code>. The exact title of a page or an idea is in <code>researchbase-records.json</code>.</p>
+<h2 id="manifestjson"><a class="anchor" href="#manifestjson" aria-hidden="true" tabindex="-1">#</a>manifest.json</h2>
+<pre><code class="language-json">{
+  &quot;format&quot;: &quot;researchbase-portable-archive&quot;,
+  &quot;version&quot;: 1,
+  &quot;createdAt&quot;: &quot;2026-12-19T10:00:00.000Z&quot;,
+  &quot;papers&quot;: [
+    {
+      &quot;id&quot;: &quot;…&quot;, &quot;title&quot;: &quot;…&quot;, &quot;citationKey&quot;: &quot;… or null&quot;,
+      &quot;folder&quot;: &quot;papers/muller2024&quot;,
+      &quot;files&quot;: [{ &quot;versionId&quot;: &quot;…&quot;, &quot;path&quot;: &quot;papers/muller2024/paper.pdf&quot;, &quot;size&quot;: 123, &quot;sha256&quot;: &quot;…&quot; }],
+      &quot;fileNotIncluded&quot;: false
+    }
+  ]
+}
+</code></pre>
+<p><code>id</code> is the paper&#39;s identifier. <code>researchbase-records.json</code> uses it as <code>workId</code>. <code>fileNotIncluded</code> is true when the paper has no file in the archive, because this computer held none, because a file could not be read, or because the PDFs were left out.</p>
+<h2 id="notesmd"><a class="anchor" href="#notesmd" aria-hidden="true" tabindex="-1">#</a>notes.md</h2>
+<p>Markdown, in this order, each part only if there is something in it: the paper&#39;s title, authors and year; the reading status; the reading history, a line for each event with its day; your reading notes (the five Cs, what you considered, your plan, the rebuild from memory); your annotations in the order of the pages, each with its kind, its page and the marked words as a quotation, followed by your text and replies; what you collected from the paper; under &quot;Compared with other papers&quot;, for each comparison the relation, a passage of both papers with its page, why, and your remark; your notes with their dates. Where a passage was not found in a text of its paper, &quot;not found&quot; stands in place of the page: it is then what somebody typed, not a checked quotation.</p>
+<p>Your own text is written as you typed it. ResearchBase does not change Markdown characters in it. In quotations of a document, <code>\</code> stands before a picture or tag, so that a program that opens the file shows the words and loads nothing.</p>
+<h2 id="pages"><a class="anchor" href="#pages" aria-hidden="true" tabindex="-1">#</a>Pages</h2>
+<p>A page&#39;s file is plain Markdown that other programs read. A link to a page of the export is a relative link to its file. A link to a paper shows the paper&#39;s title, with its DOI where there is one, and the page it names. A part of a paper&#39;s page becomes its caption with paper and page; the picture is not in the file. A link to a page that is not in the export stays as its text. Formulas stay as they were written, between <code>$</code> or <code>$$</code>.</p>
+<p>The page as it was written, with links by title (<code>[[Title]]</code>) and by paper (<code>[[paper:…]]</code>), is in <code>researchbase-records.json</code>.</p>
+<h2 id="researchbase-recordsjson"><a class="anchor" href="#researchbase-recordsjson" aria-hidden="true" tabindex="-1">#</a>researchbase-records.json</h2>
+<pre><code class="language-json">{ &quot;format&quot;: &quot;researchbase-written&quot;, &quot;version&quot;: 1, &quot;createdAt&quot;: &quot;…&quot;, &quot;projects&quot;: [], &quot;collections&quot;: [], … }
+</code></pre>
+<p>Identifiers are strings without meaning outside this file and the manifest. Dates are ISO 8601 in UTC.</p>
+<div class="table"><table><thead><tr><th scope="col">List</th><th scope="col">One entry</th></tr></thead><tbody><tr><td><code>projects</code></td><td><code>id</code>, <code>name</code>, <code>description</code>, <code>goal</code>, <code>createdAt</code>, and settings of the project</td></tr>
+<tr><td><code>collections</code></td><td>A folder: <code>id</code>, <code>projectId</code>, <code>parentId</code> (null at the top), <code>name</code></td></tr>
+<tr><td><code>memberships</code></td><td>A paper in a project: <code>workId</code>, <code>projectId</code>, <code>collectionId</code> (null: in no folder), <code>addedAt</code></td></tr>
+<tr><td><code>tags</code></td><td><code>id</code>, <code>name</code></td></tr>
+<tr><td><code>savedSearches</code></td><td><code>id</code>, <code>name</code>, <code>filter</code>, <code>createdAt</code></td></tr>
+<tr><td><code>versions</code></td><td>A file of a paper: <code>id</code>, <code>workId</code>, <code>label</code>, <code>kind</code> (<code>pdf</code> or <code>supplement</code>), <code>fileName</code>, <code>fileHash</code> (SHA-256), <code>pages</code></td></tr>
+<tr><td><code>annotations</code></td><td><code>id</code>, <code>workId</code>, <code>anchor</code>, <code>category</code>, <code>body</code>, <code>createdAt</code>, <code>replies</code>, and <code>confirmedAnchors</code>: places confirmed in other versions, by version</td></tr>
+<tr><td><code>notes</code></td><td><code>id</code>, <code>workId</code>, <code>body</code>, <code>createdAt</code>, <code>origin</code> (<code>user</code>, or <code>zotero</code> with the item&#39;s key)</td></tr>
+<tr><td><code>readers</code></td><td>Reading state: <code>workId</code>, <code>status</code>, <code>mode</code>, <code>lastPiece</code>, <code>pieces</code>, <code>pass1</code>, <code>pass3</code>, <code>updatedAt</code>, and <code>history</code>: when it was read, each entry with <code>at</code>, <code>did</code> (<code>read</code>, <code>mode</code> or <code>status</code>) and <code>to</code>. The times are in UTC; <code>notes.md</code> names the days as they were on your computer</td></tr>
+<tr><td><code>nuggets</code></td><td>Collected from a paper: <code>id</code>, <code>workId</code>, <code>kind</code> (<code>claim</code>, <code>method</code> or <code>idea</code>), <code>text</code>, <code>quote</code>, and, where it was kept from a passage, <code>versionId</code> and <code>at</code> (<code>page</code>, <code>start</code>, <code>end</code>, counted as in an anchor). <code>model</code> names the model whose words it still has</td></tr>
+<tr><td><code>nuggetLinks</code></td><td>What a nugget, or a paper as a whole, has to do with a project or another paper: <code>id</code>, <code>workId</code>, <code>nuggetId</code> (null: two papers compared as a whole), <code>target</code> (<code>kind</code>: <code>project</code> or <code>work</code>, and <code>id</code>), <code>relation</code> (<code>fits</code>, <code>changes</code>, <code>agrees</code>, <code>extends</code> or <code>contradicts</code>), <code>text</code> (why), <code>saidOf</code> (the relation <code>text</code> was written for, only where it was changed since), <code>here</code> (only of a comparison: the passage of this paper, <code>text</code>, and <code>at</code> with <code>versionId</code>, <code>page</code>, <code>start</code> and <code>end</code> where it was found), <code>there</code> (the passage of the other side; a nugget holds that of its own), <code>thereAt</code> (where <code>there</code> was found, as <code>at</code>; without it, it was not found in a text of the other paper), <code>remark</code> (your own words)</td></tr>
+<tr><td><code>problems</code></td><td><code>id</code>, <code>title</code>, <code>whyItMatters</code>, <code>status</code>, <code>workId</code>, <code>nuggetId</code>, <code>projectId</code></td></tr>
+<tr><td><code>ideas</code></td><td><code>id</code>, <code>title</code>, <code>status</code>, <code>fields</code> (by name), <code>linkedWorkIds</code>, <code>nuggetIds</code>, <code>updatedAt</code>; <code>noveltyVerified</code> and <code>noveltyCheckedAt</code>: whether and when you said that you compared it with a literature search; <code>taken</code>: which of its words came from a model&#39;s answer or a problem, and the papers they are about</td></tr>
+<tr><td><code>tables</code></td><td><code>id</code>, <code>title</code>, <code>projectId</code>, <code>workIds</code>, <code>columns</code> (<code>id</code>, <code>label</code>), <code>cells</code>: by paper and column, each with <code>text</code> and <code>nuggetIds</code>, <code>createdAt</code>, <code>updatedAt</code></td></tr>
+<tr><td><code>mergedPapers</code></td><td>Papers that were merged into another: <code>from</code> and <code>to</code>. A page can still name the first</td></tr>
+<tr><td><code>pages</code></td><td><code>id</code>, <code>title</code>, <code>body</code>, <code>tags</code>, <code>parentId</code>, <code>updatedAt</code>, <code>history</code> (earlier texts)</td></tr>
+<tr><td><code>groupPapers</code></td><td><code>group</code> (its name), <code>citation</code> (<code>title</code>, <code>authors</code>, <code>year</code>, <code>doi</code>), <code>notes</code>: your own words, each with where you wrote it</td></tr></tbody></table></div>
+<p>An annotation&#39;s <code>anchor</code> gives its place: <code>versionId</code>, <code>page</code> (from 1) and either <code>quote</code> with <code>prefix</code>, <code>suffix</code>, <code>start</code> and <code>end</code>, or <code>rect</code>, a rectangle whose sides are fractions of the page or figure. <code>start</code> and <code>end</code> count UTF-16 units in the page&#39;s text as ResearchBase read it; another program finds the place more surely by <code>quote</code>, <code>prefix</code> and <code>suffix</code>.</p>
+<p>Entries can have more fields than this table names. Programs should ignore those they do not know.</p>
+<h2 id="what-is-not-in-it"><a class="anchor" href="#what-is-not-in-it" aria-hidden="true" tabindex="-1">#</a>What is not in it</h2>
+<ul>
+<li>Papers in Trash, earlier states of records other than pages, settings, and the search index. A backup has them.</li>
+<li>The recent activity, and which Zotero entry a paper came from. A backup has them.</li>
+<li>Anything of a group: its papers, files, discussions and members. Of papers you read there, only your own words and the paper&#39;s citation are written. The marked passages belong to the group.</li>
+<li>What an AI model wrote. An answer you saved as a note, or took into your reading notes, is yours and is there. A backup has all answers.</li>
+<li>Sign-ins and keys.</li>
+</ul>
+<h2 id="libraries-with-more-than-2000-mb-of-pdfs"><a class="anchor" href="#libraries-with-more-than-2000-mb-of-pdfs" aria-hidden="true" tabindex="-1">#</a>Libraries with more than 2,000 MB of PDFs</h2>
+<p>&quot;Export everything&quot; then writes several archives, one after the other:</p>
+<div class="table"><table><thead><tr><th scope="col">File</th><th scope="col">What it holds</th></tr></thead><tbody><tr><td><code>researchbase-library.zip</code></td><td>Everything described above except the PDFs. Its manifest marks every paper with <code>fileNotIncluded</code></td></tr>
+<tr><td><code>researchbase-library-pdfs-1-of-3.zip</code> and so on</td><td>The PDFs of some papers, with the details of these papers and a manifest that names each file and its digest</td></tr></tbody></table></div>
+<p><code>papers/&lt;paper&gt;/</code> has the same name in all of them, and <code>id</code> in each manifest is the same paper. The files at the top, such as <code>manifest.json</code>, are different in each archive, so unpack each into a folder of its own. A paper with several versions can have them in two archives.</p>
+<h2 id="changes"><a class="anchor" href="#changes" aria-hidden="true" tabindex="-1">#</a>Changes</h2>
+<p>A change that breaks a reader of these files gets a new <code>version</code> in the file it concerns. New files and fields can come without one. This holds from the first release on. Before it, <code>nuggetId</code> in <code>nuggetLinks</code> became nullable without a new number, because no version had been released.</p>
+
+      </div>
+      
+      <p class="source small muted">This page is made from <a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/PORTABLE_FORMAT.md">docs/PORTABLE_FORMAT.md</a> on GitHub.</p>
+      <nav class="pager" aria-label="Previous and next">
+        <a class="prev" href="development.html"><span class="muted small">Previous</span>Building and testing</a>
+        <a class="next" href="dependencies.html"><span class="muted small">Next</span>Dependencies</a>
+      </nav>
+    </article>
+  </div>
+</main>
+<footer class="foot">
+  <div class="wrap cols">
+    <div><p class="brand"><img src="../favicon.svg?v=3bd31f27ac" width="22" height="22" alt=""> ResearchBase</p><p class="muted">A research library for your own computer, and a shared workspace for research groups. Free and open source under the <a href="https://github.com/Gursimran15/ResearchBase/blob/main/LICENSE">Apache License 2.0</a>.</p></div>
+    <div><h2>Product</h2><ul><li><a href="../index.html#download">Download</a></li><li><a href="../tutorials.html">Tutorials</a></li><li><a href="../docs/changelog.html">Release notes</a></li><li><a href="../docs/release-status.html">What was tested</a></li></ul></div>
+    <div><h2>Documentation</h2><ul><li><a href="../docs/quickstart.html">Quick start</a></li><li><a href="../docs/install.html">Install and update</a></li><li><a href="../docs/guide.html">User guide</a></li><li><a href="../docs/shared-folder-groups.html">Research groups</a></li></ul></div>
+    <div><h2>Project</h2><ul><li><a href="https://github.com/Gursimran15/ResearchBase">Source on GitHub</a></li><li><a href="https://github.com/Gursimran15/ResearchBase/issues/new">Report a problem</a></li><li><a href="../docs/security.html">Security</a></li><li><a href="../docs/privacy.html">Privacy</a></li></ul></div>
+  </div>
+  <div class="wrap fine"><p>Version 1.0.0-rc.7. This site sets no cookies and has no analytics; GitHub serves it, under <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</a>. Inspired by <a href="https://github.com/HongyuHe/Paperbraid">Paperbraid</a> and <a href="https://scholaris.study/">Scholaris</a>; no code or assets are copied from either.</p></div>
+</footer>
+</body>
+</html>

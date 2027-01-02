@@ -59,7 +59,7 @@ This puts the group server on Cloudflare Workers, with its records in D1 and its
    - **macOS:** in Finder, right-click the folder, then *New Terminal at Folder* under *Services*.
    - **Linux:** in your file manager, right-click the folder › *Open in Terminal*.
 
-   Or paste the two lines ResearchBase shows into PowerShell or your terminal. They are made for the system ResearchBase runs on (ADR 0056 §7).
+   Or paste the two lines ResearchBase shows into PowerShell or your terminal. They are made for the system ResearchBase runs on.
 6. Type:
 
    ```powershell
@@ -155,7 +155,7 @@ S=/Applications/ResearchBase.app/Contents/Resources/server/server.mjs   # macOS
 S=/opt/ResearchBase/resources/server/server.mjs                         # Linux, installed from the .deb
 ```
 
-With the AppImage, unpack it first with `./ResearchBase-*.AppImage --appimage-extract`; the file is then `squashfs-root/resources/server/server.mjs`. These macOS and Linux lines follow where each package puts the server's files (ADR 0056); nobody has run them yet.
+With the AppImage, unpack it first with `./ResearchBase-*.AppImage --appimage-extract`; the file is then `squashfs-root/resources/server/server.mjs`. These macOS and Linux lines follow where each package puts the server's files; nobody has run them yet.
 
 1. Find the group's identifier:
 

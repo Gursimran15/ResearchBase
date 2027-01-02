@@ -9,7 +9,7 @@ A release candidate: a version to try, not yet a final release. The packages are
 ### Updates from the application
 
 - **Check for updates:** *Settings › Updates*, and *Help › Check for updates*, find a newer release on GitHub, show its notes, download it and install it. Choose *Stable* or *Prerelease*. Automatic checks, at most once a day, are off until you turn them on, and each new version is announced once.
-- **Only a signed release is installed:** its list of files is signed with the project's key, which this version carries, and the file's size and SHA-256 are checked against it twice. A backup of your library is made first.
+- **Only a signed release is installed:** its list of files is signed with the project's key, which this version carries with a second key kept offline, and the file's size and SHA-256 are checked against it twice. A backup of your library is made first.
 - **How each package is updated:** on Windows the installer replaces the old version, ResearchBase starts again, and the next start says whether it worked. An AppImage is replaced in place, with the old one kept beside it as `.previous`. The `.deb` is installed through your system's password prompt, by a helper that checks the file again as the administrator. On macOS, and for the Windows zip, ResearchBase checks the file and then guides you through installing it.
 - **If the new version cannot bring your library up to date,** it puts every database back as it was and says so, or, if it cannot, names each copy to put back and finishes the work at the next start. A library you put back by hand is never overwritten.
 - **Versions before rc.7 do not check for updates:** upgrade to rc.7 once by hand ([INSTALL.md](https://github.com/Gursimran15/ResearchBase/blob/main/docs/INSTALL.md#upgrade)). rc.7 opens rc.6's library and groups as they are.
@@ -17,6 +17,7 @@ A release candidate: a version to try, not yet a final release. The packages are
 ### Linux
 
 - **The `.deb` is the package we recommend on Linux.** It puts *ResearchBase* in the applications menu under *Science*, with its icon in every size and a window the menu recognises, and a `researchbase` command. It starts as yourself, with no `sudo`, `chmod`, `gtk-launch` or `--no-sandbox`, and keeps Chromium's sandbox on, also where the system refuses user namespaces. It installs over an earlier version without removing it first, and keeps your library and groups: the release's checks install it over rc.6 before the release is made.
+- **rc.6's `.deb` is corrected by this version.** The `.deb` of 1.0.0-rc.6 installed its program folder so that only the administrator could open it: on Ubuntu, `researchbase` said *command not found* to everyone else. This version's package is checked for that when it is built, opens the folder when it is installed over rc.6, and names the graphics and sound libraries Electron needs, which a minimal system may lack.
 - **The AppImage never turns its sandbox off in silence.** Where the system does not let an AppImage use Chromium's sandbox (Ubuntu 24.04 and later by default), ResearchBase says so before anything starts, explains why, recommends the `.deb`, with a button that opens its download page; it starts without the sandbox only if you choose so, and asks again at each such start. If you start it with `--no-sandbox` yourself where the sandbox works, it offers to restart with the sandbox.
 - **The AppImage in the menu:** it offers at the first start to add itself to the applications menu, and *File › Add to / Remove from the applications menu* does it later. The entry follows the file when it moves.
 
@@ -28,7 +29,23 @@ A release candidate: a version to try, not yet a final release. The packages are
 ### Videos
 
 - **Two new tutorials:** *Keeping ResearchBase up to date* (checking, the notes, the download, what is checked and the backup, channels, automatic checks, the one upgrade by hand from earlier versions; a small server on the computer stands in for GitHub) and *Sharing PDFs for internal reading* (turning it on for a project, sharing several PDFs at once with one confirmation and its report, and reading such a PDF as a member).
-- The other videos were recorded again from this version; *Every setting, section by section* now shows *Updates* too. The walkthrough joins all twenty-three.
+- The videos are recorded again from this version with a new narrator voice (Chatterbox, on the recording computer), written to be spoken, each line checked against its script; *Every setting, section by section* now shows *Updates* too. A short introduction joins them, and the walkthrough joins all twenty-three tutorials.
+
+### The website and the guides
+
+- **The website is made from the guides:** the same Markdown files GitHub shows, with search, navigation by topic and each guide's videos. [What this release was tested on](https://github.com/Gursimran15/ResearchBase/blob/v1.0.0-rc.7/docs/RELEASE_STATUS.md) gathers what was tested and every known limitation.
+
+### Known limitations
+
+This version's full list, as it stood at its release, is in [What this release was tested on](https://github.com/Gursimran15/ResearchBase/blob/v1.0.0-rc.7/docs/RELEASE_STATUS.md#known-limitations). The most important:
+
+- **Not code-signed:** Windows and macOS warn before the first start. Compare the checksum with `SHA256SUMS.txt` first.
+- **Not tried by hand yet:** nobody has installed this version by hand, and no version on a Mac. The previous version was tried by hand on Windows and on Ubuntu 20.04.
+- **The updater has not yet installed a real release:** its first real use is the update to a later version. It is tried automatically with a build made for the purpose.
+- **The AppImage where user namespaces are refused** (Ubuntu 24.04 and later by default) cannot use Chromium's sandbox: it asks before starting without it, each time. The `.deb` keeps the sandbox.
+- **A Mac may ask about the keychain after an update;** choose *Allow* for a ResearchBase whose checksum you compared. This is inferred from the release's trial update, not seen.
+- **Outside services were tried with stand-ins:** the scholarly services, Zotero, AI models and applications, OneDrive, SharePoint, Cloudflare and sign-in providers. A group in Google Drive was tried by hand with the previous version.
+- **Not in this version:** recognising text in scanned PDFs (OCR).
 
 ## 1.0.0-rc.6
 

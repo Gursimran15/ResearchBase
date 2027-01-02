@@ -1,0 +1,261 @@
+WEBVTT
+
+1
+00:00:00.830 --> 00:00:05.075
+Groups are here, beside the
+storage of your personal library.
+
+2
+00:00:05.075 --> 00:00:07.997
+Your own library is never sent to a group.
+
+3
+00:00:08.431 --> 00:00:15.238
+Join with an invitation: paste the link
+or the text a group’s owner sent you.
+
+4
+00:00:15.669 --> 00:00:19.778
+Add a group you belong to: one
+you joined on another computer.
+
+5
+00:00:20.194 --> 00:00:24.302
+Create a group on a server:
+ResearchBase leads you through it.
+
+6
+00:00:24.302 --> 00:00:27.681
+Nothing is created or paid
+for without your action.
+
+7
+00:00:28.114 --> 00:00:31.858
+A group shares its papers
+through a server of its own.
+
+8
+00:00:31.858 --> 00:00:36.989
+This video is for the one person who
+sets it up. Everyone else only joins.
+
+9
+00:00:38.545 --> 00:00:43.622
+Without a server yet, choose No, I want
+to run one. The wizard prepares it.
+
+10
+00:00:44.038 --> 00:00:48.462
+Cloudflare is recommended: it
+runs the server on the internet,
+
+11
+00:00:48.462 --> 00:00:54.385
+for a small group usually without cost. A
+computer of the group can run it instead.
+
+12
+00:00:58.819 --> 00:01:03.555
+ResearchBase writes a folder with
+the server, its keys and one script,
+
+13
+00:01:03.555 --> 00:01:05.382
+and sends nothing anywhere.
+
+14
+00:01:05.789 --> 00:01:09.356
+At Cloudflare you would
+now make an account,
+
+15
+00:01:09.356 --> 00:01:15.842
+run the script once with node deploy dot
+m j s, and paste the address it prints.
+
+16
+00:01:15.842 --> 00:01:19.976
+Cloudflare’s own pages are
+not shown in this video.
+
+17
+00:01:20.769 --> 00:01:26.370
+For this video, the same server
+runs on this computer instead,
+
+18
+00:01:26.370 --> 00:01:33.055
+at an address starting with 127.0.0.1,
+which only this computer can reach.
+
+19
+00:01:41.304 --> 00:01:46.314
+The group exists, with you as its owner.
+The wizard lists what comes next.
+
+20
+00:01:47.472 --> 00:01:52.401
+Most important: make a second owner
+as soon as one member is approved.
+
+21
+00:01:52.401 --> 00:01:56.555
+Your key is on this computer
+only; if the computer is lost,
+
+22
+00:01:56.555 --> 00:01:59.301
+a second owner keeps the group running.
+
+23
+00:02:00.426 --> 00:02:06.399
+And keep the server’s key and operator
+token from the folder somewhere safe,
+
+24
+00:02:06.399 --> 00:02:08.364
+apart from this computer.
+
+25
+00:02:12.957 --> 00:02:16.114
+An invitation is a link, shown only now.
+
+26
+00:02:16.114 --> 00:02:20.298
+Copy it and send it to the
+person, by e-mail or chat.
+
+27
+00:02:20.298 --> 00:02:22.824
+It can be used once and expires.
+
+28
+00:02:24.810 --> 00:02:30.902
+This is Robin Example’s computer.
+They choose Join with an invitation,
+
+29
+00:02:30.902 --> 00:02:32.556
+and paste the link.
+
+30
+00:02:35.169 --> 00:02:40.654
+No account anywhere else is needed. They
+give the name the group will see, and join.
+
+31
+00:02:45.845 --> 00:02:50.258
+They now wait for approval, and
+their screen shows a check code.
+
+32
+00:02:50.258 --> 00:02:53.500
+They read it out to you,
+by phone or in person,
+
+33
+00:02:53.500 --> 00:02:56.120
+never by the same message as the link.
+
+34
+00:02:59.438 --> 00:03:02.729
+In Members, the new person
+waits. Choose Approve,
+
+35
+00:03:02.729 --> 00:03:05.079
+and type the code they read to you.
+
+36
+00:03:09.519 --> 00:03:12.000
+A code that does not match is refused.
+
+37
+00:03:12.000 --> 00:03:16.048
+That protects the group from
+someone who got hold of the link.
+
+38
+00:03:20.319 --> 00:03:23.554
+With the right code, Robin
+Example is a member.
+
+39
+00:03:23.554 --> 00:03:26.721
+Their computer learns it
+at its next exchange.
+
+40
+00:03:30.538 --> 00:03:31.541
+Joined.
+
+41
+00:03:32.270 --> 00:03:36.361
+Each member has a role. A
+researcher shares and reads;
+
+42
+00:03:36.361 --> 00:03:41.133
+an admin also invites and approves;
+an owner can do everything,
+
+43
+00:03:41.133 --> 00:03:43.709
+also make another member an owner.
+
+44
+00:03:47.806 --> 00:03:50.196
+Papers are shared through projects.
+
+45
+00:03:50.196 --> 00:03:53.404
+A new project is seen by
+everyone in the group;
+
+46
+00:03:53.404 --> 00:03:57.569
+Who sees it can narrow that to
+some members, or to its owner.
+
+47
+00:03:58.002 --> 00:04:01.297
+Files are not shared until you allow them.
+
+48
+00:04:01.297 --> 00:04:05.927
+Here, any member who sees the
+project may share PDFs in it;
+
+49
+00:04:05.927 --> 00:04:09.928
+each person still confirms
+they may pass a file on.
+
+50
+00:04:10.354 --> 00:04:15.617
+When someone leaves the group, or
+loses their computer, remove them.
+
+51
+00:04:15.617 --> 00:04:19.023
+Their computer stops
+receiving anything new,
+
+52
+00:04:19.023 --> 00:04:23.822
+and removes the group’s papers
+and files at its next exchange.
+
+53
+00:04:23.822 --> 00:04:26.221
+Their own library stays theirs.
+
+54
+00:04:31.281 --> 00:04:34.687
+On their computer the group
+now says Access ended.
+
+55
+00:04:34.687 --> 00:04:38.162
+With a new computer, they
+are simply invited again.

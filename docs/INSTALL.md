@@ -1,14 +1,14 @@
-# Install ResearchBase
+# Install and update
 
 Download from the release page, <https://github.com/Gursimran15/ResearchBase/releases>: the file for your system and `SHA256SUMS.txt`. Version 1.0.0-rc.7 is a **release candidate**: try it with papers you also keep elsewhere. No account is needed, at GitHub or anywhere else, to download, install or use it.
 
 **The packages are not code-signed.** A code signature costs money each year, and ResearchBase has none yet. So each system warns before the first start, as described below. Compare the file's SHA-256 with `SHA256SUMS.txt` before you go past that warning; that is how you know the file is the one GitHub built. (From 1.0.0-rc.7 the release's list of files is also signed for the updater, see [Upgrade](#upgrade); that does not stop these warnings.)
 
-Each package is built by GitHub from the public repository. On each system, a chosen set of window tests runs against that build before the release is made, and each download is then checked to unpack to exactly the files tested. The author has run the Windows installer by hand for 1.0.0-rc.6. Nobody has installed the macOS packages on a Mac by hand. The author reported that rc.6, on an Ubuntu 20.04 computer, did not start normally without `sudo`, `chmod`, `gtk-launch` or turning Chromium's sandbox off; this version was made to remove that and has not been tried on a Linux desktop by hand. Upgrading and uninstalling were not tried by hand.
+Each package is built by GitHub from the public repository. On each system, a chosen set of window tests runs against that build before the release is made, and each download is then checked to unpack to exactly the files tested. The author has run the Windows installer by hand for 1.0.0-rc.6. Nobody has installed the macOS packages on a Mac by hand. The author reported that rc.6, on an Ubuntu 20.04 computer, did not start normally without `sudo`, `chmod`, `gtk-launch` or turning Chromium's sandbox off; this version was made to remove that and has not been tried on a Linux desktop by hand. Upgrading and uninstalling were not tried by hand. What was tested, system by system: [RELEASE_STATUS.md](RELEASE_STATUS.md).
 
 ## Windows
 
-**With the installer:** `ResearchBase-<version>-windows-x64-setup.exe`. The author ran it by hand for 1.0.0-rc.6, not for 1.0.0-rc.7; what GitHub's tests show for 1.0.0-rc.7 is in the README's [What was tested](https://github.com/Gursimran15/ResearchBase#what-was-tested). The steps below were written from its settings and its contents, which were checked against the tested files; upgrading and uninstalling have not been tried by hand.
+**With the installer:** `ResearchBase-<version>-windows-x64-setup.exe`. Not yet run by hand for 1.0.0-rc.7 (see above); the steps below were written from the installer's settings and contents, which were checked against the tested files.
 
 1. Start it. Windows may say that the publisher is unknown. Compare the file's SHA-256 with `SHA256SUMS.txt` first, then choose *More info › Run anyway*:
 
@@ -24,11 +24,11 @@ Each package is built by GitHub from the public repository. On each system, a ch
 
 Both bring the group server's files in `resources\server` (`server.mjs`, `trial.mjs`, `worker.mjs`, the wizard's `cloudflare` folder and their licences), for running a group server: [CLOUDFLARE_SETUP.md](CLOUDFLARE_SETUP.md), [SELF_HOSTING.md](SELF_HOSTING.md).
 
-At the first start choose to use ResearchBase on this computer. It needs no account, no network and no AI. *Look at an example* on Home adds a small invented project, and one button removes it again.
+At the first start choose *Continue locally*. It needs no account, no network and no AI. *Look at an example* on Home adds a small invented project, and one button removes it again.
 
 ## Linux
 
-Built on GitHub's Ubuntu machines; each package unpacks to exactly the files the tests ran on. Earlier versions were also checked on Ubuntu 22.04 in WSL 2, with the whole window suite, while the test tool switched Chromium's sandbox off; since 2026-12-28 the Linux tests run with the sandbox on. This version was not tried on a Linux desktop by hand; the author's report of rc.6 on Ubuntu 20.04 is what it was made to correct. What the release's checks with `apt` show is below and in the README's [What was tested](https://github.com/Gursimran15/ResearchBase#what-was-tested).
+Built on GitHub's Ubuntu machines; each package unpacks to exactly the files the tests ran on, and since 2026-12-28 the Linux tests run with Chromium's sandbox on (earlier versions were also checked on Ubuntu 22.04 in WSL 2, with the sandbox off). Not yet tried on a Linux desktop by hand (see above).
 
 First compare the file's SHA-256 with `SHA256SUMS.txt`:
 
@@ -44,7 +44,7 @@ sudo apt install ./ResearchBase-1.0.0-rc.7-linux-amd64.deb
 
 This is built to put the application in `/opt/ResearchBase`, a `researchbase` command on the path, and *ResearchBase* in the applications menu (under *Science*) with its icon. You start it from the menu or with `researchbase` in a terminal, as yourself: no `sudo`, no `chmod`, no `gtk-launch` and no `--no-sandbox`. The package sets up Chromium's sandbox, with the helper it needs where ordinary programs may not use user namespaces, and on Ubuntu 24.04 and later the AppArmor profile. It installs over an earlier version without removing it first, and keeps your library. `sudo apt remove researchbase` removes it again and leaves your library. **This is the package we recommend on Ubuntu:** it keeps the sandbox on, and it updates itself through your system's password prompt.
 
-What of this is shown, and where, is in the README's [What was tested](https://github.com/Gursimran15/ResearchBase#what-was-tested): the release's automatic checks install the package with `apt` and start it as an ordinary user in Ubuntu 20.04, 22.04 and 24.04 containers and on GitHub's Ubuntu 22.04 and 24.04 machines, with no desktop; the menu is checked through its files, and the password prompt is never answered by a test.
+What of this is shown ([RELEASE_STATUS.md](RELEASE_STATUS.md)): the release's automatic checks install the package with `apt` and start it as an ordinary user in Ubuntu 20.04, 22.04 and 24.04 containers and on GitHub's Ubuntu 22.04 and 24.04 machines, with no desktop; the menu is checked through its files, and the password prompt is never answered by a test.
 
 **Any other distribution, without installing:** `ResearchBase-<version>-linux-x86_64.AppImage`
 
@@ -53,7 +53,7 @@ chmod +x ResearchBase-1.0.0-rc.7-linux-x86_64.AppImage
 ./ResearchBase-1.0.0-rc.7-linux-x86_64.AppImage
 ```
 
-An AppImage needs FUSE 2 (`libfuse2`, on Ubuntu 24.04 `libfuse2t64`); without it, start it with `--appimage-extract-and-run`. A browser saves it without permission to run, hence the `chmod` once; a new version that ResearchBase downloads itself keeps it. At its first start it offers to add itself to your applications menu with its icon; *File › Add to the applications menu* or *Remove from the applications menu* does it at any time. If you move the file, start it once from its new place and the menu follows.
+An AppImage needs FUSE 2 (`libfuse2`, on Ubuntu 24.04 `libfuse2t64`); without it, start it with `--appimage-extract-and-run`. It also uses the system's own graphics and sound libraries, which every desktop has; on a minimal system without a desktop it ends at once, naming the missing library (for example `libgbm.so.1`), and the `.deb` brings them. A browser saves it without permission to run, hence the `chmod` once; a new version that ResearchBase downloads itself keeps it. At its first start it offers to add itself to your applications menu with its icon; *File › Add to the applications menu* or *Remove from the applications menu* does it at any time. If you move the file, start it once from its new place and the menu follows.
 
 **The AppImage and Chromium's sandbox.** The sandbox needs either user namespaces for ordinary programs or a helper that belongs to the administrator. An AppImage cannot bring that helper. So where the system refuses user namespaces, as Ubuntu 24.04 and later do by default, an AppImage cannot use the sandbox. ResearchBase then does not start silently without it. It says why and recommends the `.deb`, with a button that opens the download page. You may also choose to start without the sandbox this time; it asks again at every start. On Ubuntu 20.04 and 22.04 the AppImage normally keeps the sandbox on.
 
@@ -61,7 +61,7 @@ An AppImage needs FUSE 2 (`libfuse2`, on Ubuntu 24.04 `libfuse2t64`); without it
 
 ## macOS
 
-`ResearchBase-<version>-mac-arm64.dmg` is for Apple silicon (M1 and later), `-mac-x64.dmg` for Intel; each is also a `.zip`. Each is built on its own kind of Mac at GitHub: Apple silicon on `macos-latest`, Intel on `macos-15-intel`, GitHub's last Intel image, which GitHub keeps until autumn 2027. **Not installed on a Mac by hand yet.**
+`ResearchBase-<version>-mac-arm64.dmg` is for Apple silicon (M1 and later), `-mac-x64.dmg` for Intel; each is also a `.zip`. Both need macOS 13 (Ventura) or later, as Electron, on which ResearchBase is built, does. Each is built on its own kind of Mac at GitHub: Apple silicon on `macos-latest`, Intel on `macos-15-intel`, GitHub's last Intel image, which GitHub keeps until autumn 2027. **Not installed on a Mac by hand yet.**
 
 1. Compare the SHA-256 with `SHA256SUMS.txt`: `shasum -a 256 ResearchBase-1.0.0-rc.7-mac-arm64.dmg`.
 2. Open the `.dmg` and drag ResearchBase to *Applications*.
@@ -97,7 +97,7 @@ What happens next depends on how ResearchBase was installed:
 
 - **Windows, with the installer:** ResearchBase closes, the installer replaces the old version without uninstalling it, and ResearchBase starts again. If the update did not take place, the next start says so. *Install* then uses the same checked file again.
 - **Windows, from the zip:** the new version is shown in its folder. Close ResearchBase and put the new folder in place of the old one.
-- **macOS:** the new version's disk image opens. Quit ResearchBase, drag ResearchBase into *Applications* and choose to replace it. If your Mac then asks whether ResearchBase may use its saved sign-ins, allow it.
+- **macOS:** the new version's disk image opens. Quit ResearchBase, drag ResearchBase into *Applications* and choose to replace it. Before its first window, macOS may ask whether the new ResearchBase may use the key the old one kept in the keychain. If it does, choose *Allow* or *Always Allow*, but only for a ResearchBase whose checksum you compared. Nobody has seen this question yet, on a Mac by hand or in the release's tests: it is what a test's log points to.
 - **Linux, the AppImage:** the new AppImage takes the old one's place under the same name, and the old one is kept beside it as `.previous`. If the folder cannot be written, ResearchBase says so, and the downloaded file stays in its data folder for you to move.
 - **Linux, the .deb:** your system asks for the administrator's password, then installs the new package over the old one, and ResearchBase starts again. If you cancel the password prompt, or another installation is running, ResearchBase says so and nothing is installed; choose *Install…* again later. It uses `pkexec`, which Ubuntu desktops have; without it, ResearchBase says so and you install the new `.deb` as below.
 
@@ -113,20 +113,29 @@ Versions before 1.0.0-rc.7 have no *Check for updates*. Install 1.0.0-rc.7 by ha
 
 You do not need to uninstall the older version first: the Windows installer replaces it, and the `.deb` is installed over it with `sudo apt install ./ResearchBase-….deb`.
 
-Your library stays where it is. The new version brings it up to date when it opens it. **An older version does not open it afterwards:** it stops at the start and asks for the newer one. Make a backup with the older version before you upgrade (*Settings › Backup and restore › Back up now*); a backup made by the newer one is too new for the older one. Before the change, the newer version also keeps a copy of the old database beside it, in `%LOCALAPPDATA%\ResearchBase\data\workspaces\<number>\backups\workspace-schema…db`.
+Your library stays where it is. The new version brings it up to date when it opens it. **An older version does not open it afterwards:** it stops at the start and asks for the newer one. Make a backup with the older version before you upgrade (*Settings › Backup and restore › Back up now*); a backup made by the newer one is too new for the older one. Before the change, the newer version also keeps a copy of the old database beside it: in your library's folder ([Where your library is](#where-your-library-is)), under `data/workspaces/<number>/backups/`, named `workspace-schema…db`.
 
-To go back: close ResearchBase; rename the folder `%LOCALAPPDATA%\ResearchBase` (for example to `ResearchBase newer`), so that nothing is lost; install the older version, which then starts with an empty library; and restore with it the backup you made before upgrading, from the renamed folder or wherever you kept it. While the newer version made no change to the library's structure, as from 1.0.0-rc.2 to 1.0.0-rc.3, the older version opens the library again without going through a backup: the packaged test build of rc.2 opened a library that packaged rc.3 had used, kept its papers and changes, and restored its own backup, and rc.3 then found its own settings, pages and choices as it had left them (2026-12-23). That was tried with the packaged test builds, **not yet with the installers**. Going back to rc.2 can forget the keys for OpenAlex and Semantic Scholar entered in rc.3, and the creator's code of a server prepared in rc.3 and not yet used to create its group: create the group, and note the keys, before going back.
+To go back: close ResearchBase; rename your library's folder ([Where your library is](#where-your-library-is)), for example to `ResearchBase newer`, so that nothing is lost; install the older version, which then starts with an empty library; and restore with it the backup you made before upgrading, from the renamed folder or wherever you kept it.
+
+Where the newer version did not change the library's structure, as from 1.0.0-rc.2 to 1.0.0-rc.3, the older version opens the library again without a backup. Going back was tried only with packaged test builds (rc.3 to rc.2, 2026-12-23), **not yet with the installers**. Going back to rc.2 can forget the keys for OpenAlex and Semantic Scholar entered in rc.3, and the creator's code of a server prepared in rc.3 and not yet used to create its group: create the group, and note the keys, before going back.
 
 ## Uninstall
 
-Close ResearchBase first. *Windows Settings › Apps › ResearchBase › Uninstall* then removes the application. Your library stays: it is in another folder, which the uninstaller refuses to remove. Nobody has tried this yet. Delete the folder above yourself if you no longer want it. The backups are inside it.
+Close ResearchBase first.
+
+- **Windows:** *Windows Settings › Apps › ResearchBase › Uninstall* removes the application. Your library stays: it is in another folder, which the uninstaller refuses to remove. Not tried by hand.
+- **macOS:** drag ResearchBase from *Applications* to the Trash. Not tried by hand.
+- **Linux, the `.deb`:** `sudo apt remove researchbase`. The release's automatic checks show that it removes the program, its command and its menu entry and keeps your library; not tried by hand.
+- **Linux, the AppImage:** *File › Remove from the applications menu* in ResearchBase, then delete the file. Not tried by hand.
+
+Your library is never removed with the application. Delete its folder ([Where your library is](#where-your-library-is)) yourself if you no longer want it. The backups are inside it.
 
 ## Make the installer
 
 You need Node.js 22.13 or later. On Windows:
 
 ```powershell
-npm install
+npm ci
 npm run electron:install -w @researchbase/desktop
 npm run build -w @researchbase/desktop
 npm run build:electron -w @researchbase/desktop
@@ -153,7 +162,7 @@ On Linux, set `RB_HOMEPAGE` to the address where ResearchBase is published, beca
 ## Run it without packaging
 
 ```powershell
-npm install
+npm ci
 npm run electron:install -w @researchbase/desktop
 npm run start -w @researchbase/desktop
 ```

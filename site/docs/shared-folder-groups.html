@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; media-src 'self' https://github.com/Gursimran15/ResearchBase/releases/download/ https://release-assets.githubusercontent.com https://objects.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>A group in a shared folder · ResearchBase documentation</title>
+<meta name="description" content="A group in ResearchBase can work through a folder that your storage provider already shares between the group's computers: Google Drive, OneDrive, SharePoint…">
+<link rel="icon" href="../favicon.ico?v=5c328fce73" sizes="16x16 32x32 48x48">
+<link rel="icon" href="../favicon.svg?v=3bd31f27ac" type="image/svg+xml">
+<link rel="icon" href="../favicon-16.png?v=9a8f88e04c" type="image/png" sizes="16x16">
+<link rel="icon" href="../favicon-32.png?v=77f59add1e" type="image/png" sizes="32x32">
+<link rel="icon" href="../favicon-48.png?v=233d046c11" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png?v=50d15d5399" sizes="180x180">
+<link rel="stylesheet" href="../style.css?v=bd68e82758">
+<script src="../docs/search-index.js" defer></script>
+<script src="../site.js?v=1aabb58711" defer></script>
+</head>
+<body data-version="1.0.0-rc.7" data-release="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../index.html"><img src="../favicon.svg?v=3bd31f27ac" width="28" height="28" alt=""> ResearchBase</a>
+    <nav aria-label="Site">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#groups">Groups</a>
+      <a href="../tutorials.html">Tutorials</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://github.com/Gursimran15/ResearchBase" class="gh">GitHub</a>
+    </nav>
+    <a class="button small" href="../index.html#download">Download</a>
+  </div>
+</header>
+<main id="main">
+
+  <div class="wrap docs">
+    <button class="docnav-toggle" type="button" aria-expanded="false" aria-controls="docnav" hidden>Contents</button>
+    <div id="docnav"><nav class="docnav" aria-label="Documentation">
+      <form class="search" role="search" hidden><label for="q" class="vh">Search the documentation</label><input id="q" name="q" type="search" placeholder="Search the documentation" autocomplete="off"></form>
+      <p class="group">Get started</p><ul><li><a href="quickstart.html">Quick start</a></li><li><a href="install.html">Install and update</a></li><li><a href="release-status.html">What this release was tested on</a></li><li><a href="changelog.html">Release notes</a></li></ul>
+      <p class="group">Use ResearchBase</p><ul><li><a href="guide.html">User guide</a></li><li><a href="zotero.html">Zotero</a></li><li><a href="backups.html">Backups and recovery</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul>
+      <p class="group">Research groups</p><ul><li><a href="shared-folder-groups.html" aria-current="page">A group in a shared folder</a></li><li><a href="group-admin.html">Running a group on a server</a></li><li><a href="microsoft.html">Microsoft sign-in and storage</a></li></ul>
+      <p class="group">Host a group server</p><ul><li><a href="self-hosting.html">A server of your own</a></li><li><a href="cloudflare.html">A server at Cloudflare</a></li></ul>
+      <p class="group">Privacy and security</p><ul><li><a href="privacy.html">Privacy</a></li><li><a href="security.html">Security</a></li></ul>
+      <p class="group">Developers</p><ul><li><a href="development.html">Building and testing</a></li><li><a href="portable-format.html">The portable library format</a></li><li><a href="dependencies.html">Dependencies</a></li></ul>
+    </nav></div>
+    <article class="doc">
+      <p class="crumb muted small">Research groups</p>
+      <h1>A group in a shared folder</h1>
+      <details class="onpage"><summary>On this page</summary><ul><li><a href="#how-it-works">How it works</a></li><li><a href="#create-the-group">Create the group</a></li><li><a href="#join-a-group">Join a group</a></li><li><a href="#another-computer-of-yours">Another computer of yours</a></li><li><a href="#working-together">Working together</a></li><li><a href="#people">People</a></li><li><a href="#if-you-lose-your-computers">If you lose your computers</a></li><li><a href="#backups">Backups</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#limits">Limits</a></li></ul></details>
+      <div class="prose">
+<p>A group in ResearchBase can work through a folder that your storage provider already shares between the group&#39;s computers: Google Drive, OneDrive, SharePoint, another synchronized folder (Dropbox, Nextcloud, Syncthing and the like) or a network folder. You need no server, no Node.js, no domain, no certificate, no sign-in provider and no API key. ResearchBase calls this <strong>trusted shared-folder mode</strong>.</p>
+<blockquote>
+<p><strong>Tried by hand with Google Drive only.</strong> The author created a group in a shared Google Drive folder on one Windows computer and joined it from a second, with the previous version (1.0.0-rc.6). Otherwise ResearchBase&#39;s tests use an ordinary folder, or a stand-in that copies files between folders the way a provider&#39;s application does. OneDrive, SharePoint, Dropbox, Nextcloud, Syncthing and network shares have not been tried, nor any group on a Mac or Linux or with more than two computers. Please report what you see as an issue at <a href="https://github.com/Gursimran15/ResearchBase/issues">https://github.com/Gursimran15/ResearchBase/issues</a>.</p>
+</blockquote>
+<h2 id="how-it-works"><a class="anchor" href="#how-it-works" aria-hidden="true" tabindex="-1">#</a>How it works</h2>
+<ul>
+<li>Each computer keeps its own library and database, outside the shared folder. <strong>The shared folder never holds a database.</strong> It holds signed statements of who is in the group and packs of changes, and a small marker file, <code>researchbase-group.json</code>, that names no one.</li>
+<li>The statements and packs are encrypted with keys that only the group&#39;s computers hold. Someone who can open the folder but is not in the group sees file names made of random letters, and sizes rounded up.</li>
+<li>The group decides who may do what: owner, administrator, member or reader. Your storage provider decides only who can reach the folder. <strong>These are two different things.</strong> When you take someone out of the group, also stop sharing the folder with them.</li>
+<li>Your private notes, your reading status and your own library never go to the folder. Only what you share with the group does.</li>
+</ul>
+<h3 id="when-to-choose-a-server-instead"><a class="anchor" href="#when-to-choose-a-server-instead" aria-hidden="true" tabindex="-1">#</a>When to choose a server instead</h3>
+<p>A group server (<em>Sync and storage › Create a group on a server</em>) checks every change as it arrives and can refuse it. In a shared folder, each computer checks what the others wrote, and anyone who has the folder and a member&#39;s computer can read what that member reads. Choose a server when you need a server&#39;s check of every change, project rules for files and AI, or an access log. Both kinds of group can be used side by side.</p>
+<h2 id="create-the-group"><a class="anchor" href="#create-the-group" aria-hidden="true" tabindex="-1">#</a>Create the group</h2>
+<p>You need: ResearchBase on your computer, your provider&#39;s application installed and signed in, and a new, empty folder for the group.</p>
+<ol>
+<li><strong>Make the folder</strong> in your provider&#39;s application:<ul>
+<li><strong>Google Drive:</strong> in File Explorer (or Finder) open Google Drive › My Drive and make a new folder. Right-click it › <em>Offline access › Available offline</em> (or use Drive&#39;s mirror mode).</li>
+<li><strong>OneDrive:</strong> in File Explorer open OneDrive and make a new folder. Right-click it › <em>Always keep on this device</em>.</li>
+<li><strong>SharePoint:</strong> make a folder in a document library you may edit, choose <em>Sync</em> (or <em>Add shortcut to My files</em>), then in File Explorer right-click it › <em>Always keep on this device</em>.</li>
+<li><strong>Another synchronized folder:</strong> make a new folder inside the folder your program keeps up to date.</li>
+<li><strong>A network folder:</strong> make a new folder on a shared drive every member can open, for example a mapped drive.</li>
+</ul>
+</li>
+<li>In ResearchBase open <strong>Sync and storage › Create a group in a shared folder</strong> and choose your provider. The window repeats the step for it.</li>
+<li>Type the group&#39;s name and your name as the others will see it.</li>
+<li>Choose <strong>Choose the folder and create</strong>, and pick the folder.</li>
+<li><strong>Keep the recovery code</strong> the window shows. It is shown once. With it you can make a new computer the owner&#39;s if you lose all of yours. Keep it away from your computer, for example on paper, and tick <strong>I have kept the recovery code somewhere safe</strong>.</li>
+<li><strong>Share the folder</strong> with each person in your provider, with permission to <strong>edit</strong>. Readers need it too: the files are encrypted, and the group&#39;s roles decide who may change what.</li>
+<li>Pick the person&#39;s role, choose <strong>Make an invitation</strong>, and send them the invitation code (it begins with <code>rbg1.</code>) by email or chat, <strong>not</strong> through the folder. For each further person, choose <strong>Invite…</strong> on the group&#39;s card: an invitation lets one person in.</li>
+<li>When their request arrives, open <strong>Requests to join…</strong>, type the <strong>check code</strong> they read to you, and choose <strong>Approve</strong>.</li>
+</ol>
+<h2 id="join-a-group"><a class="anchor" href="#join-a-group" aria-hidden="true" tabindex="-1">#</a>Join a group</h2>
+<ol>
+<li>Accept the shared folder in your provider so that it is on your computer:<ul>
+<li><strong>Google Drive:</strong> at drive.google.com open <em>Shared with me</em>, right-click the folder › <em>Organize › Add shortcut</em>, put it in My Drive, and make it available offline.</li>
+<li><strong>OneDrive:</strong> at onedrive.com open <em>Shared</em>, choose the folder › <em>Add shortcut to My files</em>, then <em>Always keep on this device</em>.</li>
+<li><strong>SharePoint:</strong> open the folder › <em>Sync</em> or <em>Add shortcut to My files</em>, then in File Explorer right-click it › <em>Always keep on this device</em>.</li>
+<li>Wait until its files have arrived.</li>
+</ul>
+</li>
+<li>In ResearchBase open <strong>Sync and storage › Join a group in a shared folder</strong> and choose your provider.</li>
+<li>Paste the invitation code and type your name.</li>
+<li>Choose <strong>Choose the folder and ask to join</strong>, and pick the group&#39;s folder.</li>
+<li><strong>Read the check code</strong> to the person who invited you, by phone or in person. It proves that the request in the folder is yours.</li>
+<li>Wait for the approval. The group then opens on your computer.</li>
+</ol>
+<h2 id="another-computer-of-yours"><a class="anchor" href="#another-computer-of-yours" aria-hidden="true" tabindex="-1">#</a>Another computer of yours</h2>
+<p>You stay one person in the group with several computers. On a computer already in the group, choose <strong>Add another of my computers…</strong> › <strong>Make a code for my other computer</strong>. On the new computer, choose <strong>Join a group in a shared folder</strong> and join with that code: the code itself says that the computer is yours. On the first computer, open <strong>Requests to join…</strong>, where it shows as <em>Another computer of yours</em>, type the check code the new computer shows, and approve.</p>
+<h2 id="working-together"><a class="anchor" href="#working-together" aria-hidden="true" tabindex="-1">#</a>Working together</h2>
+<ul>
+<li><strong>Projects:</strong> <strong>New project…</strong>. An owner or an administrator can choose who sees a project: every member, or <strong>only you and the people you choose</strong> (a restricted project). People outside a restricted project cannot read its name, papers or files, even with the folder. <strong>Restricted projects…</strong> changes who is in each.</li>
+<li><strong>Papers and PDFs:</strong> add papers from your library to a project, and share a PDF from the paper&#39;s files. Members open it from the folder, and it stays readable offline once opened. <strong>Internal Research Group Reading</strong> works here too: the group&#39;s owner or an administrator turns it on in the project&#39;s <em>PDF sharing…</em>, and a licensed PDF can then be shared with the project for internal reading, with no <em>Save a copy…</em> (<a href="guide.html#work-in-a-group">USER_GUIDE.md</a>). Each computer enforces it for itself, as every rule here. An administrator&#39;s setting counts while they are one: one who loses the role takes it with them, and given the role again, their earlier setting counts again, unless someone turned it off meanwhile.</li>
+<li><strong>Shared notes, discussions, pages, ideas and reading sessions</strong> work as in a group on a server. A comment can be changed only by its author, and an owner or an administrator can remove someone&#39;s comment or discussion but not change it. Without a server, each computer of the group enforces these rules for itself: a computer altered to ignore them is not stopped by the others (see <em>Limits</em> below).</li>
+<li><strong>Offline:</strong> work goes on without the provider. ResearchBase writes your changes to the folder at most every five minutes, or at once with <strong>Exchange now</strong>, and the provider carries them when it can.</li>
+<li><strong>Two changes of the same text</strong> made apart are both kept. The person whose change is not shown is asked which to keep, or to keep both. Nothing is dropped silently.</li>
+<li><strong>What this computer keeps:</strong> as for any group, each computer chooses what it keeps offline: the whole group, a project, a folder or a paper.</li>
+</ul>
+<h2 id="people"><a class="anchor" href="#people" aria-hidden="true" tabindex="-1">#</a>People</h2>
+<p><strong>People…</strong> lists everyone in the group and their computers. The owner, and an administrator, can:</p>
+<ul>
+<li><strong>Make a reader</strong> or <strong>Make a member</strong>. A reader reads everything their projects hold but writes nothing to the group, not even a comment.</li>
+<li><strong>Remove…</strong> someone. Their computers stop at their next look at the folder. What is written once the removal has reached the other computers is sealed under new keys they do not hold; another computer that has not received the removal yet still writes under the old keys meanwhile. <strong>What they already received stays with them,</strong> and while the folder is still shared with them they can read the group&#39;s later names, roles, numbers of computers and project identifiers, never its records or files. What they wrote themselves about the group&#39;s papers moves to their own library. Stop sharing the folder with them in your provider, too.</li>
+<li><strong>Cut</strong> one of someone&#39;s computers, when they have more than one and one is lost or stolen: the button names the computer. It stops at its next look at the folder, and what it writes after counts for no one. What is written once the cut has reached the other computers is sealed under new keys it does not hold. The person stays in the group with their other computers, and can add a new one from them. A person&#39;s only computer is not cut this way: remove the person and invite them again. An administrator cannot cut a computer of the owner, of an administrator or of a former one; the owner&#39;s own computers are cut with the recovery code (below). <strong>Ask the person to sign the lost computer out of their storage provider&#39;s account too:</strong> until then it still receives the folder, and can read the group&#39;s later names, roles and numbers of computers, never what is written once the cut has reached the others.</li>
+</ul>
+<h3 id="when-researchbase-asks-before-a-removal"><a class="anchor" href="#when-researchbase-asks-before-a-removal" aria-hidden="true" tabindex="-1">#</a>When ResearchBase asks before a removal</h3>
+<p><strong>The safe answer is to wait.</strong> Before removing someone, cutting a computer or changing a role, wait until the group&#39;s card shows nothing waiting or missing. If ResearchBase still asks, waiting is the choice that loses nothing.</p>
+<p><strong>What &quot;set aside&quot; means.</strong> A change set aside stays in the folder&#39;s files but counts for no one: no computer of the group shows it or builds on it, and this version cannot take it back. Going on now sets aside the changes described below; waiting does not.</p>
+<p>If this computer cannot yet read some changes that may be theirs (another computer of the group holds the keys and has not given them to this one), <strong>People…</strong> says how many, and asks before a removal, a cut or a role change. For one computer, it counts what this computer cannot read under the keys that computer held: who wrote a change is sealed inside it, so some of these may be the person&#39;s other computers&#39;. Wait until that computer has exchanged with the group, or go on now: what of theirs this computer has not read is then set aside for everyone. Taking someone off a restricted project works the same way.</p>
+<p>Changes that may be theirs <strong>in a restricted project this computer is not in</strong> are counted apart. A project&#39;s keys go to its members&#39; computers only, so they do not come to this one and waiting does not help: going on sets those changes aside for everyone, also for the project&#39;s members. To keep them, add yourself in <em>Restricted projects…</em> to the restricted projects they are in and you are not (an owner or an administrator always can, and every member sees it), wait until your computer has exchanged with the group so that a member&#39;s computer gives it the project&#39;s key, and do it again. For someone an administrator may act on, you can also ask an owner or administrator in those projects to do it instead; for the owner&#39;s, an administrator&#39;s or a former administrator&#39;s computers only the owner may, so adding yourself is the way. Making a reader a member is not asked about: it sets nothing aside.</p>
+<p><strong>Before removing someone, cutting a computer, changing a role, making or ending an administrator, or cutting lost computers,</strong> ResearchBase looks at the folder first. If files are still arriving, most of them are gone, or the folder cannot be reached, it says so and asks. Wait until the group&#39;s card no longer says that files are waiting or missing, or go on now: what has not arrived on this computer yet is then set aside for everyone, and nothing brings it back. Going on past this never goes past the wait for keys above, nor the other way: each is asked about on its own.</p>
+<h3 id="administrators"><a class="anchor" href="#administrators" aria-hidden="true" tabindex="-1">#</a>Administrators</h3>
+<p>The owner can <strong>Make an administrator…</strong> of a member or a reader, and <strong>End administration…</strong> later. An administrator&#39;s computers invite and approve people, change members&#39; roles, remove members, and make restricted projects and change who is in them, from their next exchange with the group. They cannot make or end administrators, and they cannot change, remove or take off a project the owner, another administrator or a former administrator: only the owner can. When administration ends, what this computer has received of what the administrator did stands; what their computers did as one that has not reached it yet is set aside for everyone. They keep their role. Administrators are trusted, as in any shared-folder group: they hold the keys of what they read and can pass them on (see <em>Limits</em> below).</p>
+<h2 id="if-you-lose-your-computers"><a class="anchor" href="#if-you-lose-your-computers" aria-hidden="true" tabindex="-1">#</a>If you lose your computers</h2>
+<p>If you still have one computer in the group, add the new one from it (above). If every computer of yours is lost, choose <strong>Recover my group with its recovery code…</strong> in <em>Sync and storage</em> on a new computer, pick the group&#39;s folder, and type the recovery code. The new computer becomes the owner&#39;s. Then cut the lost computers, so that nothing they might still write counts: from the group&#39;s card, <strong>Cut my lost computers…</strong>, with the recovery code typed again (it is not kept). The entry stays until they are cut, also after a restart. The dialog names your computers; tick the ones that are lost.</p>
+<ul>
+<li>If another computer of the group still holds keys your lost computers held, the cut waits until that computer has exchanged with the group and given them to this one, so that everything they wrote stays valid. You can also <strong>cut them now</strong>: what they wrote that this computer has not yet received is then set aside for everyone. Right after a recovery, the recovery window itself never cuts past that wait: it says to use <strong>Cut my lost computers…</strong>, which shows what waits.</li>
+<li><strong>If you lose one computer and keep another,</strong> cut the lost one from the other: on the group&#39;s card, <strong>Cut a lost computer of mine…</strong>, tick it by name, and type the recovery code.</li>
+<li><strong>If you are not the owner and lose your only computer,</strong> ask the owner or an administrator to remove you and invite you again; then join from the new computer. If you are or were an administrator, only the owner can remove you. You come back as a new person: your role is the invitation’s, your restricted projects come back only when an owner or an administrator adds you to them, an administrator’s role only when the owner gives it again, and comments you wrote before can no longer be changed by you. What you shared is still in the group; what was only on the lost computer, such as your private notes, comes back only from your own backup.</li>
+<li><strong>If the owner loses every computer and the recovery code,</strong> nobody can take the owner&#39;s place: the group goes on, but no one can make or end administrators, only administrators can still invite and remove, and the owner&#39;s lost computers can never be cut.</li>
+<li>Keys that no remaining computer holds, for example those of a restricted project only you were in, can never come back. What was written under them stays unreadable, whether you cut the lost computers or not. If nothing else waits and the folder&#39;s files have all arrived, the lost computers are cut at once when you recover; otherwise cut them later, as above.</li>
+</ul>
+<h2 id="backups"><a class="anchor" href="#backups" aria-hidden="true" tabindex="-1">#</a>Backups</h2>
+<p>Your backups hold your own library. A group in a shared folder is kept by the folder and by every member&#39;s computer, not by your backup. Restoring a backup keeps the groups this computer is in.</p>
+<h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true" tabindex="-1">#</a>If something goes wrong</h2>
+<ul>
+<li><strong>A request or a change does not arrive.</strong> Check that the provider&#39;s application is running, not paused, and shows the folder as up to date. Then choose <strong>Exchange now</strong>.</li>
+<li><strong>Looking in the folder…</strong> stays for a long time. The folder&#39;s files may still be online only: make the folder available offline.</li>
+<li><strong>Joining is refused because the group&#39;s files have not arrived.</strong> The provider has not finished copying the shared folder to this computer, or you chose another folder. Wait until the folder shows its files, check it is the one shared with you, and join again.</li>
+<li><strong>This is not the group&#39;s folder,</strong> or most of its files are missing. In the first case ResearchBase writes nothing there; in the second it does not publish the missing files again. It tells you either way. Pick the right folder, or wait until the provider has finished copying; files that were deleted come back from the provider&#39;s recycle bin on its website.</li>
+<li><strong>The group&#39;s marker file was missing.</strong> Someone deleted <code>researchbase-group.json</code> from the folder. ResearchBase writes it again by itself and says so; nothing else is needed.</li>
+<li><strong>Some records are hidden.</strong> Someone wrote a record with the identifier of another. Between a restricted project and the rest of the group, ResearchBase shows the project&#39;s record and hides the other; between two restricted projects it shows neither rather than guess. The group&#39;s status says so and names who wrote the records involved. Ask the owner to look into it.</li>
+<li><strong>Files with a computer&#39;s name or &quot;(1)&quot; in their names.</strong> These are the provider&#39;s conflict copies. ResearchBase reads them by their content and tidies them.</li>
+<li><strong>The card says changes are only on this computer.</strong> The shared folder refused ResearchBase&#39;s writes: it is full, or it is shared with you as view only. Free space, or ask the person who shared it for edit access. ResearchBase writes the changes as soon as the folder takes them.</li>
+<li><strong>The card says this computer waits for the group&#39;s new keys.</strong> After a removal or a change of a project&#39;s people, another computer of the group gives them at its next exchange: ask its person to open ResearchBase. If none has within about ten minutes, this computer makes new keys itself once the folder&#39;s files have all arrived.</li>
+<li><strong>The card names a file that has not arrived for half an hour.</strong> Make the group&#39;s folder available offline in your provider, and check that no other program holds the file. If it is not one of the group&#39;s files, delete it in your provider. Until it has arrived or is gone, this computer gives the group&#39;s keys to no new computer, and removals and role changes ask before going on.</li>
+<li><strong>Files named <code>~rb-….tmp</code></strong> are left by a write that was interrupted, for example when the computer was switched off. They are harmless; you may delete them in your provider.</li>
+<li><strong>A file larger than any file of the group</strong> is left alone and not waited for. If it has the name of one of the group&#39;s files that this computer holds, ResearchBase writes the right file over it at once.</li>
+</ul>
+<h2 id="limits"><a class="anchor" href="#limits" aria-hidden="true" tabindex="-1">#</a>Limits</h2>
+<p>These are the limits of trusted shared-folder mode in this version; the create and join windows say the main ones before the mode is chosen.</p>
+<ul>
+<li><strong>The provider decides who can open the folder.</strong> Removing someone here does not take away their access there: stop sharing the folder with them in the provider too.</li>
+<li>Anyone who has the folder and a member&#39;s computer can read what that member reads.</li>
+<li>Removing someone does not take back what their computers already received. While they keep the folder, they can read the group&#39;s later names, roles, numbers of computers and project identifiers, never what is written once their removal has reached the others&#39; computers.</li>
+<li><strong>Removal reaches a computer when the provider delivers it.</strong> Until then, that computer still writes under the old keys, which the removed person holds.</li>
+<li><strong>Words removed stay</strong> in the folder&#39;s history, for every member and anyone who kept an old key.</li>
+<li><strong>The recovery code cannot be changed.</strong> Whoever learns it controls the group&#39;s ownership for good. Keep it as you would a password, and never in the shared folder.</li>
+<li><strong>The owner&#39;s and administrators&#39; computers</strong> approve, remove and change roles; only the owner&#39;s make or end administrators. Administrators are trusted with keys: they can pass a key on, and add themselves to any restricted project, visibly to every member.</li>
+<li><strong>Each computer enforces the group&#39;s rules for itself.</strong> Without a server, a computer altered to ignore them (to change someone else&#39;s comment, say) is not stopped by the others; its changes are signed and attributed.</li>
+<li><strong>Not built yet:</strong> backing up the group&#39;s copy, restoring it into the folder, and starting a new group from a copy; taking a withdrawn file out of the folder; putting back, from this computer, files that were deleted from the folder.</li>
+<li>Not available in a shared folder: project rules for files and AI (except Internal Research Group Reading, above), contributor roles per project, and an access log. Use a group on a server for those.</li>
+<li>A file shared this way can be up to 256 MB. The provider&#39;s own limits apply.</li>
+<li><strong>A computer altered to use one key for two requests to join</strong> is not stopped: ResearchBase counts that key for one of them, which need not be the earlier, and this version neither shows it nor lets the owner settle it. An honest computer never does this, and nothing is deleted.</li>
+<li>An invitation does not expire: it works until it has let one person in. Give it only to that person.</li>
+<li><strong>Remove from this computer…</strong> takes the group off this computer only; the group still counts the computer as in the group and keeps giving it keys. To leave for good, ask the owner to remove you as well.</li>
+<li>When most of the group&#39;s files are missing from the folder, ResearchBase says so and does not publish them again; it does not yet offer to put them back from this computer. Anyone who can change the folder, a removed member who still has the provider&#39;s access included, can so stop the files&#39; republication until they are restored from the provider&#39;s recycle bin.</li>
+</ul>
+
+      </div>
+      <section class="videos" aria-labelledby="watch"><h2 id="watch">Watch it</h2><h3>A group in Google Drive, OneDrive or SharePoint</h3><figure class="player">
+        <video controls preload="none" poster="../media/19-folder-group.jpg" width="1920" height="1080">
+          <source src="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-19-folder-group.mp4" type="video/mp4">
+          <track kind="captions" srclang="en" label="English" src="../media/19-folder-group.en.vtt" default>
+        </video>
+        <figcaption><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-19-folder-group.mp4">Download the video</a> (MP4, with captions and chapters inside) · 4:51</figcaption>
+      </figure>
+<h3>Working in a group in a shared folder</h3><figure class="player">
+        <video controls preload="none" poster="../media/20-folder-group-work.jpg" width="1920" height="1080">
+          <source src="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-20-folder-group-work.mp4" type="video/mp4">
+          <track kind="captions" srclang="en" label="English" src="../media/20-folder-group-work.en.vtt" default>
+        </video>
+        <figcaption><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-20-folder-group-work.mp4">Download the video</a> (MP4, with captions and chapters inside) · 3:25</figcaption>
+      </figure>
+<h3>Sharing PDFs for internal reading</h3><figure class="player">
+        <video controls preload="none" poster="../media/21-internal-reading.jpg" width="1920" height="1080">
+          <source src="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-21-internal-reading.mp4" type="video/mp4">
+          <track kind="captions" srclang="en" label="English" src="../media/21-internal-reading.en.vtt" default>
+        </video>
+        <figcaption><a href="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7/tutorial-21-internal-reading.mp4">Download the video</a> (MP4, with captions and chapters inside) · 2:41</figcaption>
+      </figure></section>
+      <p class="source small muted">This page is made from <a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/SHARED_FOLDER_GROUPS.md">docs/SHARED_FOLDER_GROUPS.md</a> on GitHub.</p>
+      <nav class="pager" aria-label="Previous and next">
+        <a class="prev" href="troubleshooting.html"><span class="muted small">Previous</span>Troubleshooting</a>
+        <a class="next" href="group-admin.html"><span class="muted small">Next</span>Running a group on a server</a>
+      </nav>
+    </article>
+  </div>
+</main>
+<footer class="foot">
+  <div class="wrap cols">
+    <div><p class="brand"><img src="../favicon.svg?v=3bd31f27ac" width="22" height="22" alt=""> ResearchBase</p><p class="muted">A research library for your own computer, and a shared workspace for research groups. Free and open source under the <a href="https://github.com/Gursimran15/ResearchBase/blob/main/LICENSE">Apache License 2.0</a>.</p></div>
+    <div><h2>Product</h2><ul><li><a href="../index.html#download">Download</a></li><li><a href="../tutorials.html">Tutorials</a></li><li><a href="../docs/changelog.html">Release notes</a></li><li><a href="../docs/release-status.html">What was tested</a></li></ul></div>
+    <div><h2>Documentation</h2><ul><li><a href="../docs/quickstart.html">Quick start</a></li><li><a href="../docs/install.html">Install and update</a></li><li><a href="../docs/guide.html">User guide</a></li><li><a href="../docs/shared-folder-groups.html">Research groups</a></li></ul></div>
+    <div><h2>Project</h2><ul><li><a href="https://github.com/Gursimran15/ResearchBase">Source on GitHub</a></li><li><a href="https://github.com/Gursimran15/ResearchBase/issues/new">Report a problem</a></li><li><a href="../docs/security.html">Security</a></li><li><a href="../docs/privacy.html">Privacy</a></li></ul></div>
+  </div>
+  <div class="wrap fine"><p>Version 1.0.0-rc.7. This site sets no cookies and has no analytics; GitHub serves it, under <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</a>. Inspired by <a href="https://github.com/HongyuHe/Paperbraid">Paperbraid</a> and <a href="https://scholaris.study/">Scholaris</a>; no code or assets are copied from either.</p></div>
+</footer>
+</body>
+</html>

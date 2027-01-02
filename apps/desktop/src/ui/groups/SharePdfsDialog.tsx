@@ -238,9 +238,13 @@ export function SharePdfsDialog({ core, group, project, people, papers, personal
     const t = setTimeout(() => setWaitedOut(true), sendWaitMs);
     return () => clearTimeout(t);
   }, [waiting, sendWaitMs]);
-  const automatic = auto && !!usable && !started.current && (complete || !waitedOut);
+  // Once the choice is given back, it stays with the person: a paper that arrives later does not start the automatic
+  // share again with the form as they have changed it since (R7-6d-01).
+  const [handedBack, setHandedBack] = useState(false);
+  useEffect(() => { if (auto && usable && waitedOut && !complete && !started.current) setHandedBack(true); }, [auto, usable, waitedOut, complete]);
+  const automatic = auto && !!usable && !started.current && !handedBack && (complete || !waitedOut);
   useEffect(() => {
-    if (!automatic || !complete || waiting) return;
+    if (started.current || !automatic || !complete || waiting) return;
     void share();
   });
   const locked = busy || automatic;
@@ -254,7 +258,7 @@ export function SharePdfsDialog({ core, group, project, people, papers, personal
       <div className="stack">
         {before && <p role="status">{before}</p>}
         {automatic && <p className="small" role="status">{waiting ? `Waiting for the papers to reach the group, then sharing their PDFs under your preference remembered for ${project.name}…` : `Sharing their PDFs under your preference remembered for ${project.name}…`}</p>}
-        {auto && usable && !automatic && !started.current && <p className="small" role="status">Not every paper reached the group within a minute. Choose which PDFs to share, then share them.</p>}
+        {auto && usable && (handedBack || !automatic) && !started.current && <p className="small" role="status">Not every paper reached the group within a minute. Choose which PDFs to share, then share them.</p>}
         <p className="small">The group decides again for each file. Your notes and highlights are never sent with them.{group.folder !== undefined ? ' The files are encrypted in the group’s shared folder.' : ''}</p>
         <label className="field">Why may these files be passed on?
           <select className="select" value={basis} disabled={locked} onChange={(e) => { setBasis(e.target.value as RightsBasis); setConfirmed(false); setInternal(false); }}>

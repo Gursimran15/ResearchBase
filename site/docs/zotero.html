@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; media-src 'self' https://github.com/Gursimran15/ResearchBase/releases/download/ https://release-assets.githubusercontent.com https://objects.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Zotero · ResearchBase documentation</title>
+<meta name="description" content="ResearchBase can import your papers from the Zotero desktop application running on the same computer. It reads Zotero and never writes to it, and it never…">
+<link rel="icon" href="../favicon.ico?v=5c328fce73" sizes="16x16 32x32 48x48">
+<link rel="icon" href="../favicon.svg?v=3bd31f27ac" type="image/svg+xml">
+<link rel="icon" href="../favicon-16.png?v=9a8f88e04c" type="image/png" sizes="16x16">
+<link rel="icon" href="../favicon-32.png?v=77f59add1e" type="image/png" sizes="32x32">
+<link rel="icon" href="../favicon-48.png?v=233d046c11" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png?v=50d15d5399" sizes="180x180">
+<link rel="stylesheet" href="../style.css?v=bd68e82758">
+<script src="../docs/search-index.js" defer></script>
+<script src="../site.js?v=1aabb58711" defer></script>
+</head>
+<body data-version="1.0.0-rc.7" data-release="https://github.com/Gursimran15/ResearchBase/releases/download/v1.0.0-rc.7">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../index.html"><img src="../favicon.svg?v=3bd31f27ac" width="28" height="28" alt=""> ResearchBase</a>
+    <nav aria-label="Site">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#groups">Groups</a>
+      <a href="../tutorials.html">Tutorials</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://github.com/Gursimran15/ResearchBase" class="gh">GitHub</a>
+    </nav>
+    <a class="button small" href="../index.html#download">Download</a>
+  </div>
+</header>
+<main id="main">
+
+  <div class="wrap docs">
+    <button class="docnav-toggle" type="button" aria-expanded="false" aria-controls="docnav" hidden>Contents</button>
+    <div id="docnav"><nav class="docnav" aria-label="Documentation">
+      <form class="search" role="search" hidden><label for="q" class="vh">Search the documentation</label><input id="q" name="q" type="search" placeholder="Search the documentation" autocomplete="off"></form>
+      <p class="group">Get started</p><ul><li><a href="quickstart.html">Quick start</a></li><li><a href="install.html">Install and update</a></li><li><a href="release-status.html">What this release was tested on</a></li><li><a href="changelog.html">Release notes</a></li></ul>
+      <p class="group">Use ResearchBase</p><ul><li><a href="guide.html">User guide</a></li><li><a href="zotero.html" aria-current="page">Zotero</a></li><li><a href="backups.html">Backups and recovery</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul>
+      <p class="group">Research groups</p><ul><li><a href="shared-folder-groups.html">A group in a shared folder</a></li><li><a href="group-admin.html">Running a group on a server</a></li><li><a href="microsoft.html">Microsoft sign-in and storage</a></li></ul>
+      <p class="group">Host a group server</p><ul><li><a href="self-hosting.html">A server of your own</a></li><li><a href="cloudflare.html">A server at Cloudflare</a></li></ul>
+      <p class="group">Privacy and security</p><ul><li><a href="privacy.html">Privacy</a></li><li><a href="security.html">Security</a></li></ul>
+      <p class="group">Developers</p><ul><li><a href="development.html">Building and testing</a></li><li><a href="portable-format.html">The portable library format</a></li><li><a href="dependencies.html">Dependencies</a></li></ul>
+    </nav></div>
+    <article class="doc">
+      <p class="crumb muted small">Use ResearchBase</p>
+      <h1>Zotero</h1>
+      <details class="onpage"><summary>On this page</summary><ul><li><a href="#before-you-start">Before you start</a></li><li><a href="#import">Import</a></li><li><a href="#what-comes-across">What comes across</a></li><li><a href="#citation-keys">Citation keys</a></li><li><a href="#importing-again">Importing again</a></li><li><a href="#what-it-does-not-do">What it does not do</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#privacy">Privacy</a></li></ul></details>
+      <div class="prose">
+<p>ResearchBase can import your papers from the Zotero desktop application running on the same computer. It reads Zotero and never writes to it, and it never opens Zotero&#39;s database file.</p>
+<blockquote>
+<p><strong>Not tried with a real Zotero.</strong> The import is tested with a stand-in built from Zotero&#39;s public source, with invented libraries and real files. If your Zotero behaves differently from this page, please report it as an issue at <a href="https://github.com/Gursimran15/ResearchBase/issues">https://github.com/Gursimran15/ResearchBase/issues</a>.</p>
+</blockquote>
+<h2 id="before-you-start"><a class="anchor" href="#before-you-start" aria-hidden="true" tabindex="-1">#</a>Before you start</h2>
+<ul>
+<li><strong>Zotero 7 or later,</strong> running on this computer. Zotero 6 has no interface for other programs; update it first.</li>
+<li>In Zotero&#39;s settings, under <em>Advanced</em>, tick <em>Allow other applications on this computer to communicate with Zotero</em>. Keep Zotero open while you import.</li>
+<li>Make a backup first: <em>Settings › Backup and restore › Back up now</em>.</li>
+</ul>
+<h2 id="import"><a class="anchor" href="#import" aria-hidden="true" tabindex="-1">#</a>Import</h2>
+<p><em>Library › Import › Import from Zotero…</em> (or <em>Connect Zotero</em> at the first start).</p>
+<ol>
+<li><strong>Choose what to import.</strong> Pick the <em>Library</em>: your own, or a group library you have in Zotero; each library is imported by itself. Tick collections, or <em>The whole library</em>. A ticked collection brings the collections below it. Under <em>Bring along</em>, choose what comes with the details, and under <em>Add to</em>, where it goes: in a project, Zotero&#39;s folders are kept; without one, the papers go to your library without Zotero&#39;s folders. Then <em>Preview</em>.</li>
+<li><strong>Allow the folders.</strong> ResearchBase lists the folders the files lie in, with their number of files. Zotero&#39;s own storage is ticked; folders of files that Zotero only links to are not, unless you tick them. Nothing in a folder is read before you allow it, and nothing is changed. Choose <em>Allow and go on</em>, or <em>Go on without files</em>: you can import again later and allow them then.</li>
+<li><strong>Decide about papers you may have already.</strong> <em>Merge the … that match surely</em> does the clear ones at once. For the others choose <em>Import as a new paper</em>, <em>Leave out</em> or <em>Decide later</em>. What you do not decide waits, and is asked again at the next import. Merging fills only the details the paper in your library lacks, except where its details were guessed from its PDF and not yet checked: then Zotero&#39;s replace them.</li>
+<li><strong>Import.</strong> You can close the window and go on working. If you stop it, it goes on where it was at the next import, and nothing comes twice.</li>
+<li><strong>Read the report.</strong> One line for every entry of Zotero you chose, with what became of it and why. <em>To look at</em> shows what is missing, with the reason. <em>Save as CSV</em> keeps a copy. The last ten reports are kept under <em>Import from Zotero</em>.</li>
+</ol>
+<h2 id="what-comes-across"><a class="anchor" href="#what-comes-across" aria-hidden="true" tabindex="-1">#</a>What comes across</h2>
+<ul>
+<li><strong>Details and citation keys,</strong> always. Each record passes the same checks as a record from a BibTeX file: an invalid DOI or arXiv identifier is left out, and over-long fields are cut. The preview says so.</li>
+<li><strong>PDFs,</strong> copied into ResearchBase; Zotero keeps its own. The same file in two papers is stored once.</li>
+<li><strong>Further files</strong> of a paper, such as appendices and data.</li>
+<li><strong>Highlights and notes made on the pages</strong> become your private notes at the same place in the PDF, with their colour. Annotations in web pages or e-books have no place in a PDF and are named in the report, not imported.</li>
+<li><strong>Notes,</strong> as plain text and private. A note that belongs to no paper becomes a wiki page.</li>
+<li><strong>Tags,</strong> if you choose them; those Zotero took from catalogues and web pages only if you also tick that.</li>
+<li><strong>Collections</strong> become folders of the project, empty ones too.</li>
+<li><strong>A PDF without a record</strong> becomes a paper of its own, with details read from its first page. Check them.</li>
+</ul>
+<h2 id="citation-keys"><a class="anchor" href="#citation-keys" aria-hidden="true" tabindex="-1">#</a>Citation keys</h2>
+<p>ResearchBase takes the key Zotero has: from Zotero&#39;s own citation key field first, otherwise from a <code>Citation Key:</code> line in the <em>Extra</em> field, where Better BibTeX and earlier Zotero versions kept it. If both exist and differ, Zotero&#39;s field is used and the other is kept as an alias. A key is kept from then on, also when you correct the paper&#39;s details.</p>
+<h2 id="importing-again"><a class="anchor" href="#importing-again" aria-hidden="true" tabindex="-1">#</a>Importing again</h2>
+<p>Zotero is not watched: importing the same again is the update. Nothing comes twice.</p>
+<ul>
+<li>A field changed in Zotero is updated, unless you corrected it in ResearchBase. Your correction is kept, and Zotero&#39;s value is shown beside it.</li>
+<li>A note or annotation changed in Zotero is updated, unless you changed it in ResearchBase.</li>
+<li>An item deleted in Zotero, or moved to Zotero&#39;s trash, is marked as removed there; the paper and your notes on it stay. This is found only when you import the whole library: from chosen collections, nothing is marked as removed.</li>
+<li>An item whose paper is in ResearchBase&#39;s <em>Trash</em> is left out unless you restore the paper. One you deleted for good stays away unless you tick it.</li>
+<li>An item moved in Zotero follows within the collections you chose. One moved out of all of them stays in the project.</li>
+</ul>
+<h2 id="what-it-does-not-do"><a class="anchor" href="#what-it-does-not-do" aria-hidden="true" tabindex="-1">#</a>What it does not do</h2>
+<ul>
+<li>It does not watch Zotero for new items, and it does not send changes back to Zotero.</li>
+<li>Single papers cannot be chosen: only collections or the whole library.</li>
+<li>A library of more than 100,000 entries (items, notes and attachments together) cannot be read at once. Choose some collections instead, or export a BibTeX or RIS file from Zotero and use <em>Import references</em>.</li>
+<li>Files on a network drive or another computer are named in the report, not copied. Add such a PDF by hand.</li>
+<li>Group libraries have not been tried with a real Zotero either.</li>
+</ul>
+<h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true" tabindex="-1">#</a>If something goes wrong</h2>
+<div class="table"><table><thead><tr><th scope="col">You see</th><th scope="col">Do this</th></tr></thead><tbody><tr><td>Zotero is not reachable</td><td>Start Zotero, and tick <em>Allow other applications on this computer to communicate with Zotero</em> in its settings, under <em>Advanced</em>. Then <em>Check again</em></td></tr>
+<tr><td>Zotero is running, but its local API is off</td><td>The same setting. Zotero 6 does not have it: update Zotero</td></tr>
+<tr><td>Zotero did not answer in time, or answers slowly</td><td>It may be busy syncing or indexing. Wait until its sync icon stops, then check again. <em>Zotero slow? Measure each request</em> times each request without importing anything, for a report</td></tr>
+<tr><td>The library changed while it was read</td><td>Zotero may be syncing. Wait until it stops, then <em>Try again</em>. What was read is kept</td></tr>
+<tr><td>Files are <em>Not on this computer</em></td><td>Zotero has not downloaded them. Open each once in Zotero, then import the same again</td></tr>
+<tr><td>A file was not copied because it lies on a network drive, or at the top of a drive</td><td>Move it into a folder of its own in Zotero, or add the PDF to the paper by hand</td></tr></tbody></table></div>
+<p>More cases: <a href="troubleshooting.html#papers-and-pdfs">TROUBLESHOOTING.md</a>.</p>
+<h2 id="privacy"><a class="anchor" href="#privacy" aria-hidden="true" tabindex="-1">#</a>Privacy</h2>
+<p>The import talks only to Zotero on this computer, and only reads. Nothing leaves the computer. Files are copied only from the folders you allowed. ResearchBase takes whatever answers on Zotero&#39;s port on this computer to be Zotero, for records and notes.</p>
+
+      </div>
+      
+      <p class="source small muted">This page is made from <a href="https://github.com/Gursimran15/ResearchBase/blob/main/docs/ZOTERO.md">docs/ZOTERO.md</a> on GitHub.</p>
+      <nav class="pager" aria-label="Previous and next">
+        <a class="prev" href="guide.html"><span class="muted small">Previous</span>User guide</a>
+        <a class="next" href="backups.html"><span class="muted small">Next</span>Backups and recovery</a>
+      </nav>
+    </article>
+  </div>
+</main>
+<footer class="foot">
+  <div class="wrap cols">
+    <div><p class="brand"><img src="../favicon.svg?v=3bd31f27ac" width="22" height="22" alt=""> ResearchBase</p><p class="muted">A research library for your own computer, and a shared workspace for research groups. Free and open source under the <a href="https://github.com/Gursimran15/ResearchBase/blob/main/LICENSE">Apache License 2.0</a>.</p></div>
+    <div><h2>Product</h2><ul><li><a href="../index.html#download">Download</a></li><li><a href="../tutorials.html">Tutorials</a></li><li><a href="../docs/changelog.html">Release notes</a></li><li><a href="../docs/release-status.html">What was tested</a></li></ul></div>
+    <div><h2>Documentation</h2><ul><li><a href="../docs/quickstart.html">Quick start</a></li><li><a href="../docs/install.html">Install and update</a></li><li><a href="../docs/guide.html">User guide</a></li><li><a href="../docs/shared-folder-groups.html">Research groups</a></li></ul></div>
+    <div><h2>Project</h2><ul><li><a href="https://github.com/Gursimran15/ResearchBase">Source on GitHub</a></li><li><a href="https://github.com/Gursimran15/ResearchBase/issues/new">Report a problem</a></li><li><a href="../docs/security.html">Security</a></li><li><a href="../docs/privacy.html">Privacy</a></li></ul></div>
+  </div>
+  <div class="wrap fine"><p>Version 1.0.0-rc.7. This site sets no cookies and has no analytics; GitHub serves it, under <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</a>. Inspired by <a href="https://github.com/HongyuHe/Paperbraid">Paperbraid</a> and <a href="https://scholaris.study/">Scholaris</a>; no code or assets are copied from either.</p></div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,116 @@
+WEBVTT
+
+1
+00:00:00.778 --> 00:00:05.674
+A group’s server keeps the
+group’s papers, notes and files.
+
+2
+00:00:05.674 --> 00:00:11.317
+Its files can be kept instead in a
+folder your group already shares,
+
+3
+00:00:11.317 --> 00:00:16.628
+through Google Drive, OneDrive,
+Dropbox or a SharePoint library.
+
+4
+00:00:16.628 --> 00:00:19.947
+The server still coordinates everything.
+
+5
+00:00:24.366 --> 00:00:30.826
+This is for a server on a computer of the
+group, with your institution’s sign-in.
+
+6
+00:00:30.826 --> 00:00:33.777
+The examples typed here are invented.
+
+7
+00:00:47.671 --> 00:00:53.372
+Files in our shared storage names that
+folder, on the server’s computer.
+
+8
+00:00:53.372 --> 00:00:55.589
+Give it a folder of its own.
+
+9
+00:00:56.014 --> 00:01:01.271
+The server keeps every file there
+encrypted, under names that say nothing.
+
+10
+00:01:01.271 --> 00:01:04.113
+Its database and its key never go there.
+
+11
+00:01:04.550 --> 00:01:10.963
+A file is safe in the group’s storage
+only once the provider’s application has
+
+12
+00:01:10.963 --> 00:01:16.718
+uploaded it, and nothing is uploaded
+while it is paused or signed out.
+
+13
+00:01:16.718 --> 00:01:21.158
+Anyone who may change the
+folder can delete the files.
+
+14
+00:01:21.578 --> 00:01:25.264
+The commands to start
+that server appear below,
+
+15
+00:01:25.264 --> 00:01:29.185
+with the key made once in
+the server’s own folder.
+
+16
+00:01:31.346 --> 00:01:35.965
+For this video, a server like that
+already runs on this computer,
+
+17
+00:01:35.965 --> 00:01:39.803
+with its files in an ordinary
+folder of this computer.
+
+18
+00:01:39.803 --> 00:01:42.006
+No storage provider takes part.
+
+19
+00:01:51.699 --> 00:01:55.306
+The server wrote the file
+to the folder, encrypted,
+
+20
+00:01:55.306 --> 00:01:58.489
+under names that say
+nothing about the paper.
+
+21
+00:01:58.489 --> 00:02:03.370
+With Google Drive or OneDrive, their
+application would now upload it.
+
+22
+00:02:16.451 --> 00:02:20.007
+On another member’s
+computer nothing changes:
+
+23
+00:02:20.007 --> 00:02:26.330
+Save a copy fetches the file through the
+server, which reads it from the folder.
+
+24
+00:02:26.750 --> 00:02:33.011
+Members never need the folder themselves.
+Only the server’s computer does.

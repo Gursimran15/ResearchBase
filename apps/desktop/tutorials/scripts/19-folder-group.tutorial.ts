@@ -54,14 +54,14 @@ async function body(d: Director): Promise<void> {
   const p = me.page;
 
   d.chapter('No server needed');
-  await d.say('A research group can work through a folder that Google Drive, OneDrive or SharePoint keeps on each of its computers. There is no server to run, and no account with us. The provider’s own application copies the folder between the computers.');
+  await d.say('A research group can work through a folder that Google Drive, OneDrive or SharePoint keeps on each of its computers. There’s no server to run, and no account with us. The provider’s own application copies the folder between the computers.');
   await d.say('In this video, three computers are shown on one, and a small program stands in for the provider’s application. Nothing goes to Google or Microsoft.');
   await me.click(p.getByRole('button', { name: 'Create a group in a shared folder' }), { settle: 800 });
   const create = p.getByRole('dialog', { name: 'Create a group in a shared folder' });
 
   d.chapter('Google Drive, OneDrive or SharePoint');
-  await d.say('First, where the folder lives. The steps below follow your choice.', { during: () => me.click(create.getByLabel('OneDrive'), { settle: 600 }) });
-  await d.say('For OneDrive, you make a new folder in OneDrive in File Explorer, and choose Always keep on this device, so that its files stay on the computer.', { during: () => me.highlight(create.getByText(/Always keep on this device/).first()) });
+  await d.say('First, choose where the folder lives. The steps below follow your choice.', { during: () => me.click(create.getByLabel('OneDrive'), { settle: 600 }) });
+  await d.say('For OneDrive, you make a new folder in OneDrive in File Explorer, and choose Always keep on this device, so its files stay on the computer.', { during: () => me.highlight(create.getByText(/Always keep on this device/).first()) });
   await me.highlight(null);
   await me.click(create.getByLabel('SharePoint'), { settle: 600 });
   await d.say('For SharePoint, you sync a folder of a document library, so that it appears in File Explorer.', { during: () => me.highlight(create.getByText(/document library of a SharePoint site/)) });
@@ -71,9 +71,9 @@ async function body(d: Director): Promise<void> {
   await me.highlight(null);
   const trusted = create.getByText(/Trusted shared-folder mode/).first();
   await d.zoom(trusted, 1.4);
-  await d.say('ResearchBase calls this trusted shared-folder mode. Read what it promises. The group’s papers, notes and names are encrypted in the folder, but everyone you share the folder with can see that the group exists, and the provider keeps its own copies. A server gives more control; this way needs none.');
+  await d.say('ResearchBase calls this trusted shared-folder mode. Read what it promises. The group’s papers, notes and names are encrypted in the folder, but everyone you share the folder with can see that the group exists, and the provider keeps its own copies. A server gives more control, but this way needs none.');
   await d.unzoom();
-  await d.say('And read its limits. The most important: removing someone from the group does not take away the folder. You also stop sharing it with them in your provider.', { during: () => me.highlight(create.getByText(/^Limits:/)) });
+  await d.say('And read its limits. Most importantly, removing someone from the group doesn’t take the folder away. You also stop sharing it with them in your provider.', { during: () => me.highlight(create.getByText(/^Limits:/)) });
   await me.highlight(null);
 
   d.chapter('Making the group');
@@ -81,14 +81,14 @@ async function body(d: Director): Promise<void> {
   await create.getByLabel('Your name, as the others will see it').fill('');
   await me.type(create.getByLabel('Your name, as the others will see it'), PERSON);
   await me.answerOpenDialog([folders.me!]);
-  await d.say('Choose the folder: your system’s folder window opens, and you pick the empty folder you made in My Drive.', {
+  await d.say('Choose the folder. Your system’s folder window opens, and you pick the empty folder you made in My Drive.', {
     during: () => me.click(create.getByRole('button', { name: 'Choose the folder and create' }), { settle: 1500 }),
   });
   const ready = p.getByRole('dialog', { name: 'Your group is ready' });
   await expect(ready).toBeVisible({ timeout: 30_000 });
 
   d.chapter('The recovery code');
-  await d.say('Your group is ready. Its recovery code brings it back if every computer of yours is lost. Write it on paper and keep it apart from this computer. ResearchBase does not keep it.', {
+  await d.say('Your group is ready. Its recovery code brings it back if every computer of yours is lost. Write it down on paper and keep it away from this computer. ResearchBase doesn’t keep it.', {
     during: () => me.highlight(ready.getByLabel('Recovery code', { exact: true })),
   });
   await me.highlight(null);
@@ -98,19 +98,19 @@ async function body(d: Director): Promise<void> {
   await me.click(ready.getByLabel(/Member: reads and adds/), { settle: 300 });
   await me.click(ready.getByRole('button', { name: 'Make an invitation' }), { settle: 800 });
   const invitation = await ready.getByLabel('Invitation code', { exact: true }).inputValue();
-  await d.say('First share the folder with the person, in Google Drive, as the steps say. Then send them the invitation, a code, by e-mail or chat. Both are needed.', {
+  await d.say('First, share the folder with the person in Google Drive, as the steps say. Then send them the invitation, which is a code, by e-mail or chat. They need both.', {
     during: () => me.highlight(ready.getByText(/Share the folder/).first()),
   });
   await me.highlight(null);
   await me.click(ready.getByRole('button', { name: 'Done' }), { settle: 800 });
   const card = p.getByRole('listitem', { name: GROUP });
-  await d.say('The group is on this computer now, with the folder it uses.', { during: () => me.highlight(card) });
+  await d.say('The group is now on this computer, along with the folder it uses.', { during: () => me.highlight(card) });
   await me.highlight(null);
 
   d.chapter('Joining from another computer');
   const robin = await d.cut('robin');
   const rp = robin.page;
-  await d.say(`This is ${MEMBER}’s computer. They accepted the shared folder in Google Drive, and it is on their computer, under My Drive.`);
+  await d.say(`This is ${MEMBER}’s computer. They’ve accepted the shared folder in Google Drive, and it’s on their computer, under My Drive.`);
   await robin.click(rp.getByRole('button', { name: 'Join a group in a shared folder' }), { settle: 800 });
   const join = rp.getByRole('dialog', { name: 'Join a group in a shared folder' });
   await robin.click(join.getByLabel('OneDrive'), { settle: 600 });
@@ -135,7 +135,7 @@ async function body(d: Director): Promise<void> {
 
   d.chapter('Approving');
   await d.cut('me');
-  await d.say('Back on the first computer. The request arrives through the folder.', { during: () => me.click(exchange(me), { settle: 2500 }) });
+  await d.say('Back on the first computer, the request arrives through the folder.', { during: () => me.click(exchange(me), { settle: 2500 }) });
   await me.click(card.getByRole('button', { name: 'Requests to join…' }), { settle: 800 });
   const requests = p.getByRole('dialog', { name: /Requests to join/ });
   await expect(requests).toContainText(`${MEMBER} asks to join as a member`, { timeout: 30_000 });
@@ -158,13 +158,13 @@ async function body(d: Director): Promise<void> {
   await robin.highlight(null);
   await robin.click(rowRobin.getByRole('button', { name: 'People…' }), { settle: 800 });
   const people = rp.getByRole('dialog', { name: /People of/ });
-  await d.say('People lists everyone in the group, and their role. Being in the group is not the same as having the folder: the folder is shared in Google Drive, and the group’s keys are given here.', { during: () => robin.highlight(people.getByRole('list').first()) });
+  await d.say('People lists everyone in the group, with their role. Being in the group isn’t the same as having the folder. The folder is shared in Google Drive, and the group’s keys are given here.', { during: () => robin.highlight(people.getByRole('list').first()) });
   await robin.highlight(null);
   await robin.click(people.getByRole('button', { name: 'Close' }).last(), { settle: 600 });
 
   d.chapter('Another computer of your own');
   await d.cut('me');
-  await d.say('Your laptop joins as you, not as a new member. Make a code for it from a computer that is already in the group.', {
+  await d.say('Your laptop joins as you, not as a new member. Make a code for it from a computer that’s already in the group.', {
     during: () => me.click(card.getByRole('button', { name: 'Add another of my computers…' }), { settle: 800 }),
   });
   const device = p.getByRole('dialog', { name: /Add another of your computers/ });
@@ -179,7 +179,7 @@ async function body(d: Director): Promise<void> {
   await join2.getByLabel('Your name, as the others will see it').fill('');
   await laptop.type(join2.getByLabel('Your name, as the others will see it'), 'Laptop');
   await laptop.answerOpenDialog([folders.laptop!]);
-  await d.say('On the laptop, the same steps: the code, a name for this computer, the folder.', { during: () => laptop.click(join2.getByRole('button', { name: 'Choose the folder and ask to join' }), { settle: 1500 }) });
+  await d.say('On the laptop, it’s the same steps: the code, a name for this computer, and the folder.', { during: () => laptop.click(join2.getByRole('button', { name: 'Choose the folder and ask to join' }), { settle: 1500 }) });
   const told2 = lp.getByRole('dialog', { name: /Read the check code/ });
   const check2 = (await told2.getByLabel('Check code', { exact: true }).textContent())!.trim();
   await laptop.click(told2.getByRole('button', { name: 'Done' }), { settle: 600 });
@@ -189,7 +189,7 @@ async function body(d: Director): Promise<void> {
   const requests2 = p.getByRole('dialog', { name: /Requests to join/ });
   await expect(requests2).toContainText('Another computer of yours', { timeout: 30_000 });
   await me.type(requests2.getByLabel('Check code your other computer shows'), check2);
-  await d.say('It shows as another computer of yours. Type the code your laptop shows, and approve.', { during: () => me.click(requests2.getByRole('button', { name: 'Approve' }), { settle: 1200 }) });
+  await d.say('It shows up as another computer of yours. Type the code your laptop shows, and approve.', { during: () => me.click(requests2.getByRole('button', { name: 'Approve' }), { settle: 1200 }) });
   await me.click(requests2.getByRole('button', { name: 'Close' }).last(), { settle: 600 });
   await d.cut('laptop');
   const rowLaptop = lp.getByRole('listitem', { name: GROUP });
@@ -203,5 +203,5 @@ async function body(d: Director): Promise<void> {
   await d.say('One person, two computers.', { during: () => laptop.highlight(people2.getByText(/owner, 2 computers/)) });
   await laptop.highlight(null);
   await laptop.click(people2.getByRole('button', { name: 'Close' }).last(), { settle: 600 });
-  await d.say('The next video shows working together: papers and PDFs, offline work, changes made on two computers at once, people, and backups.');
+  await d.say('The next video shows how you work together: papers and PDFs, offline work, changes made on two computers at once, people, and backups.');
 }

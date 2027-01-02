@@ -32,8 +32,15 @@ export const outRoot = process.env.RB_TUTORIAL_OUT ?? path.join(appDir, 'release
 /** The window's size in CSS pixels and the scale it is drawn at: 1536 × 864 at 125 % is 1920 × 1080. */
 export const VIEW = { width: 1536, height: 864, scale: 1.25 };
 export const FRAME = { width: 1920, height: 1080 };
-/** Narration: Kokoro's af_heart at 0.85 with 0.4 s between lines is about 145 words a minute (ADR 0055). */
-export const VOICE = { voice: process.env.RB_TUTORIAL_VOICE ?? 'af_heart', speed: Number(process.env.RB_TUTORIAL_SPEED ?? 0.85), gap: 0.4 };
+/**
+ * Narration (D-256): Chatterbox's own voice, about 6 % slower than it speaks, each line checked before it is used
+ * (tools/tutorials/chatterbox_voice.py), with a little more room between lines than before, for the viewer to find
+ * what the next line names. RB_TUTORIAL_ENGINE=kokoro gives the owner's fallback, Kokoro's af_heart (ADR 0055).
+ */
+const ENGINE = process.env.RB_TUTORIAL_ENGINE === 'kokoro' ? 'kokoro' : 'chatterbox';
+export const VOICE = ENGINE === 'kokoro'
+  ? { engine: ENGINE, voice: process.env.RB_TUTORIAL_VOICE ?? 'af_heart', speed: Number(process.env.RB_TUTORIAL_SPEED ?? 1.0), gap: 0.55 }
+  : { engine: ENGINE, voice: 'chatterbox-tts 0.1.7, its own voice', speed: 0.94, gap: 0.55 };
 
 export type TimelineEvent =
   | { kind: 'chapter'; t: number; title: string }
@@ -75,15 +82,16 @@ const SHOWN_GROUPS: Record<string, string> = { 'Main areas': 'area', 'Settings s
 class Narrator {
   private proc: ChildProcessWithoutNullStreams | null = null;
   private waiting: ((v: { file?: string; seconds?: number; error?: string; cached?: boolean }) => void)[] = [];
-  readonly cache = path.join(workRoot, 'narration-cache');
+  /** The lines made before recording (narrate.py prepare) are read from here; a line made while recording is added. */
+  readonly cache = process.env.RB_NARRATION_CACHE ?? path.join(toolsDir, `narration-${ENGINE}`);
 
   private start(): ChildProcessWithoutNullStreams {
     if (this.proc) return this.proc;
     const python = process.env.RB_TUTORIAL_PYTHON
-      ?? path.join(toolsDir, 'tts-venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
+      ?? path.join(toolsDir, ENGINE === 'kokoro' ? 'tts-venv' : 'chatterbox-venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
     if (!fs.existsSync(python)) throw new Error(`No narration tools at ${python}: run python tools/tutorials/setup_tools.py first.`);
     const script = path.join(repoRoot, 'tools', 'tutorials', 'narrate.py');
-    const proc = spawn(python, ['-I', script, 'serve', '--cache', this.cache, '--voice', VOICE.voice, '--speed', String(VOICE.speed)],
+    const proc = spawn(python, ['-I', script, 'serve', '--cache', this.cache, '--engine', ENGINE, ...(ENGINE === 'kokoro' ? ['--voice', VOICE.voice, '--speed', String(VOICE.speed)] : [])],
       { env: { ...process.env, RB_TUTORIAL_TOOLS: toolsDir, PYTHONIOENCODING: 'utf-8' } });
     const lines = readline.createInterface({ input: proc.stdout });
     lines.on('line', (l) => this.waiting.shift()?.(JSON.parse(l)));
@@ -130,11 +138,19 @@ const LAYER = `(() => {
     .keys kbd{display:inline-block;background:#374151;border:1px solid #6b7280;border-bottom-width:3px;border-radius:6px;padding:2px 10px;margin:0 3px;font:inherit}
     .hl{position:fixed;border:3px solid #f59e0b;border-radius:8px;box-shadow:0 0 0 4000px rgba(17,24,39,.18);opacity:0;transition:opacity .25s,left .3s,top .3s,width .3s,height .3s}
     .hl.on{opacity:1}
+    .veil{position:fixed;inset:0;background:#0f172a;opacity:0;transition:opacity .3s ease}
+    .veil.on{opacity:1}
+    .card{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#f8fafc;font:400 26px/1.4 'Segoe UI',system-ui,sans-serif;text-align:center;opacity:0;transition:opacity .5s ease}
+    .card.on{opacity:1}
+    .card h1{font:600 64px/1.1 'Segoe UI',system-ui,sans-serif;margin:0;letter-spacing:-.01em}
+    .card p{margin:0;max-width:900px}
+    .card .where{font-size:24px;color:#cbd5e1}
   </style>
-  <div class="hl"></div><div class="ring"></div><div class="keys"></div>
+  <div class="hl"></div><div class="ring"></div><div class="keys"></div><div class="veil"></div><div class="card"></div>
   <svg class="cursor" viewBox="0 0 28 28"><path d="M3 2 L3 22 L8.5 17 L12.5 26 L16 24.5 L12 15.5 L19.5 15.5 Z" fill="#111827" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>\`;
   document.documentElement.appendChild(host);
   const cursor = root.querySelector('.cursor'), ring = root.querySelector('.ring'), keys = root.querySelector('.keys'), hl = root.querySelector('.hl');
+  const veil = root.querySelector('.veil'), card = root.querySelector('.card');
   const move = (e) => { cursor.style.left = e.clientX + 'px'; cursor.style.top = e.clientY + 'px'; };
   addEventListener('mousemove', move, true);
   addEventListener('pointermove', move, true);
@@ -143,6 +159,15 @@ const LAYER = `(() => {
     keys(html) { keys.innerHTML = html; keys.classList.toggle('on', !!html); },
     highlight(b) { if (!b) { hl.classList.remove('on'); return; } Object.assign(hl.style, { left: (b.x - 6) + 'px', top: (b.y - 6) + 'px', width: (b.width + 12) + 'px', height: (b.height + 12) + 'px' }); hl.classList.add('on'); },
     cursorAt(x, y) { cursor.style.left = x + 'px'; cursor.style.top = y + 'px'; },
+    veil(on) { veil.classList.toggle('on', !!on); cursor.style.visibility = on ? 'hidden' : ''; },
+    card(c) {
+      card.replaceChildren();
+      if (c) for (const [tag, cls, text] of [['h1', '', c.title], ['p', '', c.text], ['p', 'where', c.where]]) {
+        if (!text) continue;
+        const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; card.appendChild(e);
+      }
+      card.classList.toggle('on', !!c);
+    },
   };
 })()`;
 
@@ -363,13 +388,25 @@ export class Actor {
     await this.checked();
   }
 
+  /** Fades the window to a dark veil, or back (0.3 s), for a change of scene; the cursor is hidden under it. */
+  async veil(on: boolean): Promise<void> {
+    await this.layer('veil', on);
+    await this.page.waitForTimeout(330);
+  }
+
+  /** Shows a card of text on the veil (the end of the introduction), or takes it away. */
+  async card(c: { title: string; text?: string; where?: string } | null): Promise<void> {
+    await this.layer('card', c);
+    await this.page.waitForTimeout(550);
+  }
+
   async highlight(target: Locator | null): Promise<void> {
     if (!target) return this.layer('highlight', null);
     const c = await this.centre(target);
     await this.layer('highlight', c.box);
   }
 
-  private async layer(fn: 'keys' | 'highlight', arg: unknown): Promise<void> {
+  private async layer(fn: 'keys' | 'highlight' | 'veil' | 'card', arg: unknown): Promise<void> {
     await this.page.evaluate(([f, a]) => (window as unknown as { __rbTutorial: Record<string, (x: unknown) => void> }).__rbTutorial[f as string]!(a), [fn, arg] as const);
   }
 
@@ -517,6 +554,17 @@ export class Director {
     this.events.push({ kind: 'camera', t: this.now(), actor: to });
     await this.pause(300);
     return this.on;
+  }
+
+  /**
+   * A change of scene with a fade: the window on camera fades out, `change` runs unseen (it may cut to another actor),
+   * and the window then on camera fades in.
+   */
+  async scene(change: () => Promise<unknown>): Promise<void> {
+    // Every window is veiled together, so a window the change cuts to is already dark when it comes on camera.
+    await Promise.all([...this.actors.values()].map((a) => a.veil(true)));
+    await change();
+    await Promise.all([...this.actors.values()].map((a) => a.veil(false)));
   }
 
   chapter(title: string): void {

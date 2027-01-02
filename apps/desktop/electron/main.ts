@@ -16,7 +16,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { TARGET_SUFFIX, type UpdateTarget } from '@researchbase/domain/update/version';
 import { checkDownloaded, fileDigest, installDeb, installKindOf, MAC_GUIDE, readMarker, replaceAppImage, UpdateInstallError, WINDOWS_INSTALLER_ARGS, writeMarker, ZIP_GUIDE, type InstallAsk, type RunResult } from './updateInstall';
 import { addToMenu, followMovedAppImage, menuPlaces, menuState, removeFromMenu } from './linuxMenu';
-import { relaunchArgs, sandboxOff, sandboxQuestion } from './sandboxNotice';
+import { appImageRestart, relaunchArgs, sandboxOff, sandboxQuestion } from './sandboxNotice';
 import { PUBLIC_REPOSITORY } from '@researchbase/core/update/releases';
 import os from 'node:os';
 
@@ -203,7 +203,7 @@ async function installUpdate(ask: InstallAsk): Promise<string | null> {
       const running = process.env.APPIMAGE!;
       await replaceAppImage(file, running, ask.sha256);
       marker();
-      app.relaunch({ execPath: running, args: relaunchArgs(process.argv.slice(1)) });
+      restartAppImage(running);
       quitSoon();
       return null;
     }
@@ -228,6 +228,19 @@ async function installUpdate(ask: InstallAsk): Promise<string | null> {
       return null;
   }
   throw new UpdateInstallError('not-installed');
+}
+
+/** Starts the AppImage file again once this process has ended (appImageRestart says why not `app.relaunch`). */
+function restartAppImage(file: string): void {
+  const r = appImageRestart(process.pid, file, process.argv.slice(1));
+  try {
+    const child = spawn(r.command, r.args, { detached: true, stdio: 'ignore', env: process.env });
+    child.on('error', (e: NodeJS.ErrnoException) => log('main', `restart: the AppImage could not be started again (${e.code ?? e.name})`));
+    child.unref();
+    log('main', 'restart: the AppImage starts again when this process has ended');
+  } catch (e) {
+    log('main', `restart: the AppImage could not be started again (${e instanceof Error ? e.message : String(e)})`);
+  }
 }
 
 /** Runs a program to its end, with the last of what it wrote; a failure to start it is its `error`. */
@@ -301,7 +314,8 @@ async function sandboxAllowed(): Promise<boolean> {
   if (r.response === 0 && why === 'appimage') await shell.openExternal(`${PUBLIC_REPOSITORY}/releases`);
   if (r.response === 0 && why === 'flag') {
     log('main', 'startup: restarting with the sandbox');
-    app.relaunch({ ...(appImageFile ? { execPath: appImageFile } : {}), args: relaunchArgs(process.argv.slice(1)) });
+    if (appImageFile) restartAppImage(appImageFile);
+    else app.relaunch({ args: relaunchArgs(process.argv.slice(1)) });
     return false;
   }
   log('main', 'startup: not started without the sandbox');

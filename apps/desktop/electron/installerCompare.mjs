@@ -58,37 +58,53 @@ export const DMG_EXTRA = (f) => /^(Applications|\.background(?:\.[A-Za-z0-9]+|\/
  * What the .deb depends on: electron-builder's own list, and the libraries Electron's program names that this list
  * does not bring (`readelf -d` of 1.0.0-rc.7's program: libgbm.so.1, libasound.so.2 and others). Without libgbm1 and
  * libasound2 the program does not load on a system that lacks them (release run 53263079474: the 22.04 and 24.04
- * containers). Ubuntu 24.04's renamed packages (libasound2t64 and the like) provide the old names.
+ * containers). Ubuntu 24.04's renamed packages (libasound2t64 and the like) provide the old names. libasound2 carries a
+ * version, as Chrome's and VS Code's packages write it: on 24.04 the name is also provided, without a version, by an OSS
+ * emulation (liboss4-salsa-asound2), which only the real library's versioned name excludes (review R7-6d-02).
  */
 export const DEB_DEPENDS = [
   'libgtk-3-0', 'libnotify4', 'libnss3', 'libxss1', 'libxtst6', 'xdg-utils', 'libatspi2.0-0', 'libuuid1', 'libsecret-1-0',
-  'libgbm1', 'libasound2', 'libdrm2', 'libxkbcommon0', 'libcups2', 'libdbus-1-3', 'libexpat1', 'libudev1', 'libnspr4',
+  'libgbm1', 'libasound2 (>= 1.0.17)', 'libdrm2', 'libxkbcommon0', 'libcups2', 'libdbus-1-3', 'libexpat1', 'libudev1', 'libnspr4',
   'libatk1.0-0', 'libatk-bridge2.0-0', 'libxcomposite1', 'libxdamage1', 'libxfixes3', 'libxrandr2', 'libpango-1.0-0', 'libcairo2',
 ];
 
-/** The names of DEB_DEPENDS a .deb's Depends field leaves out. */
+/** The names of DEB_DEPENDS a .deb's Depends field leaves out; one with a version must carry that version. */
 export function missingDepends(field) {
-  const named = new Set(String(field ?? '').split(',').flatMap((d) => d.split('|')).map((d) => d.trim().split(/\s|\(/)[0]).filter(Boolean));
-  return DEB_DEPENDS.filter((d) => !named.has(d));
+  const squeeze = (s) => s.replace(/\s+/g, '');
+  const alternatives = String(field ?? '').split(',').flatMap((d) => d.split('|')).map((d) => d.trim()).filter(Boolean);
+  const named = new Set(alternatives.map((d) => d.split(/\s|\(/)[0]));
+  const exact = new Set(alternatives.map(squeeze));
+  const name = (d) => d.split(/\s|\(/)[0];
+  return DEB_DEPENDS.filter((d) => (d.includes('(') ? !exact.has(squeeze(d)) : !named.has(d))).map(name);
 }
 
 /**
  * Entries of a package listing (`dpkg-deb -c`, the lines of `tar -tv`) that an ordinary user could not use: a folder
  * that is not drwxr-xr-x, a file others cannot read, a program others cannot run, or anything others may change. The
  * .debs of 1.0.0-rc.6 and of rc.7's first build held `drwx------ ./opt/ResearchBase/`, so only root could start the
- * program (release run 53263079474). A set-uid bit is not expected in the listing: the install script sets it.
+ * program (release run 53263079474). A set-uid bit is not expected in the listing: the install script sets it. Every
+ * entry must belong to root; and a listing it cannot read is refused, not passed: fewer than `least` entries read, a line
+ * of another form, or no ./opt/ResearchBase/ (review R7-6d-05).
  */
-export function unusableEntries(listing) {
+export function unusableEntries(listing, { least = 30 } = {}) {
   const bad = [];
+  let read = 0;
+  let program = false;
   for (const line of String(listing).split('\n')) {
-    const m = /^([dlhcbp-])([r-][w-][xsS-])([r-][w-][xsS-])([r-][w-][xtT-])\s+\S+\s+\d+\s+\S+\s+\S+\s+(.+?)(?: -> .*)?$/.exec(line.trim());
-    if (!m) continue;
-    const [, kind, user, group, other, name] = m;
+    if (!line.trim()) continue;
+    const m = /^([dlhcbp-])([r-][w-][xsS-])([r-][w-][xsS-])([r-][w-][xtT-])\s+(\S+)\s+\d+\s+\S+\s+\S+\s+(.+?)(?: -> .*)?$/.exec(line.trim());
+    if (!m) { bad.push(`a line of the listing that could not be read: ${line.trim().slice(0, 120)}`); continue; }
+    const [, kind, user, group, other, owner, name] = m;
+    read += 1;
+    if (name === './opt/ResearchBase/') program = true;
+    if (owner !== '0/0' && owner !== 'root/root') bad.push(`${name} (owned by ${owner}, not root)`);
     if (kind === 'l') continue;
     if (kind === 'd') { if (`${user}${group}${other}` !== 'rwxr-xr-x') bad.push(`${name} (${kind}${user}${group}${other})`); continue; }
     const runs = user[2] === 'x';
     if (other[0] !== 'r' || group[0] !== 'r' || other[1] === 'w' || group[1] === 'w' || (runs && (other[2] !== 'x' || group[2] !== 'x'))) bad.push(`${name} (${kind}${user}${group}${other})`);
   }
+  if (read < least) bad.push(`the listing: only ${read} entries read, at least ${least} expected`);
+  if (!program) bad.push('the listing: no ./opt/ResearchBase/');
   return bad;
 }
 

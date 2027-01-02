@@ -230,6 +230,14 @@ jobs:
         if: runner.os == 'Windows'
         shell: powershell
         run: '& .\tools\platforms\ci-windows-screen.ps1'
+      - name: The key's keychain item, readable by both builds (macOS)
+        if: runner.os == 'macOS'
+        # An unsigned build that reads a keychain item another unsigned build made makes macOS ask the person first, and
+        # on this machine nobody answers: in release run 53275035213 the new version waited there and never showed its
+        # window (D-254, K-121). The item Electron uses for this application is made here first, readable by any program
+        # on this throwaway machine, so both builds read it without a question. What a person sees on a Mac is not
+        # shown here: the question (Allow, or Always Allow), which K-121 and the installation guide describe.
+        run: security add-generic-password -U -A -s "ResearchBase Safe Storage" -a "ResearchBase Key" -w "$(openssl rand -base64 24)"
       - name: The rehearsal
         shell: bash
         working-directory: apps/desktop
@@ -240,6 +248,21 @@ jobs:
           else
             npx playwright test -c playwright.electron.config.ts rehearsal.spec.ts --workers=1
           fi
+      - name: The key's keychain items after the rehearsal (macOS)
+        if: always() && runner.os == 'macOS'
+        # Their attributes and how many there are, never a secret (no -w, no -g): whether the item made above is the one
+        # both builds used (review R7-6e-03).
+        run: |
+          security find-generic-password -s "ResearchBase Safe Storage" || true
+          echo "items of the service: $(security dump-keychain | grep -c '"ResearchBase Safe Storage"' || true)"
+      - name: What the screen and the processes showed, when the rehearsal failed
+        if: failure()
+        shell: bash
+        run: |
+          mkdir -p apps/desktop/test-results
+          (ps -ef || ps aux) > apps/desktop/test-results/processes.txt 2>&1 || true
+          if [ "$RUNNER_OS" = macOS ]; then screencapture -x apps/desktop/test-results/screen.png || true; fi
+          if [ "$RUNNER_OS" = Linux ]; then ls -la "$HOME/Applications" > apps/desktop/test-results/applications.txt 2>&1 || true; fi
       - name: Keep the test results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

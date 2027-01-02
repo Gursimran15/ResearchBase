@@ -68,7 +68,7 @@ ResearchBase itself is under the Apache License 2.0 (`LICENSE`, `NOTICE`; Q-11).
   
   `tools/tutorials/setup_tools.py` fetches them into `.tools/`, ignored by Git, and checks each file by SHA-256. The videos made with them carry none of their code.
 
-518 packages that are in no build. Those under a licence that may ask for more than its text are named.
+519 packages that are in no build. Those under a licence that may ask for more than its text are named.
 
 | Licence | Packages | Names |
 |---|---|---|
@@ -84,7 +84,7 @@ ResearchBase itself is under the Apache License 2.0 (`LICENSE`, `NOTICE`; Q-11).
 | CC0-1.0 | 1 |  |
 | ISC | 26 |  |
 | LGPL-3.0-or-later | 10 | @img/sharp-libvips-darwin-arm64, @img/sharp-libvips-darwin-x64, @img/sharp-libvips-linux-arm, @img/sharp-libvips-linux-arm64, @img/sharp-libvips-linux-ppc64, @img/sharp-libvips-linux-riscv64, @img/sharp-libvips-linux-s390x, @img/sharp-libvips-linux-x64, @img/sharp-libvips-linuxmusl-arm64, @img/sharp-libvips-linuxmusl-x64 |
-| MIT | 301 |  |
+| MIT | 302 |  |
 | MIT OR Apache-2.0 | 1 | @cloudflare/workers-types |
 | MPL-2.0 | 14 | @axe-core/playwright, axe-core, lightningcss, lightningcss-android-arm64, lightningcss-darwin-arm64, lightningcss-darwin-x64, lightningcss-freebsd-x64, lightningcss-linux-arm-gnueabihf, lightningcss-linux-arm64-gnu, lightningcss-linux-arm64-musl, lightningcss-linux-x64-gnu, lightningcss-linux-x64-musl, lightningcss-win32-arm64-msvc, lightningcss-win32-x64-msvc |
 | Python-2.0 | 1 | argparse |
