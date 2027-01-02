@@ -3,7 +3,7 @@ import type { Role } from './types';
 
 const member = (id: string, role: Role, status: GroupMember['status'] = 'active'): GroupMember => ({ id, name: id, email: null, role, status });
 const project = (over: Partial<GroupProjectAccess> = {}): GroupProjectAccess => ({
-  id: 'p', name: 'Synthetic', ownerId: 'ada', visibility: 'group', role: 'viewer', canRead: true, ownerActive: true, selectedMemberIds: [], roleOverrides: {}, version: 1, filePolicy: 'none', onlineOnly: false, aiRule: 'local-only', ...over,
+  id: 'p', name: 'Synthetic', ownerId: 'ada', visibility: 'group', role: 'viewer', canRead: true, ownerActive: true, selectedMemberIds: [], roleOverrides: {}, version: 1, filePolicy: 'none', onlineOnly: false, aiRule: 'local-only', internalReading: false, readingOffered: true, ...over,
 });
 const people = [member('ada', 'owner'), member('ben', 'admin'), member('cyd', 'researcher'), member('dee', 'viewer'), member('eve', 'researcher', 'pending'), member('fay', 'owner', 'pending')];
 const as = (memberId: string, members = people) => adminRights({ workspaceId: 'w', memberId, members, invitations: null, projects: [] } satisfies GroupAdminView);

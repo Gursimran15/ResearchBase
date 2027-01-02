@@ -1,6 +1,6 @@
 # Privacy
 
-**ResearchBase sends nothing by itself.** It has no account of its own, no statistics, no crash reports and no search for updates. Your library is in a folder on your computer ([INSTALL.md](INSTALL.md#where-your-library-is)).
+**ResearchBase sends nothing by itself.** It has no account of its own, no statistics and no crash reports. It looks for updates only when you ask, or once a day if you turn automatic checks on in *Settings › Updates*. Your library is in a folder on your computer ([INSTALL.md](INSTALL.md#where-your-library-is)).
 
 ## What leaves your computer, and when
 
@@ -20,6 +20,7 @@
 | After an import, if you agreed once | Crossref, arXiv | Only the identifiers printed on new PDFs |
 | Import from Zotero | Zotero on the same computer | Nothing leaves the computer. Files are copied only from folders you have seen and allowed |
 | Press a link | Your browser, after a question | The address |
+| Check for updates, or turn automatic checks on | GitHub | A request for the list of ResearchBase's releases. When you download one, the request for its files. Nothing of your library |
 
 Each service also learns your network address and the time, as with any website.
 
@@ -43,6 +44,7 @@ Each service also learns your network address and the time, as with any website.
 - The server records who gave or took away access.
 - **Deleting a paper or withdrawing a file** takes it from the members. The server keeps its bytes, and its backups keep them too.
 - What somebody copied, exported or printed cannot be taken back.
+- **A PDF shared for Internal Research Group Reading** goes to the server like any shared file, and is read only by the project's members in ResearchBase. The server records who shared it, on what basis, and who turned the option on or off. *Remember my preference for this project* is kept on your computer only.
 
 ## In a group in a shared folder
 

@@ -60,6 +60,17 @@ describe('projection deltas', () => {
     expect(applyDelta(one, diffProjection(one, gone)).groupPapers).toBeUndefined();
   });
 
+  it('carries the updater’s state, which once reached the window only when it connected (ADR 0064)', () => {
+    const none = emptySnapshot();
+    const update = { running: '1.0.0-rc.6', target: null, channel: 'prerelease', chosen: null, auto: false, lastCheck: '2027-01-01T10:00:00Z', lastCheckMissed: false, busy: null, offer: null, said: { kind: 'current', text: 'Newest.' }, page: 'https://example.invalid', keys: true } as const;
+    const checked = { ...none, rev: 2, update };
+    const delta = diffProjection(none, checked);
+    expect(deltaIsEmpty(delta)).toBe(false);
+    expect(applyDelta(none, delta).update).toEqual(update);
+    const busy = { ...checked, rev: 3, update: { ...update, busy: 'checking' as const } };
+    expect(applyDelta(checked, diffProjection(checked, busy)).update?.busy).toBe('checking');
+  });
+
   it('reproduces the next projection exactly, order included, over random changes', () => {
     for (let seed = 1; seed <= 60; seed++) {
       const r = rng(seed);

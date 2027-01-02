@@ -3,3 +3,5 @@
 # Licence texts built into the interface: package.mjs compares them with what tools/notices.mjs writes (LF).
 # A Windows checkout with CRLF made a clean copy refuse to package (2026-12-25).
 apps/desktop/src/ui/thirdParty.txt text eol=lf
+# The .deb's scripts and polkit action, and the update helper, which bash and polkit read on Linux (ADR 0065 §6).
+apps/desktop/electron/linux/* text eol=lf

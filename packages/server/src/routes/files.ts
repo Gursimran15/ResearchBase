@@ -24,6 +24,8 @@ export interface FileRouteEnv {
 const ID = /^[A-Za-z0-9_-]{22}$/;
 const UPLOAD = /^[0-9a-f]{32}$/;
 const INDEX = /^(0|[1-9][0-9]{0,5})$/;
+/** The client keeps a file for internal reading inside ResearchBase (D-235, R7-1-01); an older client does not say so. */
+const reads = (c: { req: { query(k: string): string | undefined } }) => c.req.query('reading') === 'internal';
 
 /**
  * Files shared with projects (docs/V02_PLAN.md increment 5, ADR 0015), for signed-in members:
@@ -120,7 +122,7 @@ export function fileRoutes(app: Hono, env: FileRouteEnv): void {
   app.get('/v1/workspaces/:ws/works/:w/versions', ...gates, async (c) => {
     const [ws, w] = [c.req.param('ws'), c.req.param('w')];
     if (!ID.test(ws) || !RECORD_ID.test(w)) return notFound(c);
-    return run(c, async () => c.json(await f.versions(who(c), ws, w)));
+    return run(c, async () => c.json(await f.versions(who(c), ws, w, reads(c))));
   });
 
   app.post('/v1/workspaces/:ws/versions', ...gates, async (c) => {
@@ -128,7 +130,7 @@ export function fileRoutes(app: Hono, env: FileRouteEnv): void {
     if (!ID.test(ws)) return notFound(c);
     const asked = ((await json(c)) as { workIds?: unknown } | undefined)?.workIds;
     if (!Array.isArray(asked) || asked.length > LISTED_MAX || !asked.every((w) => typeof w === 'string' && RECORD_ID.test(w))) return bad(c, `Send { workIds }, at most ${LISTED_MAX}.`);
-    return run(c, async () => c.json(await f.listed(who(c), ws, [...new Set(asked as string[])])));
+    return run(c, async () => c.json(await f.listed(who(c), ws, [...new Set(asked as string[])], reads(c))));
   });
 
   app.get('/v1/workspaces/:ws/versions/:v/parts/:n', ...gates, async (c) => {
@@ -136,7 +138,7 @@ export function fileRoutes(app: Hono, env: FileRouteEnv): void {
     if (!ID.test(ws) || !RECORD_ID.test(v)) return notFound(c);
     if (!INDEX.test(n)) return bad(c, 'Name the part by its number.');
     return run(c, async () => {
-      const part = await f.download(who(c), ws, v, Number(n));
+      const part = await f.download(who(c), ws, v, Number(n), reads(c));
       return c.body(part.bytes as unknown as ArrayBuffer, 200, {
         'content-type': 'application/octet-stream',
         'content-length': String(part.bytesLength),

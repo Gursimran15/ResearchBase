@@ -42,8 +42,14 @@ const keyOf: { [K in Keyed]: (item: CoreSnapshot[K][number]) => string } = {
 };
 
 export const KEYED_COLLECTIONS = Object.keys(keyOf) as Keyed[];
-export const SINGLE_FIELDS = ['me', 'device', 'settings', 'sync', 'capabilities', 'groups', 'groupPapers', 'citationsRev', 'serving'] as const satisfies readonly (keyof CoreSnapshot)[];
+export const SINGLE_FIELDS = ['me', 'device', 'settings', 'sync', 'capabilities', 'groups', 'groupPapers', 'citationsRev', 'serving', 'update', 'serverFiles'] as const satisfies readonly (keyof CoreSnapshot)[];
 type Single = (typeof SINGLE_FIELDS)[number];
+/**
+ * Every field of the snapshot reaches the window in a delta, as a collection, a single field or the revision. A field
+ * left out of all three does not compile here: the updater's state once reached the window only when it connected.
+ */
+const everyFieldCarried: Record<Exclude<keyof CoreSnapshot, Keyed | Single | 'rev'>, never> = {};
+void everyFieldCarried;
 
 export interface CollectionDelta<T> {
   upsert: T[];

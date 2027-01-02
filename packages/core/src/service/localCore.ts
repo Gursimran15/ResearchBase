@@ -56,7 +56,7 @@ import { buildPlan, planRecords } from './references';
 import { ActivityLog, describeActivity, type ActivityKind, type ActivityTargetKind } from '../store/activity';
 import { planLookup } from './lookup';
 import type { GroupAdminChange, GroupAdminView } from '@researchbase/domain/groupAdmin';
-import type { GroupFilesView, GroupShareResult, ShareFileInput } from '@researchbase/domain/groupFiles';
+import { internalOnly, type GroupFilesView, type GroupShareResult, type ShareFileInput } from '@researchbase/domain/groupFiles';
 import type { GroupAuditView } from '@researchbase/domain/groupAudit';
 import type { KeepDefaults, KeepScope, KeepSetting } from '@researchbase/domain/groupKeeping';
 import type { SharedChange, SharedItem, SharedOverview, SharedScope } from '@researchbase/domain/groupShared';
@@ -124,6 +124,13 @@ import { importSaid, markToAnnotation, NO_SUCH_PAGE, type LineChange, type Remem
 import type { PaperNote, PaperSource, ZoteroAllowed, ZoteroApplyOptions, ZoteroApplyResult, ZoteroDecision, ZoteroCheckView, ZoteroLibraryView, ZoteroMeasureView, ZoteroPlanView, ZoteroProgress, ZoteroReadProgressView, ZoteroTimingView } from '@researchbase/domain/biblio/zoteroView';
 import type { ZoteroReport, ZoteroReportHead } from '@researchbase/domain/biblio/zoteroReport';
 import { GatewayDeniedError, GatewayFailedError, ROUTES } from '../net/gateway';
+import type { UpdateTarget } from '@researchbase/domain/update/version';
+import { DEFAULT_UPDATE_SETTINGS, type UpdateView } from '@researchbase/domain/update/view';
+import { GITHUB, GitHubReleases, updatesRoute, type GitHubPlace } from '../update/releases';
+import { UpdateService, type InstallAnswer, type InstallRequest } from '../update/service';
+import { migrateAll, type MigrationSteps } from '../db/migrateAll';
+import { Updater } from '../update/updater';
+import { UPDATE_KEYS, type UpdateKey } from '../update/updateKeys';
 import type { FilePlan } from '@researchbase/domain/biblio/fileImport';
 import type { WrittenRecords } from '@researchbase/domain/biblio/written';
 
@@ -285,6 +292,13 @@ export interface OpenOptions {
    * vault, where the switch and the connection file are kept; or why it cannot be offered here. Without it, it is not.
    */
   serving?: { root: string; extension?: string } | { refused: string };
+  /**
+   * The updater (ADR 0064): how this copy was installed, and the main process's way of starting an installer. `place`
+   * and `keys` are for tests of an unpacked build only; a packaged build's main process never gives them (§9.2).
+   */
+  /** Tests only: the schema steps a start migrates every database with (`migrateAll`). */
+  migrationSteps?: MigrationSteps;
+  update?: { target: UpdateTarget | null; install?: (r: InstallRequest) => Promise<InstallAnswer>; place?: GitHubPlace; keys?: readonly UpdateKey[]; previous?: UpdateView['said'] };
 }
 
 export interface SearchHit {
@@ -405,6 +419,10 @@ const READING_STATUS_LABEL: Record<ReaderState['status'], string> = {
 
 /** In a backup's settings only: the text of `ai/method.json`. */
 const METHOD_OF_BACKUP = 'ai-method';
+/** When updates were last looked for (ADR 0064 §1): automatic checks are at most once a day across starts. */
+const UPDATE_LAST_CHECK = 'update-last-check';
+/** The newest version an automatic check has told of, so that it is told once. */
+const UPDATE_TOLD = 'update-told';
 
 /** What a folder group's refusal tells the person, with the next step (U-18); refusals with a message of their own keep it. */
 const FOLDER_REFUSALS: Record<GroupError['code'], string> = {
@@ -515,6 +533,7 @@ export class LocalCore {
     if (this.netLog.length > 200) this.netLog.shift();
   }
   private groupsHere: Groups | null = null;
+  private updatesHere: UpdateService | null = null;
   private cloudHere: CloudBackups | null = null;
   private folderHere: SealedCopies<AppSettings['backupFolder']> | null = null;
   private keysHere: BackupKeys | null = null;
@@ -632,6 +651,7 @@ export class LocalCore {
   folderGroupSetRole(workspaceId: string, personKey: string, role: 'member' | 'reader', now = false, readNow = false): Promise<void> { return this.folderGroups((f) => f.setRole(workspaceId, personKey, role, now, readNow)); }
   folderGroupSetAdmin(workspaceId: string, personKey: string, admin: boolean, readNow = false): Promise<void> { return this.folderGroups((f) => f.setAdmin(workspaceId, personKey, admin, readNow)); }
   folderGroupCreateProject(workspaceId: string, name: string): Promise<string> { return this.folderGroups((f) => f.createProject(workspaceId, name)); }
+  folderGroupSetInternalReading(workspaceId: string, projectId: string, on: boolean): Promise<void> { return this.folderGroups((f) => f.setInternalReading(workspaceId, projectId, on)); }
   folderGroupRestrictProject(workspaceId: string, name: string, personKeys: string[]): Promise<string> {
     return this.folderGroups(async (f) => {
       const id = await f.restrictProject(workspaceId, name);
@@ -691,7 +711,22 @@ export class LocalCore {
       return g.shareFile(workspaceId, { path: this.personal.files.pathOf(v.fileHash), sha256: v.fileHash, size: file.size, fileName: v.fileName }, { ...o, kind: v.kind });
     });
   }
-  groupOpenVersion(workspaceId: string, workId: Id, versionId: Id): Promise<{ bytes: Uint8Array; fileName: string }> { return this.group((g) => g.openFile(workspaceId, workId, versionId)); }
+  /** A group's file, to read in ResearchBase (the reader, the wiki's parts of pages); `internalOnly` as in the listing (R7-2-01). */
+  groupOpenVersion(workspaceId: string, workId: Id, versionId: Id): Promise<{ bytes: Uint8Array; fileName: string; internalOnly: boolean }> { return this.group((g) => g.openFile(workspaceId, workId, versionId)); }
+  /**
+   * A group's file, to save a copy of outside ResearchBase. Not one the person may use only for internal reading: that
+   * is read in ResearchBase, inside its project (D-235, ADR 0063 §3).
+   */
+  groupSaveVersion(workspaceId: string, workId: Id, versionId: Id): Promise<{ bytes: Uint8Array; fileName: string }> {
+    return this.group(async (g) => {
+      // Decided on the listing now, or offline on the last one; a file in neither is not handed out (R7-1-04).
+      const view = await g.files(workspaceId, workId, true).catch(() => g.files(workspaceId, workId, false));
+      const v = view.versions.find((x) => x.id === versionId);
+      if (!v) throw new RefusedError('This file is not shared with you now. Look at the paper’s files again.');
+      if (internalOnly(v)) throw new RefusedError('This file is shared for internal reading in its project only. Read it in ResearchBase; it is not saved outside it.');
+      return g.openFile(workspaceId, workId, versionId);
+    });
+  }
   groupWithdrawGrant(workspaceId: string, grantId: Id): Promise<void> { return this.group((g) => g.withdrawFile(workspaceId, grantId)); }
   groupCancelTransfer(id: string): Promise<void> { return this.group((g) => g.cancelTransfer(id)); }
   groupIssues(workspaceId: string): Promise<GroupIssues> { return this.group((g) => g.issues(workspaceId)); }
@@ -874,7 +909,7 @@ export class LocalCore {
   }
 
   /** Puts copies of the person's own papers into a group's project: their bibliographic details, nothing private. */
-  groupAddPapers(workspaceId: string, workIds: Id[], projectId: Id, folderId: Id | null): Promise<{ added: number; placed: number; already: number }> {
+  groupAddPapers(workspaceId: string, workIds: Id[], projectId: Id, folderId: Id | null): Promise<{ added: number; placed: number; already: number; pairs: [Id, Id][] }> {
     return this.group((g) => g.addPapers(workspaceId, [...new Set(workIds)].map((id) => this.getData<Work>('work', id)), projectId, folderId));
   }
 
@@ -934,6 +969,12 @@ export class LocalCore {
     fs.mkdirSync(opts.dataDir, { recursive: true });
     // A restore the person asked for is done now, before any database is opened (restore.ts).
     const restore = await applyPendingRestore(opts.dataDir, now());
+    // Every database brought to this version's schema at once, or all put back (ADR 0064 §9.5, REQ-UPD-06).
+    const migrated = await migrateAll(opts.dataDir, { now, ...(opts.migrationSteps ? { steps: opts.migrationSteps } : {}) });
+    // A group's copy that could not be read is left for its group to fetch again, as a group that fails to open is.
+    for (const rel of migrated.skipped) opts.log?.(`migration: ${rel} could not be read, and was left out; its group opens it again or fetches it anew`);
+    // Said, so a check of an upgrade can tell a migrated library from one left as it was (review R7-4-02).
+    if (migrated.migrated.length) opts.log?.(`migration: ${migrated.migrated.join(', ')} brought to this version's data format; a copy of each made before is in the backups folder beside it`);
     const backups = path.join(opts.dataDir, 'backups');
     const app = openDatabase(path.join(opts.dataDir, 'app.db'));
     opened.push(app);
@@ -1048,6 +1089,34 @@ export class LocalCore {
         core.log(e);
       }
     }
+    if (opts.network && opts.update) {
+      const place = opts.update.place ?? GITHUB;
+      const keys = opts.update.keys ?? UPDATE_KEYS;
+      const gateway = new Gateway({
+        routes: { updates: updatesRoute(place) }, fetch: opts.network.fetch, policy: () => null,
+        personalPolicy: () => ({ routes: new Set(['updates'] as const) }), offline: () => false, log: (e) => core.netLogged(e), now,
+      });
+      const updater = new Updater({ source: new GitHubReleases(gateway, place), keys, running: core.appVersion, target: opts.update.target, dir: path.join(opts.dataDir, 'updates') });
+      for (const n of updater.tidy()) opts.log?.(`update: removed the download ${n}, of this version or an older one`);
+      core.updatesHere = new UpdateService({
+        updater, running: core.appVersion, target: opts.update.target, keys: keys.length > 0,
+        settings: () => core.settings().updates ?? DEFAULT_UPDATE_SETTINGS,
+        lastCheck: () => LocalCore.readSetting<string>(core.app, UPDATE_LAST_CHECK) ?? null,
+        setLastCheck: (at) => LocalCore.writeSetting(core.app, UPDATE_LAST_CHECK, at),
+        now, backup: (version) => core.backupBeforeUpdate(version), ...(opts.update.install ? { install: opts.update.install } : {}),
+        ...(opts.update.previous ? { previous: opts.update.previous } : {}),
+        told: () => LocalCore.readSetting<string>(core.app, UPDATE_TOLD) ?? null,
+        tell: (version) => {
+          LocalCore.writeSetting(core.app, UPDATE_TOLD, version);
+          core.change(() => core.notify('info', `ResearchBase ${version} is available. See what is new in it and install it from Settings › Updates.`, { go: 'updates' }));
+        },
+        changed: () => core.publishUpdate(), log: core.log,
+      });
+      core.updatesHere.start();
+      // How the update before this start ended, told once.
+      const previous = opts.update.previous;
+      if (previous) core.notify(previous.kind === 'failed' ? 'warning' : 'success', previous.text, previous.kind === 'failed' ? { go: 'updates' } : {});
+    }
     if (partial) core.log(new Error(`removed ${partial} partial file(s) of an unfinished import`));
     // Files imported before the last stop and not yet read are read now, and readings that failed for a passing reason
     // (the reader stopped, timed out or could not start) are tried again, up to MAX_TEXT_ATTEMPTS (review M2-05).
@@ -1109,6 +1178,7 @@ export class LocalCore {
     for (const id of [...this.uploads.keys()]) this.importAbort(id);
     this.extractor?.close();
     this.groupsHere?.close();
+    this.updatesHere?.stop();
     this.aiHere?.close();
     this.discoveryHere?.closeAll();
     this.completionHere?.stop();
@@ -1158,6 +1228,62 @@ export class LocalCore {
   }
 
   /** Only the groups changed: the rest of the projection stays as it is, however large the library (review M23-09). */
+  private publishUpdate(): void {
+    if (this.closed || !this.updatesHere) return;
+    const before = this.getSnapshot();
+    this.publish(before, { ...before, rev: this.rev + 1, update: this.updatesHere.view });
+  }
+
+  /** Checks for an update now (REQ-UPD-01). */
+  async updateCheck(): Promise<UpdateView> { return this.updating().check(); }
+  /** Downloads the update found, and checks it against its signed size and digest (REQ-UPD-02). */
+  async updateDownload(): Promise<UpdateView> { return this.updating().download(); }
+  /** Backs up every database, then has the main process start the installer (REQ-UPD-03 to 05). */
+  async updateInstall(): Promise<UpdateView> { return this.updating().install(); }
+  private updating(): UpdateService {
+    if (!this.updatesHere) throw new RefusedError('This copy of ResearchBase has no updater. Download new versions from the releases page.');
+    return this.updatesHere;
+  }
+
+  /**
+   * The backup before an update (ADR 0064 §9.5): the personal library and `app.db` in the backup format an earlier
+   * version restores, under the name its restore lists (`backup-<time>`), with `update.json` naming the update; the
+   * stored PDFs are linked rather than copied where the disk allows (they are stored by their digest and never
+   * changed); and a plain copy of each group's database beside it, which a restore leaves alone. A group's database that
+   * cannot be read is not copied, and `update.json` names it (`groupsNotCopied`): the group holds it, and fetches it
+   * again, while the person's own library must not wait for it (review R7-3-03).
+   */
+  async backupBeforeUpdate(version: string): Promise<{ dir: string; notCopied: string[] }> {
+    const done = await this.writeBackup({ link: true });
+    const notCopied: string[] = [];
+    for (const kind of ['groups', 'folder-groups'] as const) {
+      const from = path.join(this.dataDir, kind);
+      if (!fs.existsSync(from)) continue;
+      for (const f of fs.readdirSync(from, { recursive: true, withFileTypes: true })) {
+        if (!f.isFile() || f.name !== 'workspace.db') continue;
+        const src = path.join(f.parentPath, f.name);
+        // A group's own copies made before a migration are not copied again.
+        if (path.relative(from, src).split(path.sep).includes('backups')) continue;
+        const to = path.join(done.dir, 'group-databases', kind, path.relative(from, src));
+        fs.mkdirSync(path.dirname(to), { recursive: true });
+        try {
+          const db = openDatabase(src);
+          try {
+            await backup(db, to);
+          } finally {
+            db.close();
+          }
+        } catch (e) {
+          fs.rmSync(to, { force: true });
+          notCopied.push(path.join(kind, path.relative(from, src)).split(path.sep).join('/'));
+          this.log(e);
+        }
+      }
+    }
+    fs.writeFileSync(path.join(done.dir, 'update.json'), JSON.stringify({ before: version, from: this.appVersion, at: this.now(), ...(notCopied.length ? { groupsNotCopied: notCopied } : {}) }, null, 2));
+    return { dir: done.dir, notCopied };
+  }
+
   private publishGroups(): void {
     if (this.closed || !this.groupsHere) return;
     this.citeAsNow();
@@ -1317,6 +1443,7 @@ export class LocalCore {
       serverFiles: this.serverFiles,
       capabilities: { ...CAPABILITIES, pdfText: this.extractor !== null, pdfReader: this.extractor !== null, identifierLookup: this.lookupService !== null, discovery: this.discoveryHere !== null, zotero: this.zoteroApi !== null, groupWorkspaces: this.groupsHere !== null, sync: this.groupsHere !== null, ai: this.aiHere !== null, microsoft: this.cloudHere !== null, backupFolder: this.chooseFolder !== null },
       ...(this.groupsHere ? { groups: this.groupsHere.forShow } : {}),
+      ...(this.updatesHere ? { update: this.updatesHere.view } : {}),
       ...this.readInGroups(),
     };
   }
@@ -1401,7 +1528,7 @@ export class LocalCore {
   }
 
   async updateSettings(patch: Partial<AppSettings>): Promise<void> {
-    const allowed: (keyof AppSettings)[] = ['theme', 'density', 'pass1Defaults', 'highlightColors', 'markKinds', 'onboarded', 'firstSteps', 'tours', 'identifierLookup', 'lookupAfterImport', 'discoveryProviders', 'trashDays', 'backupReminder'];
+    const allowed: (keyof AppSettings)[] = ['updates', 'theme', 'density', 'pass1Defaults', 'highlightColors', 'markKinds', 'onboarded', 'firstSteps', 'tours', 'identifierLookup', 'lookupAfterImport', 'discoveryProviders', 'trashDays', 'backupReminder'];
     for (const [k, v] of Object.entries(patch)) {
       if (allowed.includes(k as keyof AppSettings)) continue;
       // Turning AI off is always accepted.
@@ -1425,6 +1552,11 @@ export class LocalCore {
     });
     // The papers it was asked for are the first it is done for.
     if (patch.lookupAfterImport) this.lookUpNew(this.unaskedPdfs());
+    // Automatic checks start or stop at once, not at the next start.
+    if (patch.updates && this.updatesHere) {
+      this.updatesHere.start();
+      this.publishUpdate();
+    }
   }
 
   // ------------------------------------------------------------------ the example (REQ-REL-03)
@@ -5319,7 +5451,7 @@ export class LocalCore {
    * A consistent copy of the personal workspace: the database through SQLite's backup interface, the referenced
    * files, and a manifest with SHA-256 of everything, in `backups/<timestamp>/`. Restore is a separate, verified step.
    */
-  private async writeBackup(): Promise<{ dir: string; files: number }> {
+  private async writeBackup(o: { link?: boolean } = {}): Promise<{ dir: string; files: number }> {
     const stamp = this.now().replace(/[:.]/g, '-');
     const dir = path.join(this.dataDir, 'backups', `backup-${stamp}`);
     fs.mkdirSync(path.join(dir, 'files'), { recursive: true });
@@ -5358,7 +5490,17 @@ export class LocalCore {
       if (!this.personal.files.has(h)) continue;
       // Copied by the file system and verified against its name; a damaged stored file fails the backup.
       const rel = path.join('files', h);
-      const { sha256, size } = await this.personal.files.copyOut(h, path.join(dir, rel));
+      // Before an update a stored file is linked where the disk allows: it is named by its digest and never changed.
+      let linked: { sha256: string; size: number } | null = null;
+      if (o.link) {
+        try {
+          fs.linkSync(this.personal.files.pathOf(h), path.join(dir, rel));
+          linked = { sha256: h, size: fs.statSync(path.join(dir, rel)).size };
+        } catch {
+          linked = null;
+        }
+      }
+      const { sha256, size } = linked ?? await this.personal.files.copyOut(h, path.join(dir, rel));
       manifest.entries.push({ path: rel.replace(/\\/g, '/'), sha256, size });
       files++;
     }

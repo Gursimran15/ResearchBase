@@ -30,7 +30,7 @@ const EVERYDAY: [words: string, finds: RegExp][] = [
   ['discover', /Discover|Find new papers/], ['google scholar', /Find new papers/], ['related', /Find new papers/], ['crossref', /Discovery services|Find new papers/], ['turn off internet', /Discovery services/], ['brave', /Discovery services/],
   ['onedrive', /Connect Zotero or Microsoft/], ['sharepoint', /Connect Zotero or Microsoft/], ['backup', /Back up now|Copies of backups/], ['usb', /Copies of backups/], ['recover', /Restore a backup|Trash/], ['new computer', /Move to a new computer|Restore a backup/], ['export everything', /Export everything/],
   ['group', /group/i], ['invite', /Join or create a group/], ['share', /Share with a group|Join or create/], ['conflict', /Share with a group/], ['reading group', /Reading group/], ['laptop', /Devices|new computer/], ['roles', /Members/], ['sync', /Sync/],
-  ['dark', /dark|Theme/i], ['my name', /Your name/], ['licence', /Version and licences/], ['update', /Version and licences/], ['help', /Go to Help|first ten/], ['tutorial', /first ten/], ['example', /first ten|Version/], ['shortcuts', /Keyboard shortcuts/], ['privacy', /privacy|What leaves/i], ['error', /does not work/], ['settings', /Go to Settings/],
+  ['dark', /dark|Theme/i], ['my name', /Your name/], ['licence', /Version and licences/], ['update', /Check for updates/], ['new version', /Check for updates/], ['help', /Go to Help|first ten/], ['tutorial', /first ten/], ['example', /first ten|Version/], ['shortcuts', /Keyboard shortcuts/], ['privacy', /privacy|What leaves/i], ['error', /does not work/], ['settings', /Go to Settings/],
 ];
 
 describe('Ctrl+K finds every feature by everyday words (U-18)', () => {

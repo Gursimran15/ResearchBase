@@ -14,7 +14,7 @@ on:
     inputs:
       tests:
         description: Window tests to run against each packaged build ("all" for every one)
-        default: app.spec.ts release.spec.ts restore.spec.ts backupFolder.spec.ts offline.spec.ts groups.spec.ts reader.spec.ts serve.spec.ts history.spec.ts reliability.spec.ts driverWait.spec.ts launchRetry.spec.ts folderGroups.spec.ts folderScenario.spec.ts selectDrag.spec.ts zotero.spec.ts
+        default: app.spec.ts release.spec.ts restore.spec.ts backupFolder.spec.ts offline.spec.ts groups.spec.ts reader.spec.ts serve.spec.ts history.spec.ts reliability.spec.ts driverWait.spec.ts launchRetry.spec.ts folderGroups.spec.ts folderScenario.spec.ts selectDrag.spec.ts zotero.spec.ts updates.spec.ts
   push:
     tags: ['v*']
 permissions:
@@ -22,7 +22,7 @@ permissions:
 env:
   # The Linux package must name a home page (K-100): the repository's own GitHub Pages site.
   RB_HOMEPAGE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
-  TESTS: ${{ inputs.tests || 'app.spec.ts release.spec.ts restore.spec.ts backupFolder.spec.ts offline.spec.ts groups.spec.ts reader.spec.ts serve.spec.ts history.spec.ts reliability.spec.ts driverWait.spec.ts launchRetry.spec.ts folderGroups.spec.ts folderScenario.spec.ts selectDrag.spec.ts zotero.spec.ts' }}
+  TESTS: ${{ inputs.tests || 'app.spec.ts release.spec.ts restore.spec.ts backupFolder.spec.ts offline.spec.ts groups.spec.ts reader.spec.ts serve.spec.ts history.spec.ts reliability.spec.ts driverWait.spec.ts launchRetry.spec.ts folderGroups.spec.ts folderScenario.spec.ts selectDrag.spec.ts zotero.spec.ts updates.spec.ts' }}
 jobs:
   windows:
     runs-on: windows-latest
@@ -147,12 +147,216 @@ jobs:
             ${{ runner.temp }}/rb-package-*/src/apps/desktop/test-results/
           retention-days: 7
 
+  rehearsal:
+    # The rehearsal of an update on an installed package (ADR 0064 §9.6, TC-UPD-05): a build of this commit with the
+    # version 0.0.0-rehearsal, a key made for this job and the port of a stand-in compiled in, is installed as a person
+    # installs it, updates itself through its own window to this run's real files (signed for the rehearsal with that
+    # key, served by the stand-in on the runner), and the library is checked in the new version. The rehearsal build is
+    # never uploaded: only the test results are kept, under a name the draft does not gather. On Linux the AppImage
+    # (ADR 0065): put in ~/Applications as a person keeps one, it replaces itself and keeps the old one as .previous; on
+    # a 22.04 runner, whose kernel lets an ordinary user make user namespaces, so it runs in Chromium's sandbox. The
+    # .deb's update needs the system's password prompt, which no runner shows: its helper is run in linux-containers.
+    needs: [windows, unix]
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, macos-15-intel, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.0
+      - name: Install
+        run: |
+          npm ci
+          npm run electron:install -w @researchbase/desktop
+      - name: The Linux runner, as a desktop
+        if: runner.os == 'Linux'
+        run: |
+          bash tools/platforms/ci-linux-setup.sh "$RUNNER_TEMP"
+          sudo apt-get install -y -q libfuse2
+      - name: This run's release files for this system
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "researchbase-$RUNNER_OS-$RUNNER_ARCH" --dir "$RUNNER_TEMP/release"
+          sums=$(find "$RUNNER_TEMP/release" -path '*/installer/SHA256SUMS.txt' | head -1)
+          if command -v sha256sum >/dev/null; then check=(sha256sum -c); else check=(shasum -a 256 -c); fi
+          (cd "$(dirname "$sums")" && "${check[@]}" SHA256SUMS.txt)
+          echo "RB_REHEARSAL_FILES=$(dirname "$sums")" >> "$GITHUB_ENV"
+      - name: The rehearsal build, installed
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "RB_REHEARSAL_SIGNING_KEY=$RUNNER_TEMP/rehearsal-key.pem" >> "$GITHUB_ENV"
+          echo "RB_REHEARSAL_PORT=47391" >> "$GITHUB_ENV"
+          key=$(node apps/desktop/tests/electron/rehearsalKey.mjs "$RUNNER_TEMP/rehearsal-key.pem")
+          npm pkg set version=0.0.0-rehearsal -w @researchbase/desktop
+          npm run build -w @researchbase/desktop
+          npm run build:electron -w @researchbase/desktop
+          npm run build -w @researchbase/server
+          RB_REHEARSAL_KEY="$key" RB_REHEARSAL_PORT=47391 node apps/desktop/electron/package.mjs test
+          RB_INSTALLER_VARIANT=test npm run installer -w @researchbase/desktop
+          out=apps/desktop/release/installer
+          if [ "$RUNNER_OS" = Windows ]; then
+            powershell -NoProfile -Command "Start-Process -Wait -FilePath '$out/ResearchBase-0.0.0-rehearsal-windows-x64-setup.exe' -ArgumentList '/S'"
+            exe="$(cygpath -m "$LOCALAPPDATA")/Programs/ResearchBase/ResearchBase.exe"
+          elif [ "$RUNNER_OS" = Linux ]; then
+            install -D -m 0755 "$out/ResearchBase-0.0.0-rehearsal-linux-x86_64.AppImage" "$HOME/Applications/ResearchBase.AppImage"
+            exe="$HOME/Applications/ResearchBase.AppImage"
+          else
+            arch=$([ "$RUNNER_ARCH" = ARM64 ] && echo arm64 || echo x64)
+            mount=$(mktemp -d)
+            hdiutil attach -nobrowse -readonly -mountpoint "$mount" "$out/ResearchBase-0.0.0-rehearsal-mac-$arch.dmg"
+            ditto "$mount/ResearchBase.app" /Applications/ResearchBase.app
+            hdiutil detach "$mount"
+            exe=/Applications/ResearchBase.app/Contents/MacOS/ResearchBase
+          fi
+          test -x "$exe"
+          echo "RB_REHEARSAL_EXE=$exe" >> "$GITHUB_ENV"
+          # The installed rehearsal build is the one tested: what the installer made is not kept.
+          rm -rf "$out"
+      - name: A screen as large as the tests' window
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: '& .\tools\platforms\ci-windows-screen.ps1'
+      - name: The rehearsal
+        shell: bash
+        working-directory: apps/desktop
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            export XDG_CURRENT_DESKTOP=GNOME
+            dbus-run-session -- bash ../../tools/platforms/ci-linux-keyring.sh xvfb-run -a -s "-screen 0 1920x1200x24" npx playwright test -c playwright.electron.config.ts rehearsal.spec.ts --workers=1
+          else
+            npx playwright test -c playwright.electron.config.ts rehearsal.spec.ts --workers=1
+          fi
+      - name: Keep the test results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rehearsal-${{ runner.os }}-${{ runner.arch }}
+          path: apps/desktop/test-results/
+          retention-days: 7
+
+  linux-containers:
+    # The Linux packages as a person installs and upgrades them (ADR 0065 §6, REQ-REL-09 to 11, LX-1 to LX-3, TC-PKG-06
+    # and 07), in a throwaway container per Ubuntu version on GitHub's runner: this run's .deb installed with apt and
+    # started by an ordinary user from the terminal command and from the menu entry's command, with Chromium's sandbox;
+    # the menu entry, its icons and StartupWMClass; the AppImage started as fetched; then rc.6's own .deb and AppImage,
+    # from its published release, started on a library rc.6 made and upgraded in place to this run's. A container runs
+    # GitHub's kernel and has no desktop: what that leaves unshown is in ADR 0065 §5. The containers run with seccomp
+    # unconfined, where an ordinary user may make user namespaces, so both packages start sandboxed by namespaces. Not
+    # with Docker's default profile: it withholds CAP_SYS_ADMIN, which Chromium's set-uid helper needs as much as the
+    # namespaces do, so no sandbox can work there and no desktop is like it (review R7-4-03, D-243). The set-uid
+    # helper, AppArmor and the AppImage's question are shown on GitHub's machines themselves (linux-machines). Without
+    # FUSE the AppImage is started with --appimage-extract-and-run, which the check says.
+    needs: [unix]
+    strategy:
+      fail-fast: false
+      matrix:
+        ubuntu: ['20.04', '22.04', '24.04']
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: This run's Linux files, and rc.6's
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name researchbase-Linux-X64 --dir "$RUNNER_TEMP/release"
+          sums=$(find "$RUNNER_TEMP/release" -path '*/installer/SHA256SUMS.txt' | head -1)
+          (cd "$(dirname "$sums")" && sha256sum -c SHA256SUMS.txt)
+          mkdir -p files/new files/rc6
+          cp "$(dirname "$sums")"/*.deb "$(dirname "$sums")"/*.AppImage files/new/
+          gh release download v1.0.0-rc.6 --repo "$GITHUB_REPOSITORY" --dir files/rc6 --pattern '*-linux-amd64.deb' --pattern '*-linux-x86_64.AppImage' --pattern SHA256SUMS.txt
+          (cd files/rc6 && grep -E 'linux-(amd64\.deb|x86_64\.AppImage)$' SHA256SUMS.txt | sha256sum -c -)
+          ls -l files/new files/rc6
+      - name: Install and start on Ubuntu ${{ matrix.ubuntu }}, user namespaces allowed (seccomp unconfined)
+        shell: bash
+        run: |
+          docker run --rm --security-opt seccomp=unconfined -v "$PWD:/w" -w /w "ubuntu:${{ matrix.ubuntu }}" \
+            bash tools/platforms/linux-container-check.sh files/new/*.deb files/new/*.AppImage
+      - name: Upgrade from rc.6 on Ubuntu ${{ matrix.ubuntu }}
+        if: always()
+        shell: bash
+        run: |
+          docker run --rm --security-opt seccomp=unconfined -v "$PWD:/w" -w /w "ubuntu:${{ matrix.ubuntu }}" \
+            bash tools/platforms/linux-upgrade-check.sh files/rc6/*.deb files/new/*.deb packages/core/src/fixtures/library-1.0.0-rc.6.json.gz files/rc6/*.AppImage files/new/*.AppImage
+
+  linux-machines:
+    # The Linux packages on GitHub's throwaway Ubuntu machines themselves, not in a container (review R7-4-03): their
+    # own kernel, AppArmor (24.04 restricts user namespaces to programs whose profile allows them), FUSE and polkit.
+    # First the upgrade from rc.6's own .deb and AppImage with a library rc.6 made, the .deb's ending with apt remove; then this run's .deb and
+    # AppImage installed and started by an ordinary user, then again with user namespaces refused to ordinary users
+    # (kernel.unprivileged_userns_clone=0), where the .deb's renderers must be sandboxed by its set-uid helper and the
+    # AppImage must ask before it starts without the sandbox, and start when the person chooses to (D-242). Still no
+    # desktop: X11 under Xvfb, no menu, no password prompt answered (ADR 0065 §5).
+    needs: [unix]
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: This run's Linux files, and rc.6's
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name researchbase-Linux-X64 --dir "$RUNNER_TEMP/release"
+          sums=$(find "$RUNNER_TEMP/release" -path '*/installer/SHA256SUMS.txt' | head -1)
+          (cd "$(dirname "$sums")" && sha256sum -c SHA256SUMS.txt)
+          mkdir -p files/new files/rc6
+          cp "$(dirname "$sums")"/*.deb "$(dirname "$sums")"/*.AppImage files/new/
+          gh release download v1.0.0-rc.6 --repo "$GITHUB_REPOSITORY" --dir files/rc6 --pattern '*-linux-amd64.deb' --pattern '*-linux-x86_64.AppImage' --pattern SHA256SUMS.txt
+          (cd files/rc6 && grep -E 'linux-(amd64\.deb|x86_64\.AppImage)$' SHA256SUMS.txt | sha256sum -c -)
+          # The ordinary user who starts ResearchBase cannot enter the runner's home: the checks run from a folder of root's.
+          sudo install -d -m 0755 /srv/rb-check
+          sudo cp -r tools/platforms files packages/core/src/fixtures/library-1.0.0-rc.6.json.gz /srv/rb-check/
+          sudo chmod -R a+rX /srv/rb-check
+      - name: The start check's own test (stand-ins, no window; review R7-4b-04)
+        shell: bash
+        run: bash tools/platforms/tests/linux-start-check.test.sh
+      - name: Upgrade from rc.6 on ${{ matrix.os }}
+        shell: bash
+        working-directory: /srv/rb-check
+        run: sudo bash platforms/linux-upgrade-check.sh files/rc6/*.deb files/new/*.deb library-1.0.0-rc.6.json.gz files/rc6/*.AppImage files/new/*.AppImage
+      - name: Install and start on ${{ matrix.os }}, then with user namespaces refused
+        if: always()
+        shell: bash
+        working-directory: /srv/rb-check
+        run: sudo bash platforms/linux-container-check.sh files/new/*.deb files/new/*.AppImage
+
   gather:
     # On a run started by hand: the draft's gathering on this run's real files, writing nothing (review R5-6b-02), so
     # that the tag's run meets no layout or name for the first time. tools/public/publish.py tags only a run where this
     # job passed.
     if: github.event_name == 'workflow_dispatch'
-    needs: [windows, unix]
+    needs: [windows, unix, rehearsal, linux-containers, linux-machines]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -175,9 +379,9 @@ jobs:
           cat release/SHA256SUMS.txt
 
   draft:
-    # Only on a tag, and only when every system built and passed its tests.
+    # Only on a tag, and only when every system built and passed its tests and its rehearsal.
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [windows, unix]
+    needs: [windows, unix, rehearsal, linux-containers, linux-machines]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

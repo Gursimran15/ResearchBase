@@ -54,7 +54,7 @@ const SECRET = /^[A-Za-z0-9_-]{43}$/;
  * - `POST /v1/workspaces/:ws/invitations` `{ role, days, email? }`, `GET` the same, `POST .../:inv/revoke`;
  * - `POST /v1/invitations/redeem` `{ secret }`, and for a key account `commitment` and `name` (ADR 0052);
  * - `POST /v1/workspaces/:ws/projects` `{ name, visibility }`, `GET` the same, `POST .../:p/access`
- *   `{ version, visibility, selectedMemberIds, roleOverrides }`, `POST .../:p/online-only` `{ onlineOnly }`, `POST .../:p/ai-rule` `{ rule }`;
+ *   `{ version, visibility, selectedMemberIds, roleOverrides }`, `POST .../:p/online-only` `{ onlineOnly }`, `POST .../:p/ai-rule` `{ rule }`, `POST .../:p/internal-reading` `{ on }` (D-235);
  * - `GET /v1/workspaces/:ws/audit?project=&before=`: what was recorded, as far as the caller may know it (ADR 0024).
  * A workspace the caller is not an active member of is "not found", whatever exists.
  */
@@ -296,6 +296,16 @@ export function workspaceRoutes(app: Hono, env: WorkspaceRouteEnv): WorkspaceGat
     if (typeof body?.onlineOnly !== 'boolean') return bad(c, 'Send { onlineOnly }.');
     return run(c, async () => {
       await pr.setOnlineOnly(who(c), p[0]!, p[1]!, body.onlineOnly as boolean);
+      return c.body(null, 204);
+    });
+  });
+  app.post('/v1/workspaces/:ws/projects/:p/internal-reading', signedIn, memberGate, async (c) => {
+    const p = ids(c, 'ws', 'p');
+    if (!p) return notFound(c);
+    const body = await jsonBody(c);
+    if (typeof body?.on !== 'boolean') return bad(c, 'Send { on }.');
+    return run(c, async () => {
+      await pr.setInternalReading(who(c), p[0]!, p[1]!, body.on as boolean);
       return c.body(null, 204);
     });
   });

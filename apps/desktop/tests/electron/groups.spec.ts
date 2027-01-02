@@ -79,10 +79,10 @@ class Person {
   app: ElectronApplication | null = null;
   page!: Page;
   readonly dir = tempData();
-  constructor(readonly who: TestIdentity) { open.push(this); }
+  constructor(readonly who: TestIdentity, private readonly env: Record<string, string> = {}) { open.push(this); }
 
   async start(): Promise<this> {
-    ({ app: this.app, page: this.page } = await launch(this.dir));
+    ({ app: this.app, page: this.page } = await launch(this.dir, this.env));
     await this.app.evaluate(() => {
       const g = globalThis as unknown as Hooks;
       g.__signIn = { answer: true, asked: [], opened: [] };
@@ -1276,6 +1276,136 @@ test('selective synchronization through the screens: a member keeps one project 
   expect(kept()).toHaveLength(1);
 });
 
+test('Internal Research Group Reading through the windows: turned on by the owner, PDFs shared in one go with a report, kept offline by a member and read with the server gone, never saved (D-235, TC-SHR-08, TC-SHR-09)', async () => {
+  test.setTimeout(300_000);
+  const to = (p: Person, where: string) => p.page.getByRole('navigation').getByRole('button', { name: where, exact: true }).click();
+  const closed = async (d: Locator) => { await d.getByRole('button', { name: 'Close' }).last().click(); await expect(d).toBeHidden(); };
+  const digest = (b: Buffer) => createHash('sha256').update(b).digest('hex');
+  const ada = await adaWithGroup();
+  const asAda = await api('ada');
+  const ws = (await asAda<{ workspaces: { id: string }[] }>('GET', '/v1/workspaces')).workspaces[0]!.id;
+  const { projectId } = await asAda<{ projectId: string }>('POST', `/v1/workspaces/${ws}/projects`, { name: 'Shared', visibility: 'group' });
+  await asAda('POST', `/v1/workspaces/${ws}/projects/${projectId}/file-policy`, { policy: 'any-audience' });
+  const { invitation } = await asAda<{ invitation: string }>('POST', `/v1/workspaces/${ws}/invitations`, { role: 'researcher', days: 7, email: 'ben@example.org' });
+  await ada.exchange();
+  const project = async (p: Person) => {
+    await to(p, 'Library');
+    await p.page.getByRole('group', { name: 'Group Synthetic lab' }).getByRole('button', { name: /^Shared/ }).click();
+  };
+
+  // Ada, the project's owner, turns it on in its PDF sharing after reading what it means.
+  await project(ada);
+  await ada.page.getByRole('button', { name: 'PDF sharing…' }).click();
+  const sharing = ada.page.getByRole('dialog', { name: 'PDF sharing in Shared' });
+  await sharing.getByRole('button', { name: 'Turn it on…' }).click();
+  await expect(sharing.getByText(/ResearchBase cannot read a licence/)).toBeVisible();
+  await sharing.getByRole('button', { name: 'Turn it on for Shared' }).click();
+  await expect(sharing.getByText('Internal Research Group Reading is on.')).toBeVisible();
+  expect(await violations(ada.page)).toEqual([]);
+  await closed(sharing);
+  expect((await asAda<{ projects: { id: string; internalReading: boolean }[] }>('GET', `/v1/workspaces/${ws}/projects`)).projects.find((p) => p.id === projectId)!.internalReading).toBe(true);
+
+  // She imports two PDFs she reads through her institution's licence, and shares both with their PDFs in one go.
+  const pdfs = ['Licensed one', 'Licensed two'].map((title) => ({ title, bytes: Buffer.from(syntheticPdf([[title, `zyxinternal words of ${title}.`]])) }));
+  for (const { title, bytes } of pdfs) fs.writeFileSync(path.join(ada.dir, `${title.replace(' ', '_')}.pdf`), bytes);
+  await to(ada, 'Library');
+  await ada.page.getByRole('button', { name: /^All papers/ }).click();
+  await ada.page.getByRole('button', { name: 'Import', exact: true }).click();
+  await ada.page.getByRole('menuitem', { name: /Import PDFs/ }).click();
+  await ada.page.getByTestId('import-input').setInputFiles(pdfs.map(({ title }) => path.join(ada.dir, `${title.replace(' ', '_')}.pdf`)));
+  await ada.page.getByRole('button', { name: 'Import 2' }).click();
+  for (const { title } of pdfs) await ada.page.getByRole('checkbox', { name: new RegExp(`^Select ${title}`) }).click();
+  await ada.page.getByRole('button', { name: 'Share with a group…' }).click();
+  const copy = ada.page.getByRole('dialog', { name: 'Share 2 papers with a group' });
+  await copy.getByRole('checkbox', { name: 'Then share their PDFs…' }).check();
+  await copy.getByRole('button', { name: 'Copy to the group' }).click();
+  const batch = ada.page.getByRole('dialog', { name: 'Share PDFs with Shared' });
+  await expect(batch).toBeVisible({ timeout: 60_000 });
+  await batch.getByRole('combobox', { name: 'Why may these files be passed on?' }).selectOption('institutional-licence');
+  // Their status came from the files, and nobody confirmed it: asked paper by paper (R7-1-05).
+  for (const { title } of pdfs) await batch.getByRole('listitem', { name: title }).getByRole('checkbox', { name: /published, accepted or a preprint/ }).check();
+  await batch.getByRole('checkbox', { name: /passing these files on to the members of Shared is permitted/ }).check();
+  await batch.getByRole('checkbox', { name: /authorized user under my institution’s licence/ }).check();
+  await batch.getByRole('checkbox', { name: /Remember my preference for this project/ }).check();
+  expect(await violations(ada.page)).toEqual([]);
+  await batch.getByRole('button', { name: 'Share 2 PDFs' }).click();
+  const report = ada.page.getByRole('dialog', { name: 'PDFs shared with Shared' });
+  await expect(report.getByRole('status')).toContainText('2 PDFs shared, 0 skipped, 0 failed.', { timeout: 120_000 });
+  await expect(report.getByRole('region', { name: 'Shared for internal reading' })).toContainText('Licensed one');
+  await closed(report);
+
+  // A third paper under the remembered preference: its status is not confirmed, so it is not shared unasked; the report says why.
+  const third = Buffer.from(syntheticPdf([['Licensed three', 'zyxinternal words of three.']]));
+  fs.writeFileSync(path.join(ada.dir, 'Licensed_three.pdf'), third);
+  await ada.page.getByRole('button', { name: /^All papers/ }).click();
+  await ada.page.getByRole('button', { name: 'Import', exact: true }).click();
+  await ada.page.getByRole('menuitem', { name: /Import PDFs/ }).click();
+  await ada.page.getByTestId('import-input').setInputFiles(path.join(ada.dir, 'Licensed_three.pdf'));
+  await ada.page.getByRole('button', { name: 'Import 1' }).click();
+  await ada.page.getByRole('checkbox', { name: /^Select Licensed three/ }).click();
+  await ada.page.getByRole('button', { name: 'Share with a group…' }).click();
+  const again = ada.page.getByRole('dialog', { name: 'Share 1 paper with a group' });
+  await expect(again.getByRole('checkbox', { name: /Share their PDFs too, as you chose for Shared/ })).toBeChecked();
+  await again.getByRole('button', { name: 'Copy to the group' }).click();
+  const skipped = ada.page.getByRole('dialog', { name: 'PDFs shared with Shared' });
+  await expect(skipped.getByRole('region', { name: 'Skipped' })).toContainText(/Licensed three: .*nobody has confirmed its status/, { timeout: 60_000 });
+  await closed(skipped);
+  await to(ada, 'Sync and storage');
+  await ada.exchange();
+
+  // Ben joins, keeps the project always available offline: both files come by themselves.
+  // A PDF in place of the print dialog, so that a print would be seen (RB_TEST_PRINT_TO_PDF, unpacked builds only).
+  const ben = await new Person('ben', { RB_TEST_PRINT_TO_PDF: '1' }).start();
+  await ben.join(invitation);
+  await ben.inBrowser();
+  await expect(ben.group().getByRole('status')).toContainText('Exchanged');
+  await project(ben);
+  await ben.page.getByRole('button', { name: 'Keep here: On demand…' }).click();
+  const choice = ben.page.getByRole('dialog', { name: 'Keep on this computer: the project “Shared”' });
+  await choice.getByRole('radio', { name: /^Always available offline/ }).check();
+  await choice.getByRole('button', { name: 'Save' }).click();
+  await expect(choice).toBeHidden();
+  await to(ben, 'Sync and storage');
+  await ben.exchange();
+  const kept = () => (fs.existsSync(path.join(ben.dir, 'data', 'groups')) ? filesOf(path.join(ben.dir, 'data', 'groups')).filter((f) => pdfs.some((x) => path.basename(f) === digest(x.bytes))) : []);
+  await expect.poll(() => kept().length, { timeout: 60_000 }).toBe(2);
+
+  // His files dialog: for internal reading, with no Save a copy; the core refuses it too (R7-1-04).
+  const filesOfPaper = async (p: Person, title: string) => {
+    await project(p);
+    const box = p.page.getByRole('table', { name: 'The group’s papers' }).getByRole('checkbox', { name: new RegExp(`^Select ${title}`) });
+    if (!(await box.isChecked())) await box.click();
+    await p.page.getByRole('button', { name: 'Files…' }).click();
+    return p.page.getByRole('dialog', { name: /^Files of/ });
+  };
+  let his = await filesOfPaper(ben, 'Licensed one');
+  const row = his.getByRole('listitem', { name: 'Licensed_one.pdf' });
+  await expect(row).toContainText('For internal reading in the project only: it is read in ResearchBase, not saved or printed outside it.');
+  await expect(row).toContainText(', for internal reading');
+  await expect(row.getByRole('button', { name: 'Save a copy…' })).toHaveCount(0);
+  expect(await violations(ben.page)).toEqual([]);
+  const paper = (await ben.page.evaluate(async (w) => (await (globalThis as unknown as { rb: { call: (m: string, a: unknown[]) => Promise<{ value: { papers: { id: string; title: string }[] } }> } }).rb.call('groupLibrary', [w])).value.papers, ws)).find((p) => p.title === 'Licensed one')!;
+  const versionId = (await asAda<{ versions: { id: string }[] }>('GET', `/v1/workspaces/${ws}/works/${paper.id}/versions?reading=internal`)).versions[0]!.id;
+  const refused = await ben.page.evaluate(async ([w, p, v]) => (await (globalThis as unknown as { rb: { call: (m: string, a: unknown[]) => Promise<{ ok: boolean; error?: { message: string } }> } }).rb.call('groupSaveVersion', [w, p, v])), [ws, paper.id, versionId] as const);
+  expect(refused).toMatchObject({ ok: false, error: { message: expect.stringMatching(/internal reading in its project only/) } });
+  // An older client, which does not ask `reading=internal`, is not given it.
+  expect((await asAda<{ versions: unknown[] }>('GET', `/v1/workspaces/${ws}/works/${paper.id}/versions`)).versions).toEqual([]);
+  await closed(his);
+
+  // The server goes away. He still reads it, from the copy kept here.
+  await stopServer();
+  his = await filesOfPaper(ben, 'Licensed one');
+  await expect(his.getByRole('alert')).toBeVisible({ timeout: 30_000 });
+  await his.getByRole('button', { name: 'Read Licensed_one.pdf' }).click();
+  const first = ben.page.locator('[data-pdf-page="1"]');
+  await expect(first).toHaveAttribute('data-state', 'drawn', { timeout: 30_000 });
+  await expect(first).toContainText('zyxinternal words of Licensed one');
+  // Ctrl+P does not print it: the print dialog could save it as a PDF (R7-2-01).
+  await ben.page.keyboard.press('ControlOrMeta+p');
+  await expect(ben.page.locator('.reader-status')).toHaveText('This file is shared for internal reading in its project only. It is read in ResearchBase and not printed.');
+  expect(await ben.app!.evaluate(() => (globalThis as unknown as { __rbStats: { printed: unknown[] } }).__rbStats.printed)).toEqual([]);
+});
+
 test('offline on two computers: both change the same page while the server is away; on its return one sees the conflict and keeps both (REQ-SHR-07, TC-SYN-03)', async () => {
   test.setTimeout(240_000);
   const to = (p: Person, where: string) => p.page.getByRole('navigation').getByRole('button', { name: where, exact: true }).click();
@@ -1292,6 +1422,7 @@ test('offline on two computers: both change the same page while the server is aw
   const bib = path.join(ada.dir, 'one.bib');
   fs.writeFileSync(bib, '@article{talk2024, author = {Example, Ada}, title = {A paper to talk about}, journal = {Synthetic Letters}, year = 2024}');
   await to(ada, 'Library');
+  await ada.page.getByRole('button', { name: /^All papers/ }).click();
   await ada.page.getByRole('button', { name: 'Import', exact: true }).click();
   await ada.page.getByRole('menuitem', { name: /Import references/ }).click();
   await ada.page.getByTestId('references-input').setInputFiles(bib);
@@ -1666,10 +1797,12 @@ test('the owner’s scenario on three computers and a server: shared, downloaded
   fs.writeFileSync(path.join(ada.dir, 'Reading_in_groups.pdf'), pdf);
   fs.writeFileSync(path.join(ada.dir, 'two.bib'), '@article{chg2024, author = {Example, Ada}, title = {A paper to change}, journal = {Synthetic Letters}, year = 2024}\n@article{brd2024, author = {Example, Ada}, title = {Zyxboard plans of the lab}, journal = {Synthetic Letters}, year = 2024}');
   await to(ada, 'Library');
+  await ada.page.getByRole('button', { name: /^All papers/ }).click();
   await ada.page.getByRole('button', { name: 'Import', exact: true }).click();
   await ada.page.getByRole('menuitem', { name: /Import PDFs/ }).click();
   await ada.page.getByTestId('import-input').setInputFiles(path.join(ada.dir, 'Reading_in_groups.pdf'));
   await ada.page.getByRole('button', { name: 'Import 1' }).click();
+  await ada.page.getByRole('button', { name: /^All papers/ }).click();
   await ada.page.getByRole('button', { name: 'Import', exact: true }).click();
   await ada.page.getByRole('menuitem', { name: /Import references/ }).click();
   await ada.page.getByTestId('references-input').setInputFiles(path.join(ada.dir, 'two.bib'));

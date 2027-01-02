@@ -54,6 +54,7 @@ const settingsPatch = obj({
   pass1Defaults: obj({ topFew: int(0, 100), randomBelowCut: int(0, 100), outsideInterests: int(0, 100) }),
   highlightColors: record(category, colour), markKinds: arr(ownKind, 40),
   onboarded: bool, firstSteps: obj({ marked: bool, cited: bool, closed: bool }), tours: obj({ done: arr(str(40), 40), declined: arr(str(40), 40) }), identifierLookup: bool, lookupAfterImport: bool, trashDays: nullable(oneOf(30, 90, 365)), backupReminder: nullable(oneOf(7, 14, 30)), discoveryProviders: obj({ openalex: bool, crossref: bool, arxiv: bool, semanticscholar: bool, unpaywall: bool, dblp: bool }, { partial: true }) as V<AppSettings['discoveryProviders']>,
+  updates: obj({ channel: nullable(oneOf('stable', 'prerelease')), auto: bool }),
 }, { partial: true });
 
 const pass1Patch = obj({
@@ -193,6 +194,7 @@ const GROUP_ADMIN_CHANGES = {
   'create-project': obj({ do: oneOf('create-project'), name: str(200), visibility }),
   'online-only': obj({ do: oneOf('online-only'), projectId: id, onlineOnly: bool }),
   'ai-rule': obj({ do: oneOf('ai-rule'), projectId: id, rule: aiMode }),
+  'internal-reading': obj({ do: oneOf('internal-reading'), projectId: id, on: bool }),
   'file-policy': obj({ do: oneOf('file-policy'), projectId: id, policy: oneOf('none', 'selected-members', 'any-audience') }),
   'project-access': obj({ do: oneOf('project-access'), projectId: id, version: int(0), ownerId: id, visibility, selectedMemberIds: arr(id, 1000), roleOverrides: record(id, role, 1000) }),
 } satisfies { [K in GroupAdminChange['do']]: V<Extract<GroupAdminChange, { do: K }>> };
@@ -203,7 +205,7 @@ const groupAdminChange: V<GroupAdminChange> = (x, at) => {
 };
 
 const shareFile = obj({
-  workId: id, projectId: id, kind: oneOf('pdf', 'supplement'), label: str(200), confirmed: bool,
+  workId: id, projectId: id, kind: oneOf('pdf', 'supplement'), label: str(200), confirmed: bool, internalReading: optional(bool), publicChecked: optional(bool),
   rights: obj({ basis: oneOf('open-licence', 'own-work', 'author-permission', 'institutional-licence', 'publisher-restricted', 'unknown'), licence: str(200), unpublished: bool, institutionApproved: bool }),
 });
 
@@ -269,6 +271,9 @@ const METHODS: Record<string, Method> = {
   closeDiscovery: def([id], (c, [x]) => c.closeDiscovery(x)),
   getCopy: def([id, str(400), id, str(1_000)], (c, [s, f, w, u]) => c.getCopy(s, f, w, u)),
   stopCopy: def([], (c) => c.stopCopy()),
+  updateCheck: def([], (c) => c.updateCheck()),
+  updateDownload: def([], (c) => c.updateDownload()),
+  updateInstall: def([], (c) => c.updateInstall()),
   planDiscovered: def([id, arr(str(400), MOST_FOUND)], (c, [x, f]) => c.planDiscovered(x, f)),
   searchWeb: def([str(1_000), int(1, 100)], (c, [w, p]) => c.searchWeb(w, p)),
   stopWebSearch: def([], (c) => c.stopWebSearch()),
@@ -495,6 +500,7 @@ const METHODS: Record<string, Method> = {
   folderGroupSetRole: def([id, str(200), oneOf('member', 'reader'), optional(bool), optional(bool)], (c, [w, k, r, now, readNow]) => c.folderGroupSetRole(w, k, r, now === true, readNow === true)),
   folderGroupSetAdmin: def([id, str(200), bool, optional(bool)], (c, [w, k, admin, readNow]) => c.folderGroupSetAdmin(w, k, admin, readNow === true)),
   folderGroupCreateProject: def([id, str(300)], (c, [w, n]) => c.folderGroupCreateProject(w, n)),
+  folderGroupSetInternalReading: def([id, id, bool], (c, [w, p, on]) => c.folderGroupSetInternalReading(w, p, on)),
   folderGroupRestrictProject: def([id, str(300), arr(str(200), 500)], (c, [w, n, keys]) => c.folderGroupRestrictProject(w, n, keys)),
   folderGroupRestricted: def([id], (c, [w]) => c.folderGroupRestricted(w)),
   folderGroupProjectMember: def([id, str(200), str(200), bool, optional(bool), optional(bool)], (c, [w, p, k, m, now, readNow]) => c.folderGroupProjectMember(w, p, k, m, now === true, readNow === true)),
@@ -513,6 +519,7 @@ const METHODS: Record<string, Method> = {
   groupRead: def([id, id, id], (c, [w, x, v]) => c.groupRead(w, x, v)),
   groupText: def([id, id, id], (c, [w, x, v]) => c.groupText(w, x, v)),
   groupOpenVersion: def([id, id, id], (c, [w, x, v]) => c.groupOpenVersion(w, x, v)),
+  groupSaveVersion: def([id, id, id], (c, [w, x, v]) => c.groupSaveVersion(w, x, v)),
   groupWithdrawGrant: def([id, id], (c, [w, g]) => c.groupWithdrawGrant(w, g)),
   groupCancelTransfer: def([id], (c, [t]) => c.groupCancelTransfer(t)),
   groupDecide: def([id, groupDecision], (c, [w, d]) => c.groupDecide(w, d)),

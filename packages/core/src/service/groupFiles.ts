@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
-import type { GroupFileVersion, GroupFilesView, GroupShareResult, GroupUsage, ShareFileInput } from '@researchbase/domain/groupFiles';
+import { internalOnly, type GroupFileVersion, type GroupFilesView, type GroupShareResult, type GroupUsage, type ShareFileInput } from '@researchbase/domain/groupFiles';
 import type { PageTextMap } from '@researchbase/domain/pdftext';
 import { isAiMode } from '@researchbase/domain/ai/privacy';
 import type { AiPrivacyMode, Id } from '@researchbase/domain/types';
@@ -17,6 +17,12 @@ import type { StoredFile } from '../pdf/storedFile';
  * interruption is not sent again. A fetched file is used only once its whole content has the digest the server listed
  * for it, and is kept in the group's own folder, apart from the personal library's files.
  */
+
+/**
+ * Said when listing and fetching files: this client keeps a file shared for internal reading inside ResearchBase. A
+ * server lists and serves such a file only to a client that says so, so an older one is not given it (D-235, R7-1-01).
+ */
+export const READS = '?reading=internal';
 export interface FileAnswer {
   status: number;
   /** The answer as JSON, or null when it is none. */
@@ -87,7 +93,7 @@ function readVersion(v: unknown, workId: Id): GroupFileVersion {
     grants: (x.grants as unknown[]).map((g) => {
       need(isObject(g) && ID.test(String(g.id)) && ID.test(String(g.projectId)) && typeof g.canWithdraw === 'boolean');
       const y = g as Record<string, unknown>;
-      return { id: String(y.id), projectId: String(y.projectId), approvedBy: line(y.approvedBy, 100), approvedAt: line(y.approvedAt, 40), canWithdraw: y.canWithdraw as boolean };
+      return { id: String(y.id), projectId: String(y.projectId), approvedBy: line(y.approvedBy, 100), approvedAt: line(y.approvedAt, 40), canWithdraw: y.canWithdraw as boolean, ...(y.reading === 'internal' ? { reading: 'internal' as const } : {}) };
     }),
   };
 }
@@ -133,7 +139,7 @@ export class GroupFiles {
    * listed is deleted: its grant was withdrawn or suspended (D-46).
    */
   async versions(workId: Id): Promise<GroupFilesView> {
-    const r = await this.ask('GET', `/works/${encodeURIComponent(workId)}/versions`, 200);
+    const r = await this.ask('GET', `/works/${encodeURIComponent(workId)}/versions${READS}`, 200);
     const paper = readPaper(r.json, workId);
     // All of the answer is read before any of it is acted on.
     const usage = readUsage(r.json!.usage);
@@ -172,7 +178,7 @@ export class GroupFiles {
   async refresh(workIds: readonly Id[]): Promise<void> {
     for (let i = 0; i < workIds.length; i += LISTED_MAX) {
       const asked = workIds.slice(i, i + LISTED_MAX);
-      const r = await this.ask('POST', '/versions', 200, { json: { workIds: asked } });
+      const r = await this.ask('POST', `/versions${READS}`, 200, { json: { workIds: asked } });
       need(Array.isArray(r.json?.papers) && r.json.papers.length === asked.length);
       this.take((r.json!.papers as unknown[]).map((p, n) => {
         need(isObject(p) && p.workId === asked[n]);
@@ -235,6 +241,7 @@ export class GroupFiles {
     const asked = (await this.ask('POST', '/files', 200, {
       json: {
         workId: o.workId, versionId, projectId: o.projectId, sha256: source.sha256, size: source.size, kind: o.kind, label: o.label, fileName: source.fileName, rights: o.rights, confirmed: o.confirmed,
+        ...(o.internalReading === true ? { internalReading: true } : {}), ...(o.publicChecked === true ? { publicChecked: true } : {}),
       },
     }, signal)).json!;
     if (asked.status === 'not-shared') {
@@ -243,8 +250,13 @@ export class GroupFiles {
       this.setMeta(mark, null);
       return { shared: false, needsConfirmation: out.share === 'needs-confirmation', explanation: line(out.explanation, 500) };
     }
-    const published = (): GroupShareResult => { this.setMeta(mark, null); return { shared: true, versionId }; };
-    if (asked.status === 'published') return published();
+    const published = (said: Record<string, unknown>): GroupShareResult => {
+      this.setMeta(mark, null);
+      // As the group holds it now (R7-2-02); a server that does not say leaves it unsaid.
+      const reading = said.reading === 'internal' ? 'internal' : said.reading === 'normal' ? 'ordinary' : null;
+      return { shared: true, versionId, ...(reading ? { reading } : {}) };
+    };
+    if (asked.status === 'published') return published(asked);
     need(asked.status === 'upload' && UPLOAD.test(String(asked.uploadId)));
     const partSize = count(asked.partSize, PART_MAX);
     need(partSize > 0 && asked.parts === Math.ceil(source.size / partSize));
@@ -265,7 +277,7 @@ export class GroupFiles {
           have += bytesRead;
         }
         const r = (await this.ask('PUT', `${upload}/parts/${next}`, 200, { bytes }, signal)).json;
-        if (r?.status === 'published') return published();
+        if (r?.status === 'published') return published(r);
         need(r?.status === 'received' && r.received === next + 1 && next + 1 < parts);
         next++;
         onPart?.(next, parts);
@@ -286,8 +298,11 @@ export class GroupFiles {
     await this.ask('POST', `/grants/${encodeURIComponent(grantId)}/withdraw`, 204, { json: {} });
   }
 
-  /** The bytes of a listed file: from here, or fetched, verified and kept first. */
-  async open(workId: Id, versionId: Id, onPart?: (done: number, of: number) => void, signal?: AbortSignal): Promise<{ bytes: Uint8Array; fileName: string }> {
+  /**
+   * The bytes of a listed file: from here, or fetched, verified and kept first. `internalOnly`: every grant this
+   * member reads it by is for internal reading, so the window neither prints it nor shows parts of it in print (R7-2-01).
+   */
+  async open(workId: Id, versionId: Id, onPart?: (done: number, of: number) => void, signal?: AbortSignal): Promise<{ bytes: Uint8Array; fileName: string; internalOnly: boolean }> {
     await this.look(workId, signal);
     const v = this.known(workId).find((x) => x.id === versionId);
     if (!v) throw new GroupFileError('not-here', NOT_LISTED);
@@ -296,7 +311,7 @@ export class GroupFiles {
     try {
       const bytes = await this.whole(v, onPart, signal);
       use.shown = true;
-      return { bytes, fileName: v.fileName };
+      return { bytes, fileName: v.fileName, internalOnly: internalOnly(v) };
     } finally {
       this.endUse(v.sha256);
     }
@@ -451,7 +466,7 @@ export class GroupFiles {
     try {
       for (let n = 0; n < v.parts; n++) {
         signal?.throwIfAborted();
-        const { bytes } = await this.ask('GET', `/versions/${encodeURIComponent(v.id)}/parts/${n}`, 200, undefined, signal);
+        const { bytes } = await this.ask('GET', `/versions/${encodeURIComponent(v.id)}/parts/${n}${READS}`, 200, undefined, signal);
         if (bytes.length !== (n < v.parts - 1 ? v.partSize : v.size - v.partSize * (v.parts - 1))) throw notUnderstood();
         u.append(bytes);
         onPart?.(n + 1, v.parts);

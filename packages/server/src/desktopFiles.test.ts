@@ -291,7 +291,7 @@ describe('files of a group on the desktop', () => {
     let withdrawn: Promise<unknown> | null = null;
     const held = new GroupFiles(b.db, b.store, {
       send: async (m, p, body, signal) => {
-        if (p.endsWith('/parts/1')) {
+        if (/\/parts\/1(\?|$)/.test(p)) {
           // The bytes have left the server when it is withdrawn and the list is read again.
           const r = await b.transport.send(m, p, body, signal);
           withdrawn = a.files.versions('work_files_01').then((x) => a.files.withdraw(x.versions[0]!.grants[0]!.id)).then(() => b.files.versions('work_files_01'));

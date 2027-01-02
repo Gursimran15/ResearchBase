@@ -10,7 +10,8 @@ import type { RemoteCore } from '../../../remote/remoteCore';
 export interface PdfPaper {
   /** What the reader shows: the document, a reason it cannot be shown, or null while it opens. */
   opened: { doc: PaperDocument; versionId: Id } | { error: string } | null;
-  pdf: { proxy: PDFDocumentProxy; map: PageTextMap } | null;
+  /** `internalOnly`: a group's file shared only for internal reading; it is read here and not printed (R7-2-01). */
+  pdf: { proxy: PDFDocumentProxy; map: PageTextMap; internalOnly: boolean } | null;
 }
 
 type Source = Pick<RemoteCore, 'readTextMap' | 'readVersion' | 'groupText' | 'groupOpenVersion'>;
@@ -42,7 +43,7 @@ export function usePdfPaper(source: Source | null, wv: WorkView | undefined, ver
   // A group's paper: the file and its text come from the group's copy, under the group's name for the paper.
   const groupId = wv?.group?.workspaceId ?? null;
   const there = wv?.group?.workId ?? null;
-  const [state, setState] = useState<{ vid: Id; doc: PaperDocument; pdf: { proxy: PDFDocumentProxy; map: PageTextMap } } | { vid: Id; error: string } | null>(null);
+  const [state, setState] = useState<{ vid: Id; doc: PaperDocument; pdf: { proxy: PDFDocumentProxy; map: PageTextMap; internalOnly: boolean } } | { vid: Id; error: string } | null>(null);
 
   useEffect(() => {
     if (!source || !vid || !workId) return;
@@ -60,7 +61,7 @@ export function usePdfPaper(source: Source | null, wv: WorkView | undefined, ver
         destroy = task.destroy;
         const proxy = await task.promise;
         if (!live) return;
-        setState({ vid, doc: pdfPaperDocument(workId, vid, map), pdf: { proxy, map } });
+        setState({ vid, doc: pdfPaperDocument(workId, vid, map), pdf: { proxy, map, internalOnly: 'internalOnly' in file && file.internalOnly === true } });
       } catch (e) {
         if (live) setState({ vid, error: `The PDF could not be opened. ${e instanceof Error ? e.message : ''}`.trim() });
       }

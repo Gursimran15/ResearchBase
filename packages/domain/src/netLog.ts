@@ -28,6 +28,7 @@ export const ROUTE_LABEL: Record<string, string> = {
   identity: 'Sign-in',
   storage: 'Backup place',
   'storage-link': 'Backup place (link)',
+  updates: 'Checking for updates',
 };
 
 export const OUTCOME_LABEL: Record<NetworkLogLine['outcome'], string> = {

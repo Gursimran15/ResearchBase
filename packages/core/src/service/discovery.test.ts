@@ -30,7 +30,7 @@ const send: FetchLike = async (url, init) => {
 };
 const secrets: SecretStore = { get: async (k) => kept.get(k) ?? null, set: async (k, v) => { kept.set(k, v); }, delete: async (k) => { kept.delete(k); } };
 const open = async () => {
-  core = await LocalCore.open({ dataDir: t.dir, extractor: new InProcessExtractor(pdfjsPackageDir()), network: { fetch: send, files: send }, host: { secrets, openBrowser: async () => false } as never, pacing: { now: () => clock, sleep: async (ms) => { clock += ms; } } });
+  core = await LocalCore.open({ dataDir: t.dir, extractor: new InProcessExtractor(pdfjsPackageDir()), network: { fetch: send, files: send }, host: { secrets, openBrowser: async () => false } as never, pacing: { now: () => clock, sleep: async (ms) => { clock += ms; } }, now: () => new Date(clock).toISOString() });
 };
 
 const W = (n: number) => `https://openalex.org/W${n}`;

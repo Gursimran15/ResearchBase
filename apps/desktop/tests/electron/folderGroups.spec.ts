@@ -577,3 +577,148 @@ test('one of a member\u2019s two computers cut by the owner in People (§14.3, D
   await button(b.page, /Exchange now/).click();
   await expect(cardB).toContainText('Joined');
 });
+
+test('Internal Research Group Reading through a shared folder on three computers: turned on by the owner in the window, a licensed PDF shared in a batch, read by B and never saved, listed for C; off again, neither opens it (D-235, TC-SHR-08, TC-SHR-09)', async () => {
+  const shared = fs.mkdtempSync(path.join(os.tmpdir(), 'rb-shared-'));
+  dirs.push(shared);
+  const a = await computer(shared);
+  test.skip(!(await keepsSecrets(a.app)), 'this system keeps no secrets (no keyring)');
+  const tryCall = async (page: Page, m: string, args: unknown[] = []) => page.evaluate(async ([mm, aa]) => (globalThis as unknown as { rb: { call: (m: string, a: unknown[]) => Promise<{ ok: boolean; value?: unknown; error?: { message: string } }> } }).rb.call(mm as string, aa as unknown[]), [m, args] as const);
+  const call = async <T>(page: Page, m: string, args: unknown[] = []): Promise<T> => {
+    const r = await tryCall(page, m, args);
+    expect([m, r.ok]).toEqual([m, true]);
+    return r.value as T;
+  };
+  const { workspaceId: ws } = await call<{ workspaceId: string }>(a.page, 'folderGroupCreate', ['Quokka reading group', 'Ada Test']);
+  const invitation = await call<string>(a.page, 'folderGroupInvite', [ws, 'member']);
+  const b = await computer(shared);
+  const asked = await call<{ checkCode: string }>(b.page, 'folderGroupJoin', [invitation, 'Grace Test']);
+  await expect(async () => {
+    await button(a.page, /Exchange now/).click();
+    expect((await call<{ id: string }[]>(a.page, 'folderGroupRequests', [ws])).length).toBe(1);
+  }).toPass({ timeout: 60_000 });
+  const [request] = await call<{ id: string }[]>(a.page, 'folderGroupRequests', [ws]);
+  await call(a.page, 'folderGroupApprove', [ws, request!.id, asked.checkCode]);
+  const toReader = await call<string>(a.page, 'folderGroupInvite', [ws, 'reader']);
+  const c = await computer(shared);
+  const askedC = await call<{ checkCode: string }>(c.page, 'folderGroupJoin', [toReader, 'Lin Test']);
+  let requestC: { id: string; name: string } | undefined;
+  await expect(async () => {
+    await button(a.page, /Exchange now/).click();
+    requestC = (await call<{ id: string; name: string }[]>(a.page, 'folderGroupRequests', [ws])).find((q) => q.name === 'Lin Test');
+    expect(requestC).toBeDefined();
+  }).toPass({ timeout: 60_000 });
+  await call(a.page, 'folderGroupApprove', [ws, requestC!.id, askedC.checkCode]);
+  await call(a.page, 'folderGroupCreateProject', [ws, 'Caching']);
+  await button(a.page, /Exchange now/).click();
+  for (const x of [b, c]) {
+    await expect(async () => {
+      await button(x.page, /Exchange now/).click();
+      await expect(x.page.getByRole('listitem', { name: 'Quokka reading group' })).toContainText('Joined', { timeout: 2_000 });
+    }).toPass({ timeout: 60_000 });
+  }
+  const to = (page: Page, where: string) => page.getByRole('navigation').getByRole('button', { name: where, exact: true }).click();
+  const project = async (page: Page) => {
+    await to(page, 'Library');
+    await page.getByRole('group', { name: 'Group Quokka reading group' }).getByRole('button', { name: /^Caching/ }).click();
+  };
+  const closed = async (d: Locator) => { await d.getByRole('button', { name: 'Close' }).last().click(); await expect(d).toBeHidden(); };
+
+  // A, the owner, turns it on in the project's PDF sharing; the option is a record of the group, signed by A.
+  await project(a.page);
+  await a.page.getByRole('button', { name: 'PDF sharing…' }).click();
+  const sharing = a.page.getByRole('dialog', { name: 'PDF sharing in Caching' });
+  await sharing.getByRole('button', { name: 'Turn it on…' }).click();
+  await sharing.getByRole('button', { name: 'Turn it on for Caching' }).click();
+  await expect(sharing.getByText('Internal Research Group Reading is on.')).toBeVisible();
+  expect(await violations(a.page)).toEqual([]);
+  await closed(sharing);
+
+  // A imports a PDF read through the institution's licence, copies the paper and shares its PDF in the same go.
+  const pdf = Buffer.from(syntheticPdf([['Zyxlicensed', 'zyxinternal words on its page.']]));
+  const file = path.join(a.dataDir, 'Licensed_in_folder.pdf');
+  fs.writeFileSync(file, pdf);
+  await to(a.page, 'Library');
+  await a.page.getByRole('button', { name: /^All papers/ }).click();
+  await a.page.getByRole('button', { name: 'Import', exact: true }).click();
+  await a.page.getByRole('menuitem', { name: /Import PDFs/ }).click();
+  await a.page.getByTestId('import-input').setInputFiles(file);
+  await a.page.getByRole('button', { name: 'Import 1' }).click();
+  await a.page.getByRole('checkbox', { name: /^Select Licensed in folder/ }).click();
+  await a.page.getByRole('button', { name: 'Share with a group…' }).click();
+  const copy = a.page.getByRole('dialog', { name: 'Share 1 paper with a group' });
+  await copy.getByLabel(/Project or folder/).selectOption({ label: 'Caching' });
+  await copy.getByRole('checkbox', { name: 'Then share their PDFs…' }).check();
+  await copy.getByRole('button', { name: 'Copy to the group' }).click();
+  const batch = a.page.getByRole('dialog', { name: 'Share PDFs with Caching' });
+  await expect(batch).toBeVisible({ timeout: 60_000 });
+  await batch.getByRole('combobox', { name: 'Why may these files be passed on?' }).selectOption('institutional-licence');
+  await batch.getByRole('listitem', { name: 'Licensed in folder' }).getByRole('checkbox', { name: /published, accepted or a preprint/ }).check();
+  await batch.getByRole('checkbox', { name: /passing these files on to the members of Caching is permitted/ }).check();
+  await batch.getByRole('checkbox', { name: /authorized user under my institution’s licence/ }).check();
+  expect(await violations(a.page)).toEqual([]);
+  await batch.getByRole('button', { name: 'Share 1 PDF' }).click();
+  const report = a.page.getByRole('dialog', { name: 'PDFs shared with Caching' });
+  await expect(report.getByRole('status')).toContainText('1 PDF shared, 0 skipped, 0 failed.', { timeout: 60_000 });
+  await expect(report.getByRole('region', { name: 'Shared for internal reading' })).toContainText('Licensed in folder');
+  await closed(report);
+  // Sealed in the folder, as any file: nothing of it readable there.
+  expect(filesOf(shared).filter((f) => { const x = fs.readFileSync(f); return x.includes(Buffer.from('zyxinternal')) || x.includes(Buffer.from('%PDF')); })).toEqual([]);
+  await to(a.page, 'Sync and storage');
+  await button(a.page, /Exchange now/).click();
+
+  // B: the paper and its file arrive; for internal reading, read here, no Save a copy, and the core refuses one.
+  await to(b.page, 'Sync and storage');
+  let paperId = '';
+  await expect(async () => {
+    await button(b.page, /Exchange now/).click();
+    const view = await call<{ papers: { id: string; title?: string }[] }>(b.page, 'groupLibrary', [ws]);
+    paperId = view.papers.find((p) => p.title === 'Licensed in folder')?.id ?? '';
+    expect(paperId).not.toBe('');
+    expect((await call<{ versions: unknown[] }>(b.page, 'groupVersions', [ws, paperId, true])).versions).toHaveLength(1);
+  }).toPass({ timeout: 60_000 });
+  const files = async (page: Page) => {
+    await project(page);
+    await page.getByRole('table', { name: 'The group’s papers' }).getByRole('checkbox', { name: /^Select Licensed in folder/ }).click();
+    await page.getByRole('button', { name: 'Files…' }).click();
+    return page.getByRole('dialog', { name: /^Files of/ });
+  };
+  const his = await files(b.page);
+  const row = his.getByRole('listitem', { name: 'Licensed_in_folder.pdf' });
+  await expect(row).toContainText('For internal reading in the project only: it is read in ResearchBase, not saved or printed outside it.');
+  await expect(row).toContainText('shared by Ada Test, for internal reading');
+  await expect(row.getByRole('button', { name: 'Save a copy…' })).toHaveCount(0);
+  expect(await violations(b.page)).toEqual([]);
+  const { versions } = await call<{ versions: { id: string }[] }>(b.page, 'groupVersions', [ws, paperId, true]);
+  const refused = await tryCall(b.page, 'groupSaveVersion', [ws, paperId, versions[0]!.id]);
+  expect(refused).toMatchObject({ ok: false, error: { message: expect.stringMatching(/internal reading in its project only/) } });
+  await row.getByRole('button', { name: /^(Download and read|Read) Licensed_in_folder\.pdf$/ }).click();
+  const first = b.page.locator('[data-pdf-page="1"]');
+  await expect(first).toHaveAttribute('data-state', 'drawn', { timeout: 30_000 });
+  await expect(first).toContainText('zyxinternal words');
+
+  // C, a reader on a third computer, is given it too by the folder, and may not save it either.
+  await to(c.page, 'Sync and storage');
+  await expect(async () => {
+    await button(c.page, /Exchange now/).click();
+    expect((await call<{ versions: unknown[] }>(c.page, 'groupVersions', [ws, paperId, true])).versions).toHaveLength(1);
+  }).toPass({ timeout: 60_000 });
+  expect(await tryCall(c.page, 'groupSaveVersion', [ws, paperId, versions[0]!.id])).toMatchObject({ ok: false, error: { message: expect.stringMatching(/internal reading in its project only/) } });
+
+  // A turns it off: B and C, after their next exchange, have no file of it to open; the grant stays in the record.
+  await project(a.page);
+  await a.page.getByRole('button', { name: 'PDF sharing…' }).click();
+  const again = a.page.getByRole('dialog', { name: 'PDF sharing in Caching' });
+  await again.getByRole('button', { name: 'Turn it off' }).click();
+  await expect(again.getByText(/Internal Research Group Reading is off\./)).toBeVisible();
+  await closed(again);
+  await to(a.page, 'Sync and storage');
+  await button(a.page, /Exchange now/).click();
+  for (const x of [b, c]) {
+    await to(x.page, 'Sync and storage');
+    await expect(async () => {
+      await button(x.page, /Exchange now/).click();
+      expect((await call<{ versions: unknown[] }>(x.page, 'groupVersions', [ws, paperId, true])).versions).toEqual([]);
+    }).toPass({ timeout: 60_000 });
+  }
+});

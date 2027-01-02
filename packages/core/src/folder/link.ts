@@ -8,6 +8,7 @@ import type { SyncReply, SyncTransport } from '../net/syncRoute';
 import { readView } from '../service/syncEngine';
 import type { ReplicaView } from './replica';
 import type { FileSharingPolicy } from '@researchbase/domain/types';
+import { internalReadingProjects, READING_RULE, readingRuleId } from './projectRules';
 
 /** A `GroupError`'s code, read without importing the flows (which use this module). */
 const codeOf = (e: unknown): string | undefined => (e !== null && typeof e === 'object' && typeof (e as { code?: unknown }).code === 'string' ? (e as { code: string }).code : undefined);
@@ -149,6 +150,30 @@ export class FolderLink implements SyncTransport {
     const id = `project-${randomUUID()}`;
     await this.p.write([{ record: id, body: { kind: 'project', project: id, body: { name: clean }, at: (this.p.now ?? (() => new Date().toISOString()))() } satisfies Carried }]);
     return id;
+  }
+
+  /**
+   * Turns a project's *Internal Research Group Reading* on or off (D-235, ADR 0063 §4): a record of its own beside the
+   * project's, which the other computers count only when an owner or administrator wrote it (`projectRules.ts`).
+   */
+  async setInternalReading(projectId: string, on: boolean): Promise<void> {
+    const v = await this.p.view();
+    if (v.standing.kind !== 'ready' || !v.state) throw new Error('The group folder is not readable yet. Wait until its files have arrived on this computer, then try again.');
+    const me = v.state.charter.devices.get(this.p.device);
+    const person = me ? v.state.charter.persons.get(me.person) : undefined;
+    if (!me || me.state !== 'active' || !person || person.removed || !(person.owner || person.admin)) throw new Error('Only an owner or administrator of the group decides which files its projects share.');
+    const restricted = v.state.charter.projects.has(projectId);
+    const scope = restricted ? projectId : GROUP_SCOPE;
+    const r = v.state.records.get(`${scope}/${projectId}`);
+    const shown = r && !r.shown.deleted ? carried(this.ops(v).get(r.shown.op)?.op) : null;
+    if (!r || shown?.kind !== 'project') throw new Error(restricted ? 'This restricted project’s name has not arrived on this computer yet, or you are not in it. Exchange with the group, then try again.' : 'This project is not in the group (any more). Exchange with the group, then try again.');
+    // Its own record (`projectRules.ts`), replacing every head of it, so that this is the only one.
+    const rule = v.state.records.get(`${scope}/${readingRuleId(projectId)}`);
+    const at = (this.p.now ?? (() => new Date().toISOString()))();
+    await this.p.write([{
+      record: readingRuleId(projectId), body: { kind: READING_RULE, project: restricted ? projectId : null, body: { projectId, on }, at },
+      ...(rule ? { replaces: [...rule.heads] } : {}),
+    }], scope);
   }
 
   async send(method: 'GET' | 'POST', path: string, body?: unknown): Promise<SyncReply> {
@@ -507,7 +532,8 @@ export class FolderLink implements SyncTransport {
     const me = v.state!.charter.devices.get(this.p.device)!;
     const person = [...v.state!.charter.persons.values()].find((p) => p.key === me.personKey);
     const role = person ? this.roleOf(person) : 'viewer';
-    return this.projectRecords(v).map((p) => ({ id: p.id, name: p.name, canRead: true, ownerId: memberIdOf(ownerKey), visibility: p.restricted ? 'selected' : 'group', role, filePolicy: FOLDER_FILE_POLICY }));
+    const reading = internalReadingProjects(v, this.ops(v));
+    return this.projectRecords(v).map((p) => ({ id: p.id, name: p.name, canRead: true, ownerId: memberIdOf(ownerKey), visibility: p.restricted ? 'selected' : 'group', role, filePolicy: FOLDER_FILE_POLICY, internalReading: reading.has(p.id) }));
   }
 
   private members(v: ReplicaView): unknown[] {

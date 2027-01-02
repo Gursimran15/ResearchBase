@@ -19,15 +19,16 @@ export async function undoTrash(core: CoreClient, n: CoreSnapshot['notices'][num
   if (ids.length) await core.restoreWorks(ids);
 }
 
-function ToBackups({ onGone }: { onGone: () => void }) {
+/** Where a notice that leads somewhere leads: the backups, or the updates (ADR 0064). */
+function GoTo({ go, onGone }: { go: 'backup' | 'updates'; onGone: () => void }) {
   const nav = useNav();
-  return <button type="button" className="btn btn-sm" onClick={() => { nav.goArea('settings', { section: 'backup' }); onGone(); }}>Back up…</button>;
+  return <button type="button" className="btn btn-sm" onClick={() => { nav.goArea('settings', { section: go }); onGone(); }}>{go === 'backup' ? 'Back up…' : 'See the update…'}</button>;
 }
 
 /**
  * Notices from commands. Each says what happened, what was kept and what the user can do. A notice that only informs
  * closes on its own, timed from when it first appeared: a later notice or snapshot does not restart its time
- * (walkthrough W-I05). Errors, and the reminder of a backup, stay until dismissed.
+ * (walkthrough W-I05). Errors, the reminder of a backup and the news of an update stay until dismissed.
  */
 export function Toasts() {
   const snap = useSnap();
@@ -63,7 +64,7 @@ export function Toasts() {
         <div key={n.id} className={`toast toast-${n.kind}`}>
           <span className="grow">{n.text}</span>
           {n.undo && <button type="button" className="btn btn-sm" onClick={() => void undoTrash(core, n)}>Undo</button>}
-          {n.go && <ToBackups onGone={() => core.dismissNotice(n.id)} />}
+          {n.go && <GoTo go={n.go} onGone={() => core.dismissNotice(n.id)} />}
           <button type="button" className="icon-btn" aria-label="Dismiss" onClick={() => core.dismissNotice(n.id)}>
             <X size={13} />
           </button>

@@ -1,14 +1,20 @@
-import { generateKeyPairSync, type KeyObject } from 'node:crypto';
+import { createPrivateKey, generateKeyPairSync, type KeyObject } from 'node:crypto';
 import type { KeyPort } from '../group';
 import { deviceIdOf, formOf, publicOf, signWith, type PublicKeys } from '../identity';
 import { openWrap } from '../wrap';
 
+/** A computer's keys as a test fixture keeps them: PKCS #8, DER in base64 (the rc.6 fixture, review R7-4-06). */
+export interface KeptKey { device: string; group: string; sign: string; box: string; keys: PublicKeys }
+
 /**
  * A stand-in for the main process's `FolderKeys` (apps/desktop/electron/folderKeys.ts) in core tests: the same rules
- * (a new key for each attempt, only its own forms signed, one request per key), with the keys in memory.
+ * (a new key for each attempt, only its own forms signed, one request per key), with the keys in memory. `kept` are
+ * keys an earlier run made, as the main process keeps them between starts; their requests were already made.
  */
-export function memoryKeys(): KeyPort & { refused: number } {
+export function memoryKeys(kept: readonly KeptKey[] = []): KeyPort & { refused: number } {
   const held = new Map<string, { group: string; sign: KeyObject; box: KeyObject; keys: PublicKeys; requested: boolean }>();
+  const key = (b64: string) => createPrivateKey({ key: Buffer.from(b64, 'base64'), format: 'der', type: 'pkcs8' });
+  for (const k of kept) held.set(k.device, { group: k.group, sign: key(k.sign), box: key(k.box), keys: k.keys, requested: true });
   const port = {
     refused: 0,
     async make(group: string) {

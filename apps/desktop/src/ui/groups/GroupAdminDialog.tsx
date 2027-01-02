@@ -17,6 +17,9 @@ const ROLE: Record<Role, string> = {
 };
 const VISIBILITY: Record<Visibility, string> = { group: 'Everyone in the group', selected: 'Chosen members', private: 'Only its owner' };
 const FILES: Record<FileSharingPolicy, string> = { none: 'No files may be shared', 'selected-members': 'Files, while only chosen members see it', 'any-audience': 'Files may be shared' };
+/** Internal Research Group Reading (D-235, ADR 0063 §2): the administrator's switch and what it means. */
+export const READING = { off: 'Internal reading: off', on: 'Internal reading: licensed and unknown-rights PDFs for members', notOffered: 'Internal reading: not offered by this group’s server yet. Its operator updates it to ResearchBase 1.0.0-rc.7 or later.' } as const;
+export const READING_ON = 'Members may then share PDFs they have through an institutional licence, or whose rights are not known, with this project’s members for internal research reading only, after confirming that everyone here is an authorized user under that licence. Turn this on only if everyone you let into this project is. A publisher’s restriction is never shared this way; unpublished work and work under review only with the institution’s approval. These files are read in ResearchBase: not saved, printed, exported or passed on outside the project.';
 const AI: Record<AiPrivacyMode, string> = {
   disabled: 'AI: not for its papers', 'local-only': 'AI: only on one’s own computer', 'lab-only': 'AI: also on an institution’s server',
   'cloud-confirm': 'AI: also cloud services, asked each time', 'cloud-allowed': 'AI: also cloud services',
@@ -175,6 +178,11 @@ export function GroupAdminDialog({ core, group, onClose }: { core: GroupAdminCor
                       <Choice key={`${p.filePolicy}-${round}`} label={`Files in ${p.name}`} action={`Change whether files may be shared in ${p.name}`} value={p.filePolicy} busy={busy} means={(to) => filesMean(p, to)}
                         options={(['none', 'selected-members', 'any-audience'] as const).map((x) => ({ value: x, label: FILES[x] }))} onTake={(policy) => void change({ do: 'file-policy', projectId: p.id, policy }, 'Whether files may be shared was changed.')} />
                     ) : p.canRead && <span className="small muted">{FILES[p.filePolicy]}</span>}
+                    {!p.readingOffered ? (rights.filePolicy(p) && <span className="small muted">{READING.notOffered}</span>) : rights.filePolicy(p) ? (
+                      <Choice key={`${p.internalReading}-${round}`} label={`Internal Research Group Reading in ${p.name}`} action={`Change whether ${p.name} shares PDFs for internal reading`} value={p.internalReading ? 'on' : 'off'} busy={busy}
+                        means={(to) => (to === 'on' ? READING_ON : 'Nobody can open the files shared only for internal reading in it any more, until it is turned on again. Other files are not affected.')}
+                        options={[{ value: 'off', label: READING.off }, { value: 'on', label: READING.on }]} onTake={(to) => void change({ do: 'internal-reading', projectId: p.id, on: to === 'on' }, 'Internal Research Group Reading was changed.')} />
+                    ) : p.canRead && p.internalReading && <span className="small muted">{READING.on}</span>}
                     {rights.filePolicy(p) ? (
                       <Choice key={`${p.onlineOnly}-${round}`} label={`Copies of ${p.name} on members’ computers`} action={`Change whether computers may keep copies of ${p.name}`} value={p.onlineOnly ? 'online' : 'keep'} busy={busy}
                         means={(to) => (to === 'online' ? 'Nobody can read its files, notes and discussions without the server any more. ResearchBase removes the copies from members’ computers at their next exchange; an older version of ResearchBase, or a copy someone saved, is not reached by this.' : 'Each member decides what their computer keeps.')}

@@ -784,7 +784,7 @@ describe('the groups a computer has joined', () => {
 
     change({ do: 'create-folder', projectId: l.projectId, parentId: null, name: 'Reading' });
     const folder = seen().folders[0]!.id;
-    expect(cyd.groups.addPapers(l.ws, [own('a', 'First', { doi: '10.1234/first' }), own('b', 'Second')], l.projectId, folder)).toEqual({ added: 2, placed: 0, already: 0 });
+    expect(cyd.groups.addPapers(l.ws, [own('a', 'First', { doi: '10.1234/first' }), own('b', 'Second')], l.projectId, folder)).toMatchObject({ added: 2, placed: 0, already: 0, pairs: [['a', expect.any(String)], ['b', expect.any(String)]] });
     expect(seen().papers.map((p) => p.unsent)).toEqual([true, true]);
     await both();
     expect(seen().papers.map((p) => p.unsent)).toEqual([false, false]);
@@ -879,7 +879,7 @@ describe('the groups a computer has joined', () => {
       const works = () => core.getSnapshot().works.map((w) => w.work);
       const mine = works().find((w) => w.title === 'My own paper')!;
       await core.setTags([mine.id], ['secret-tag']);
-      expect(await core.groupAddPapers(l.ws, [mine.id, mine.id], l.projectId, null)).toEqual({ added: 1, placed: 0, already: 0 });
+      expect(await core.groupAddPapers(l.ws, [mine.id, mine.id], l.projectId, null)).toMatchObject({ added: 1, placed: 0, already: 0, pairs: [[mine.id, expect.any(String)]] });
       await expect(core.groupAddPapers(l.ws, ['no-such-paper'], l.projectId, null)).rejects.toThrow();
       const shared = (await core.groupLibrary(l.ws)).papers;
       expect(shared).toMatchObject([{ title: 'My own paper', citationKey: 'mine2024' }]);

@@ -75,6 +75,21 @@ if (msApp) {
   fs.writeFileSync(path.join(stage, 'microsoft-app.json'), JSON.stringify({ clientId: msApp, tenant: (process.env.RB_MICROSOFT_APP_TENANT ?? '').trim() || 'common' }));
   console.log(`OneDrive: the registration ${msApp} is built in`);
 }
+// The rehearsal of an update on an installed package (ADR 0064 §9.6): a package of a lower version, never published,
+// that takes its updates from a stand-in on this computer, signed with a key made for the run. Its version is
+// 0.0.0-rehearsal, below every release and a prerelease, in a form Windows takes as a file's version (at most four
+// parts). Only that version carries it, and it must; the release run never uploads it, and neither a release's record
+// nor its draft takes a file of another version than the tag's.
+const rehearsalKey = (process.env.RB_REHEARSAL_KEY ?? '').trim();
+const rehearsalPort = Number(process.env.RB_REHEARSAL_PORT);
+const REHEARSAL_VERSION = '0.0.0-rehearsal';
+if (rehearsalKey || pkg.version.includes('rehearsal')) {
+  if (pkg.version !== REHEARSAL_VERSION) throw new Error(`A rehearsal build has the version ${REHEARSAL_VERSION} and RB_REHEARSAL_KEY; this is ${pkg.version}${rehearsalKey ? ' with' : ' without'} a key.`);
+  if (!/^[A-Za-z0-9+/]{43}=$/.test(rehearsalKey)) throw new Error('A rehearsal build needs RB_REHEARSAL_KEY, the base64 of an Ed25519 public key.');
+  if (!Number.isInteger(rehearsalPort) || rehearsalPort <= 1024 || rehearsalPort >= 65536) throw new Error('A rehearsal build needs RB_REHEARSAL_PORT, the port of the stand-in on this computer.');
+  fs.writeFileSync(path.join(stage, 'rehearsal.json'), JSON.stringify({ publicKey: rehearsalKey, port: rehearsalPort }));
+  console.log(`REHEARSAL build ${pkg.version}: updates from 127.0.0.1:${rehearsalPort} only, with a test key. Never publish it.`);
+}
 fs.writeFileSync(path.join(stage, 'package.json'), JSON.stringify({
   name: 'researchbase', productName: 'ResearchBase', desktopName: 'researchbase.desktop', version: pkg.version, description: 'ResearchBase: local-first research knowledge platform', main: 'main.cjs', private: true,
 }, null, 2));
@@ -112,6 +127,14 @@ for (const variant of variants) {
   fs.copyFileSync(path.join(repository, 'LICENSE'), path.join(resources, 'LICENSE.ResearchBase.txt'));
   fs.copyFileSync(path.join(repository, 'NOTICE'), path.join(resources, 'NOTICE.ResearchBase.txt'));
   if (process.platform === 'darwin') for (const f of ['LICENSE', 'LICENSES.chromium.html', 'THIRD_PARTY_NOTICES.txt']) fs.copyFileSync(path.join(dir, f), path.join(resources, f));
+  // Linux (ADR 0065 §6): the `.deb`'s update helper, which pkexec runs as root (ADR 0064 §9.8), made executable here so
+  // that the file the tests ran is the file installed; and the icons in every size, which an AppImage copies into the
+  // menu's theme when the person adds it to the menu (electron/linuxMenu.ts).
+  if (process.platform === 'linux') {
+    fs.copyFileSync(path.join(root, 'electron', 'linux', 'update-helper'), path.join(resources, 'update-helper'));
+    fs.chmodSync(path.join(resources, 'update-helper'), 0o755);
+    fs.cpSync(path.join(root, 'electron', 'icon', 'linux'), path.join(resources, 'icons'), { recursive: true });
+  }
   // The group server, to run one or try one on this computer (step 9 of the Run 3 plan), with its own notices.
   const serverOut = path.join(dir, process.platform === 'darwin' ? 'ResearchBase.app/Contents/Resources' : 'resources', 'server');
   fs.mkdirSync(serverOut, { recursive: true });

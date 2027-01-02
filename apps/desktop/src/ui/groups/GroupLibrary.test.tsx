@@ -185,6 +185,23 @@ describe('a group’s papers', () => {
     expect(screen.queryByRole('button', { name: 'Files…' })).toBeNull();
   });
 
+  it('opens the sharing of several PDFs from a selection and from the project’s PDF sharing (TC-SHR-08, R7-2-06)', async () => {
+    show(at('p1'));
+    choose('Alpha');
+    choose('Beta');
+    fireEvent.click(button('Share their PDFs…'));
+    const batch = await screen.findByRole('dialog', { name: 'Share PDFs with Shared' });
+    expect(within(within(batch).getByRole('list', { name: 'Papers' })).getAllByRole('listitem').map((l) => l.getAttribute('aria-label'))).toEqual(['Alpha', 'Beta']);
+    fireEvent.click(within(batch).getAllByRole('button', { name: 'Cancel' }).at(-1)!);
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Share PDFs with Shared' })).toBeNull());
+    // From *PDF sharing…*: the project's papers without a file in the group.
+    fireEvent.click(button('PDF sharing…'));
+    const sharing = await screen.findByRole('dialog', { name: 'PDF sharing in Shared' });
+    fireEvent.click(within(sharing).getByRole('button', { name: 'Share their PDFs from my library…' }));
+    const again = await screen.findByRole('dialog', { name: 'Share PDFs with Shared' });
+    expect(within(within(again).getByRole('list', { name: 'Papers' })).getAllByRole('listitem').map((l) => l.getAttribute('aria-label'))).toEqual(['Alpha', 'Beta']);
+  });
+
   it('offers only what the role allows', () => {
     show(at(null));
     choose('Gamma');

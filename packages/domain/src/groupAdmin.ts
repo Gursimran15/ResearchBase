@@ -51,6 +51,10 @@ export interface GroupProjectAccess {
   onlineOnly: boolean;
   /** Where a model may read its papers (ADR 0026). */
   aiRule: AiPrivacyMode;
+  /** Internal Research Group Reading is on (D-235, ADR 0063). */
+  internalReading: boolean;
+  /** The server offers Internal Research Group Reading; an older one does not say (R7-1-01). */
+  readingOffered: boolean;
 }
 
 export interface GroupAdminView {
@@ -73,6 +77,8 @@ export type GroupAdminChange =
   | { do: 'file-policy'; projectId: Id; policy: FileSharingPolicy }
   | { do: 'online-only'; projectId: Id; onlineOnly: boolean }
   | { do: 'ai-rule'; projectId: Id; rule: AiPrivacyMode }
+  /** Internal Research Group Reading (D-235): decided by who decides about the project's files. */
+  | { do: 'internal-reading'; projectId: Id; on: boolean }
   /** `version` is the one the person saw; the server refuses a project changed since. */
   | { do: 'project-access'; projectId: Id; version: number; ownerId: Id; visibility: Visibility; selectedMemberIds: Id[]; roleOverrides: Record<Id, Role> };
 

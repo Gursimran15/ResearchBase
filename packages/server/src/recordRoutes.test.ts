@@ -91,8 +91,8 @@ async function group() {
 
 describe('the record routes', () => {
   it('are in the schema the server reports', async () => {
-    expect(SCHEMA_VERSION).toBe(21);
-    expect(await json(app.request('/v1/health'), 200)).toMatchObject({ schema: 21 });
+    expect(SCHEMA_VERSION).toBe(22);
+    expect(await json(app.request('/v1/health'), 200)).toMatchObject({ schema: 22 });
   });
 
   it('exchange papers between two people signed in, each seeing what their access allows', async () => {

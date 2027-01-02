@@ -196,7 +196,7 @@ export function parsePush(raw: unknown): PushOp[] | string {
 
 interface RecordRow { id: string; kind: RecordKind; project_id: string | null; body: string; version: number; deleted: number; op_id: string; seq: number; author_id: string | null; created_at: string | null; removed_by: string | null; restored_from: number | null; restored_version: number | null }
 interface MemberRow { id: string; account_id: string; role: Role; status: 'active' | 'pending' | 'removed' }
-interface ProjectRow { id: string; owner_member_id: string; visibility: Visibility; selected: string; overrides: string; file_policy: FileSharingPolicy; online_only: number; ai_rule: AiPrivacyMode }
+interface ProjectRow { id: string; owner_member_id: string; visibility: Visibility; selected: string; overrides: string; file_policy: FileSharingPolicy; online_only: number; ai_rule: AiPrivacyMode; internal_reading: number }
 
 const parse = <T>(s: string, fallback: T): T => {
   try {
@@ -259,7 +259,7 @@ const view = (r: RecordRow): RecordView => ({
 interface VersionRow { id: string; work_id: string; sha256: string; size: number; kind: 'pdf' | 'supplement'; label: string; file_name: string; created_at: string }
 interface GrantRow {
   id: string; project_id: string; version_id: string; basis: RightsBasis; licence: string; approved_by: string; approved_at: string;
-  decided_policy: FileSharingPolicy; decided_audience: 'selected' | 'group'; decided_confirmed: number;
+  decided_policy: FileSharingPolicy; decided_audience: 'selected' | 'group'; decided_confirmed: number; reading: 'normal' | 'internal';
 }
 
 /**
@@ -268,7 +268,7 @@ interface GrantRow {
  * also holds the file versions and the grants that still hold (`grantHolds`), for the file routes (increment 5).
  * `also`: one more read, answered over the same state.
  */
-export async function loadWorld(db: RecordDb, auth: Auth, workspaceId: string, now: () => string, opts: { files?: boolean; scope?: Scope; also?: Statement } = {}): Promise<State> {
+export async function loadWorld(db: RecordDb, auth: Auth, workspaceId: string, now: () => string, opts: { files?: boolean; reads?: boolean; scope?: Scope; also?: Statement } = {}): Promise<State> {
   const scope = opts.scope ?? null;
   // With a scope, only what a decision needs: the records named, the places of the papers named, and the folders
   // (which decide paths and are few). The whole workspace was read for every operation before (M19-06). Named and
@@ -291,13 +291,13 @@ export async function loadWorld(db: RecordDb, auth: Auth, workspaceId: string, n
     { sql: 'SELECT policy_mark, sight_mark, revocation_epoch FROM workspace WHERE id = ?', params: [workspaceId] },
     { sql: 'SELECT id, account_id, role, status FROM workspace_member WHERE workspace_id = ?', params: [workspaceId] },
     { sql: 'SELECT id FROM device WHERE account_id = ? AND revoked_at IS NULL AND signed_out_at IS NULL', params: [auth.accountId] },
-    { sql: 'SELECT id, owner_member_id, visibility, selected, overrides, file_policy, online_only, ai_rule FROM project WHERE workspace_id = ? AND deleted_at IS NULL', params: [workspaceId] },
+    { sql: 'SELECT id, owner_member_id, visibility, selected, overrides, file_policy, online_only, ai_rule, internal_reading FROM project WHERE workspace_id = ? AND deleted_at IS NULL', params: [workspaceId] },
     recordsOf,
     opts.also ?? { sql: 'SELECT 1 WHERE 0' },
     ...(opts.files ? [
       { sql: `SELECT id, work_id, sha256, size, kind, label, file_name, created_at ${VERSIONS}`, params: [workspaceId, ...worksParams] },
       {
-        sql: `SELECT id, project_id, version_id, basis, licence, approved_by, approved_at, decided_policy, decided_audience, decided_confirmed FROM file_grant
+        sql: `SELECT id, project_id, version_id, basis, licence, approved_by, approved_at, decided_policy, decided_audience, decided_confirmed, reading FROM file_grant
               WHERE workspace_id = ? AND withdrawn_at IS NULL AND version_id IN (SELECT id ${VERSIONS})`,
         params: [workspaceId, workspaceId, ...worksParams],
       },
@@ -314,7 +314,7 @@ export async function loadWorld(db: RecordDb, auth: Auth, workspaceId: string, n
   const projects: Project[] = projectRows.map((p) => ({
     id: p.id, workspaceId, name: '', description: '', goal: '', ownerId: p.owner_member_id, visibility: p.visibility,
     selectedMemberIds: parse<string[]>(p.selected, []), roleOverrides: parse<Record<string, Role>>(p.overrides, {}),
-    aiPolicy: p.ai_rule, onlineOnly: p.online_only === 1, createdAt: '', color: '', fileSharing: p.file_policy,
+    aiPolicy: p.ai_rule, onlineOnly: p.online_only === 1, createdAt: '', color: '', fileSharing: p.file_policy, internalReading: p.internal_reading === 1,
   }));
   const collections: Collection[] = [];
   const memberships: Membership[] = [];
@@ -343,11 +343,14 @@ export async function loadWorld(db: RecordDb, auth: Auth, workspaceId: string, n
     world.grants = grantRows
       .filter((g) => {
         const project = byId.get(g.project_id);
-        return project !== undefined && grantHolds(project.fileSharing ?? 'none', project.visibility, g.decided_audience);
+        // A grant for internal reading counts only for a client that keeps such a file inside ResearchBase (R7-1-01).
+        return project !== undefined && (g.reading !== 'internal' || opts.reads === true)
+          && grantHolds(project.fileSharing ?? 'none', project.visibility, g.decided_audience, g.reading, project.internalReading === true);
       })
       .map((g): FileGrant => ({
         id: g.id, versionId: g.version_id, projectId: g.project_id, state: 'shared', rightsBasis: g.basis, licence: g.licence, approvedBy: g.approved_by,
         approvedAt: g.approved_at, note: '', decidedOn: { policy: g.decided_policy, audience: g.decided_audience, uploaderConfirmed: g.decided_confirmed === 1 },
+        ...(g.reading === 'internal' ? { reading: 'internal' as const } : {}),
       }));
   }
   return { mark: head.policy_mark, sight: head.sight_mark, epoch: head.revocation_epoch, world, principal: { memberId: me.id, deviceId: auth.deviceId }, memberId: me.id, records, also };
@@ -360,9 +363,13 @@ export async function loadWorld(db: RecordDb, auth: Auth, workspaceId: string, n
  * A grant decided for selected members is also suspended while its project is open to the group, whatever the policy:
  * the uploader confirmed passing the file on to that audience, not to the group, and a manager who opens the project
  * need not be the uploader (M19-05). Sharing it again under the group audience decides it anew.
+ * A grant for internal reading holds only while the project's option is on (D-235, ADR 0063 §3).
  */
-export function grantHolds(policy: FileSharingPolicy, visibility: Visibility, decidedAudience: 'selected' | 'group' = 'group'): boolean {
+export function grantHolds(
+  policy: FileSharingPolicy, visibility: Visibility, decidedAudience: 'selected' | 'group' = 'group', reading: 'normal' | 'internal' = 'normal', internalReading = false,
+): boolean {
   if (policy === 'none') return false;
+  if (reading === 'internal' && !internalReading) return false;
   if (visibility === 'group' && decidedAudience === 'selected') return false;
   if (policy === 'selected-members') return visibility !== 'group';
   return true;

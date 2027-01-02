@@ -522,6 +522,14 @@ export class FolderGroups {
     return id;
   }
 
+  /** Turns a project's Internal Research Group Reading on or off (D-235, ADR 0063 §4); an owner's or administrator's change. */
+  async setInternalReading(workspaceId: string, projectId: string, on: boolean): Promise<void> {
+    const l = this.must(workspaceId);
+    if (!l.link) throw new GroupError('no-keys', 'This computer is not in the group yet: wait for the approval.');
+    await this.turn(l, () => l.link!.setInternalReading(projectId, on));
+    void this.tick(l);
+  }
+
   /**
    * A restricted project (§6.2): only its members' computers hold its key, so its name, papers, notes and files are
    * readable by them alone. Its existence and its members are visible to everyone in the group.

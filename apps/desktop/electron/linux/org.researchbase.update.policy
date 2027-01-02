@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!-- What the system asks before ResearchBase's updater installs a new .deb (ADR 0064 §9.8): the administrator's
+     password, each time, for this one program only. The message says only what root can know (review R7-4-05): any
+     program of the account may ask for this, with any file that is a higher ResearchBase package. -->
+<policyconfig>
+  <vendor>The ResearchBase Authors</vendor>
+  <action id="org.researchbase.update">
+    <description>Install a ResearchBase package</description>
+    <message>A program in your account asks to install a newer ResearchBase package as the administrator. Allow it only if you have just chosen Install in ResearchBase's Updates.</message>
+    <icon_name>researchbase</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/opt/ResearchBase/resources/update-helper</annotate>
+  </action>
+</policyconfig>

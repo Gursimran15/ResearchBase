@@ -23,7 +23,7 @@ os="$(uname -s)"
 source_mode=head keep=0 tests=1 allow_archive=0
 # The packaged build's own checks, then what a group most relies on: backup and restore, working offline, joining a
 # group, sharing PDFs between computers, and reading.
-specs="app.spec.ts release.spec.ts restore.spec.ts backupFolder.spec.ts offline.spec.ts groups.spec.ts reader.spec.ts serve.spec.ts history.spec.ts reliability.spec.ts driverWait.spec.ts launchRetry.spec.ts folderGroups.spec.ts folderScenario.spec.ts selectDrag.spec.ts zotero.spec.ts"
+specs="app.spec.ts release.spec.ts restore.spec.ts backupFolder.spec.ts offline.spec.ts groups.spec.ts reader.spec.ts serve.spec.ts history.spec.ts reliability.spec.ts driverWait.spec.ts launchRetry.spec.ts folderGroups.spec.ts folderScenario.spec.ts selectDrag.spec.ts zotero.spec.ts updates.spec.ts"
 while [ $# -gt 0 ]; do
   case "$1" in
     --worktree) source_mode=worktree ;;

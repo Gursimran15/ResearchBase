@@ -23,7 +23,7 @@ function Host() {
 }
 const n = (id: string, kind: Notice['kind'] = 'info'): Notice => ({ id, kind, text: `Notice ${id}` });
 
-beforeEach(() => { vi.useFakeTimers(); current = []; dismissed.length = 0; });
+beforeEach(() => { vi.useFakeTimers(); current = []; dismissed.length = 0; went.length = 0; });
 afterEach(() => vi.useRealTimers());
 
 describe('Toasts', () => {
@@ -56,6 +56,16 @@ describe('Toasts', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Back up…' }));
     expect(went).toEqual([['settings', { section: 'backup' }]]);
     expect(dismissed).toEqual(['a', 'r']);
+  });
+
+  it('keeps the news of an update until it is answered, and leads to the updates (ADR 0064)', () => {
+    render(<Host />);
+    act(() => setNotices([{ ...n('u'), go: 'updates' }]));
+    act(() => vi.advanceTimersByTime(NOTICE_MS * 3));
+    expect(dismissed).toEqual([]);
+    fireEvent.click(screen.getByRole('button', { name: 'See the update…' }));
+    expect(went).toEqual([['settings', { section: 'updates' }]]);
+    expect(dismissed).toEqual(['u']);
   });
 
   it('keeps errors until dismissed, and shows at most three informing notices, counting the earlier ones', () => {

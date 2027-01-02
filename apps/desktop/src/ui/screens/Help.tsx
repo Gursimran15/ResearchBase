@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Compass, HelpCircle, Keyboard } from 'lucide-react';
+import { Compass, HelpCircle, Keyboard, RefreshCw } from 'lucide-react';
+import { useNav } from '../nav';
 import { TourList } from '../../tours/TourList';
 import { Empty } from '../components/bits';
 import { Markdown } from '../wiki/Markdown';
@@ -54,6 +55,7 @@ export function HelpScreen({ params }: { params?: Record<string, string> }) {
   // *Take a tour…* in the palette opens the list of tours (ADR 0053 §3).
   useEffect(() => { if (params?.tours) setTours(true); }, [params]);
   const text = useRef<HTMLDivElement>(null);
+  const nav = useNav();
 
   useEffect(() => {
     let here = true;
@@ -94,6 +96,7 @@ export function HelpScreen({ params }: { params?: Record<string, string> }) {
         <span className="spacer" />
         <button type="button" className="btn" onClick={() => setTours(true)}><Compass size={14} aria-hidden /> Tours</button>
         <button type="button" className="btn" onClick={() => setKeys(true)}><Keyboard size={14} aria-hidden /> Keyboard shortcuts</button>
+        <button type="button" className="btn" onClick={() => nav.goArea('settings', { section: 'updates' })}><RefreshCw size={14} aria-hidden /> Check for updates</button>
       </div>
       <div className="split">
         <nav className="help-side" aria-label="Guides">

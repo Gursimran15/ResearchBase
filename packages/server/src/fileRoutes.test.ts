@@ -87,7 +87,7 @@ let n = 0;
 const sha = (b: Uint8Array) => createHash('sha256').update(b).digest('hex');
 type Usage = { usedBytes: number; reservedBytes: number; quotaBytes: number; warning: boolean };
 type Share = { status: string; uploadId?: string; parts?: number; received?: number; versionId?: string; grantId?: string; outcome?: { share: string; explanation: string }; usage: Usage };
-type Version = { id: string; sha256: string; size: number; parts: number; grants: { id: string; projectId: string; canWithdraw: boolean }[] };
+type Version = { id: string; sha256: string; size: number; parts: number; grants: { id: string; projectId: string; canWithdraw: boolean; reading?: 'internal' }[] };
 
 /**
  * Ada creates a workspace with a group project and a selected-members project; Ben joins as a researcher and Cyd as
@@ -110,8 +110,8 @@ async function lab() {
   const workId = await addPaper(ws, ben, group);
   return { ada, ben, cyd, ws, adaId, benId, cydId, group, inner, workId };
 }
-async function addPaper(ws: string, token: string, projectId: string, id = `work_${String(++n).padStart(6, '0')}`) {
-  const op = { opId: `op_${id}_${projectId.slice(0, 6)}`, action: 'create', kind: 'work', id, baseVersion: 0, body: { title: `Paper ${id}`, year: 2024 }, place: { id: `in_${id}_${projectId.slice(0, 6)}`.slice(0, 64), projectId, collectionId: null } };
+async function addPaper(ws: string, token: string, projectId: string, id = `work_${String(++n).padStart(6, '0')}`, more: Record<string, unknown> = {}) {
+  const op = { opId: `op_${id}_${projectId.slice(0, 6)}`, action: 'create', kind: 'work', id, baseVersion: 0, body: { title: `Paper ${id}`, year: 2024, ...more }, place: { id: `in_${id}_${projectId.slice(0, 6)}`.slice(0, 64), projectId, collectionId: null } };
   const answer = await json<{ answers: { status: string }[] }>(send('POST', `/v1/workspaces/${ws}/records`, token, { ops: [op] }), 200);
   expect(answer.answers[0]!.status).toBe('accepted');
   return id;
@@ -131,11 +131,13 @@ async function upload(ws: string, token: string, req: ReturnType<typeof request>
   for (let i = started.received!; i < started.parts!; i++) last = await json<Share>(putPart(ws, token, started.uploadId!, i, part(bytes, i)), 200);
   return last;
 }
-const versions = (ws: string, token: string, workId: string) => json<{ versions: Version[]; usage: Usage }>(send('GET', `/v1/workspaces/${ws}/works/${workId}/versions`, token), 200);
-async function fetchFile(ws: string, token: string, v: Version): Promise<Uint8Array> {
+/** As this version of ResearchBase asks: it keeps a file for internal reading inside the application (R7-1-01). */
+const READS = '?reading=internal';
+const versions = (ws: string, token: string, workId: string, q = READS) => json<{ versions: Version[]; usage: Usage }>(send('GET', `/v1/workspaces/${ws}/works/${workId}/versions${q}`, token), 200);
+async function fetchFile(ws: string, token: string, v: Version, q = READS): Promise<Uint8Array> {
   const chunks: Uint8Array[] = [];
   for (let i = 0; i < v.parts; i++) {
-    const res = await send('GET', `/v1/workspaces/${ws}/versions/${v.id}/parts/${i}`, token);
+    const res = await send('GET', `/v1/workspaces/${ws}/versions/${v.id}/parts/${i}${q}`, token);
     expect(res.status).toBe(200);
     expect(res.headers.get('x-researchbase-sha256')).toBe(v.sha256);
     chunks.push(new Uint8Array(await res.arrayBuffer()));
@@ -1282,5 +1284,173 @@ describe('the files of several papers at once (ADR 0024)', () => {
     const unknown = (length: number) => Array.from({ length }, (_, i) => `work_unknown_${i}`);
     expect((await json<{ papers: unknown[] }>(many(cyd, unknown(200)), 200)).papers).toHaveLength(200);
     for (const wrong of [undefined, 'x', ['a b'], unknown(201)]) expect(await json(many(cyd, wrong), 400)).toMatchObject({ code: 'invalid' });
+  });
+});
+
+describe('Internal Research Group Reading on a server (D-235, ADR 0063, TC-SHR-07)', () => {
+  const reading = (ws: string, token: string, projectId: string, on: boolean) => send('POST', `/v1/workspaces/${ws}/projects/${projectId}/internal-reading`, token, { on });
+  /** The sharer's two confirmations for internal reading: the members' authorization, and that the paper is public (R7-1-05). */
+  const IR = { internalReading: true, publicChecked: true };
+  const projectsOf = (ws: string, token: string) => json<{ projects: { id: string; internalReading: boolean }[] }>(send('GET', `/v1/workspaces/${ws}/projects`, token), 200);
+
+  it('shares an institutional-licence or unknown PDF only with the option on and both confirmations, and keeps a publisher’s restriction and unpublished work out', async () => {
+    const { ada, ben, ws, group, workId } = await lab();
+    await json(policy(ws, ada, group, 'any-audience'), 204);
+    const bytes = randomBytes(1000);
+    const share = (o: Partial<Parameters<typeof request>[0]> & { internalReading?: boolean }) =>
+      json<Share>(send('POST', `/v1/workspaces/${ws}/files`, ben, { ...request({ workId, projectId: group, bytes, basis: 'institutional-licence', licence: '', ...o }), ...(o.internalReading === undefined ? {} : { internalReading: o.internalReading }) }), 200);
+    // Off by default: as before D-235, whatever the sharer confirms.
+    expect((await projectsOf(ws, ben)).projects.find((p) => p.id === group)!.internalReading).toBe(false);
+    expect((await share({ internalReading: true })).outcome!.share).toBe('link-only');
+    // Only who decides about the project's files turns it on; the request is checked.
+    expect(await json(reading(ws, ben, group, true), 403)).toMatchObject({ code: 'forbidden' });
+    expect(await json(send('POST', `/v1/workspaces/${ws}/projects/${group}/internal-reading`, ada, { on: 'yes' }), 400)).toMatchObject({ code: 'invalid' });
+    expect(await json(send('POST', `/v1/workspaces/${ws}/files`, ben, { ...request({ workId, projectId: group, bytes }), internalReading: 'yes' }), 400)).toMatchObject({ code: 'invalid' });
+    await json(reading(ws, ada, group, true), 204);
+    expect((await projectsOf(ws, ben)).projects.find((p) => p.id === group)!.internalReading).toBe(true);
+    // On: without the internal confirmation it asks for it; a publisher's restriction and unpublished work stay out.
+    expect((await share({})).outcome).toMatchObject({ share: 'needs-confirmation', explanation: expect.stringContaining('authorized user') });
+    expect((await share({ internalReading: true, confirmed: false })).outcome!.share).toBe('needs-confirmation');
+    expect((await share({ basis: 'publisher-restricted', ...IR })).outcome!.share).toBe('link-only');
+    expect((await share({ unpublished: true, ...IR })).outcome!.share).toBe('blocked');
+    expect(await blobFiles()).toEqual([]);
+    // The paper's status is the group's record's (R7-1-05): nobody confirmed it, so the sharer is asked, paper by paper.
+    expect((await share({ internalReading: true })).outcome).toMatchObject({ share: 'needs-confirmation', explanation: expect.stringContaining('published, accepted or a preprint') });
+    // Under review by the group's record, whatever the sharer says: the institution's approval, as for unpublished work.
+    const draft = await addPaper(ws, ben, group, undefined, { status: 'under-review' });
+    const shareDraft = (o: Record<string, unknown>) => json<Share>(send('POST', `/v1/workspaces/${ws}/files`, ben, { ...request({ workId: draft, projectId: group, bytes, basis: 'unknown', licence: '' }), ...IR, ...o }), 200);
+    expect((await shareDraft({})).outcome).toMatchObject({ share: 'blocked', explanation: expect.stringContaining('approval') });
+    // A preprint a person confirmed is not asked about.
+    const preprint = await addPaper(ws, ben, group, undefined, { status: 'preprint', statusConfirmed: { status: 'preprint', at: '2026-12-01T00:00:00.000Z' } });
+    const sharePreprint = json<Share>(send('POST', `/v1/workspaces/${ws}/files`, ben, { ...request({ workId: preprint, projectId: group, bytes: randomBytes(50), basis: 'unknown', licence: '' }), internalReading: true }), 200);
+    expect((await sharePreprint).status).toBe('upload');
+    expect(await json(send('POST', `/v1/workspaces/${ws}/files`, ben, { ...request({ workId, projectId: group, bytes }), publicChecked: 'yes' }), 400)).toMatchObject({ code: 'invalid' });
+    // With both: shared, marked internal, recorded with its basis.
+    const done = await upload(ws, ben, { ...request({ workId, projectId: group, bytes, basis: 'unknown', licence: '' }), ...IR } as ReturnType<typeof request>, bytes);
+    expect(done.status).toBe('published');
+    expect(await db.all('SELECT basis, reading FROM file_grant')).toEqual([{ basis: 'unknown', reading: 'internal' }]);
+    const v = (await versions(ws, ada, workId)).versions[0]!;
+    expect(v.grants[0]).toMatchObject({ projectId: group, reading: 'internal' });
+    expect(await fetchFile(ws, ada, v)).toEqual(Buffer.from(bytes));
+    expect(await db.all("SELECT outcome FROM audit WHERE action IN ('set-internal-reading', 'share-file') AND outcome LIKE 'ok:%' ORDER BY seq")).toEqual([
+      { outcome: 'ok:on' }, { outcome: `ok:internal:unknown:${group}` },
+    ]);
+  });
+
+  it('suspends internal-reading grants when the option is turned off, and only those; they hold again when it is on', async () => {
+    const { ada, ben, cyd, ws, group, workId } = await lab();
+    await json(policy(ws, ada, group, 'any-audience'), 204);
+    await json(reading(ws, ada, group, true), 204);
+    const other = await addPaper(ws, ben, group);
+    const a = randomBytes(700);
+    const b = randomBytes(800);
+    expect((await upload(ws, ben, { ...request({ workId, projectId: group, bytes: a, basis: 'institutional-licence', licence: '' }), ...IR } as ReturnType<typeof request>, a)).status).toBe('published');
+    expect((await upload(ws, ben, request({ workId: other, projectId: group, bytes: b }), b)).status).toBe('published');
+    await json(reading(ws, ada, group, false), 204);
+    const [internal] = (await versions(ws, cyd, workId)).versions;
+    expect(internal).toBeUndefined();
+    expect(await json(send('GET', `/v1/workspaces/${ws}/versions/ver_${workId}/parts/0`, cyd), 404)).toMatchObject({ code: 'not-found' });
+    // The openly licensed file is untouched.
+    expect((await versions(ws, cyd, other)).versions).toHaveLength(1);
+    // Sharing it again while off is refused; turned on again, the grant holds as it was.
+    expect((await json<Share>(send('POST', `/v1/workspaces/${ws}/files`, ben, { ...request({ workId, projectId: group, bytes: a, basis: 'institutional-licence', licence: '' }), ...IR }), 200)).outcome!.share).toBe('link-only');
+    await json(reading(ws, ada, group, true), 204);
+    expect(await fetchFile(ws, cyd, (await versions(ws, cyd, workId)).versions[0]!)).toEqual(Buffer.from(a));
+    expect(await db.all("SELECT outcome FROM audit WHERE action = 'set-internal-reading' ORDER BY seq")).toEqual([{ outcome: 'ok:on' }, { outcome: 'ok:off' }, { outcome: 'ok:on' }]);
+  });
+
+  it('lists and serves an internal-reading file only to a client that keeps it inside ResearchBase; an older one is not given it (R7-1-01)', async () => {
+    const { ada, ben, cyd, ws, group, workId } = await lab();
+    await json(policy(ws, ada, group, 'any-audience'), 204);
+    await json(reading(ws, ada, group, true), 204);
+    const a = randomBytes(600);
+    expect((await upload(ws, ben, { ...request({ workId, projectId: group, bytes: a, basis: 'unknown', licence: '' }), ...IR } as ReturnType<typeof request>, a)).status).toBe('published');
+    // A client that does not say `reading=internal`, as rc.6 does not: not listed, one by one or in a batch, not served.
+    expect((await versions(ws, cyd, workId, '')).versions).toEqual([]);
+    expect((await json<{ papers: { versions: Version[] }[] }>(send('POST', `/v1/workspaces/${ws}/versions`, cyd, { workIds: [workId] }), 200)).papers[0]!.versions).toEqual([]);
+    expect(await json(send('GET', `/v1/workspaces/${ws}/versions/ver_${workId}/parts/0`, cyd), 404)).toMatchObject({ code: 'not-found' });
+    expect(await json(send('GET', `/v1/workspaces/${ws}/versions/ver_${workId}/parts/0?reading=other`, cyd), 404)).toMatchObject({ code: 'not-found' });
+    // This version of ResearchBase, which says so, is given it.
+    const [v] = (await versions(ws, cyd, workId)).versions;
+    expect(v!.grants.map((g) => g.reading)).toEqual(['internal']);
+    expect(await fetchFile(ws, cyd, v!)).toEqual(Buffer.from(a));
+    expect(await fetchFile(ws, cyd, v!, '?reading=internal')).toEqual(Buffer.from(a));
+  });
+
+  it('decides again at the last part: an option turned off during the upload publishes nothing', async () => {
+    const { ada, ben, ws, group, workId } = await lab();
+    await json(policy(ws, ada, group, 'any-audience'), 204);
+    await json(reading(ws, ada, group, true), 204);
+    const bytes = randomBytes(PART_SIZE + 10);
+    const started = await json<Share>(send('POST', `/v1/workspaces/${ws}/files`, ben, { ...request({ workId, projectId: group, bytes, basis: 'unknown', licence: '' }), ...IR }), 200);
+    expect(started.status).toBe('upload');
+    await json(putPart(ws, ben, started.uploadId!, 0, part(bytes, 0)), 200);
+    await json(reading(ws, ada, group, false), 204);
+    expect(await json(putPart(ws, ben, started.uploadId!, 1, part(bytes, 1)), 403)).toMatchObject({ code: 'not-shared' });
+    expect(await db.all('SELECT COUNT(*) AS n FROM file_grant')).toEqual([{ n: 0 }]);
+    expect(await db.all("SELECT outcome FROM audit WHERE action = 'share-file' ORDER BY seq DESC LIMIT 1")).toEqual([{ outcome: `refused:link-only:${group}` }]);
+  });
+
+  it('tells the record in words: the option, and a share for internal reading with its basis', async () => {
+    const { ada, ben, ws, group, workId } = await lab();
+    await json(policy(ws, ada, group, 'any-audience'), 204);
+    await json(reading(ws, ada, group, true), 204);
+    const bytes = randomBytes(900);
+    await upload(ws, ben, { ...request({ workId, projectId: group, bytes, basis: 'institutional-licence', licence: '' }), ...IR } as ReturnType<typeof request>, bytes);
+    const entries = (await json<{ entries: { action: string; about: string | null; project: string | null; outcome: string }[] }>(send('GET', `/v1/workspaces/${ws}/audit?project=${group}`, ben), 200)).entries;
+    expect(entries.slice(0, 2).map((e) => [e.action, e.about, e.project, e.outcome])).toEqual([
+      ['share-file', 'paper.pdf', 'Group', 'ok:internal:institutional-licence'], ['set-internal-reading', 'Group', null, 'ok:on'],
+    ]);
+  });
+  it('a file read only for internal reading is not shared on from there without its bytes being sent (R7-2-06, R7-2-09)', async () => {
+    const { ada, ben, ws, group, workId } = await lab();
+    await json(policy(ws, ada, group, 'any-audience'), 204);
+    await json(reading(ws, ada, group, true), 204);
+    const bytes = randomBytes(900);
+    expect((await upload(ws, ben, { ...request({ workId, projectId: group, bytes, basis: 'institutional-licence', licence: '' }), ...IR } as ReturnType<typeof request>, bytes)).status).toBe('published');
+    // Ada reads it in the project; sharing the same bytes as her own, for another paper, she is asked to send them.
+    expect(await fetchFile(ws, ada, (await versions(ws, ada, workId)).versions[0]!)).toEqual(Buffer.from(bytes));
+    const other = await addPaper(ws, ada, group);
+    expect(await json(send('POST', `/v1/workspaces/${ws}/files`, ada, request({ workId: other, projectId: group, bytes, basis: 'own-work', licence: '' })), 200)).toMatchObject({ status: 'upload', received: 0 });
+    // Someone who can open the bytes through an ordinary grant is not asked for them, as before.
+    const plain = randomBytes(800);
+    expect((await upload(ws, ben, request({ workId, projectId: group, bytes: plain, versionId: 'ver_plain' }), plain)).status).toBe('published');
+    const third = await addPaper(ws, ada, group);
+    expect(await json(send('POST', `/v1/workspaces/${ws}/files`, ada, request({ workId: third, projectId: group, bytes: plain, basis: 'own-work', licence: '' })), 200)).toMatchObject({ status: 'published', reading: 'normal' });
+  });
+
+  it('a resumed upload is decided on the request that resumed it; the answer and the audit follow the grant that holds (R7-2-02)', async () => {
+    const { ada, ben, ws, group, workId } = await lab();
+    await json(policy(ws, ada, group, 'any-audience'), 204);
+    await json(reading(ws, ada, group, true), 204);
+    const bytes = randomBytes(PART_SIZE + 77);
+    // Begun on an open licence, interrupted after one part.
+    const started = await json<Share>(send('POST', `/v1/workspaces/${ws}/files`, ben, request({ workId, projectId: group, bytes })), 200);
+    await json(putPart(ws, ben, started.uploadId!, 0, part(bytes, 0)), 200);
+    // Resumed for internal reading, on both confirmations: the same upload goes on, under what was confirmed now.
+    const internal = { ...request({ workId, projectId: group, bytes, basis: 'institutional-licence', licence: '' }), ...IR };
+    expect(await json(send('POST', `/v1/workspaces/${ws}/files`, ben, internal), 200)).toMatchObject({ status: 'upload', uploadId: started.uploadId, received: 1 });
+    expect(await json(putPart(ws, ben, started.uploadId!, 1, part(bytes, 1)), 200)).toMatchObject({ status: 'published', reading: 'internal' });
+    expect(await db.all('SELECT basis, reading FROM file_grant')).toEqual([{ basis: 'institutional-licence', reading: 'internal' }]);
+    // Shared again on an open licence: the grant that holds is answered as it is, and recorded as it is.
+    expect(await json(send('POST', `/v1/workspaces/${ws}/files`, ben, request({ workId, projectId: group, bytes })), 200)).toMatchObject({ status: 'published', reading: 'internal' });
+    expect(await db.all('SELECT basis, reading FROM file_grant')).toEqual([{ basis: 'institutional-licence', reading: 'internal' }]);
+    expect(await db.all("SELECT outcome FROM audit WHERE action = 'share-file' ORDER BY seq")).toEqual([
+      { outcome: `ok:internal:institutional-licence:${group}` }, { outcome: `ok:internal:institutional-licence:${group}` },
+    ]);
+  });
+
+  it('an ordinary share is answered and recorded as ordinary, also when it was begun for internal reading (R7-2-02)', async () => {
+    const { ada, ben, ws, group, workId } = await lab();
+    await json(policy(ws, ada, group, 'any-audience'), 204);
+    await json(reading(ws, ada, group, true), 204);
+    const bytes = randomBytes(PART_SIZE + 77);
+    const internal = { ...request({ workId, projectId: group, bytes, basis: 'institutional-licence', licence: '' }), ...IR };
+    const started = await json<Share>(send('POST', `/v1/workspaces/${ws}/files`, ben, internal), 200);
+    await json(putPart(ws, ben, started.uploadId!, 0, part(bytes, 0)), 200);
+    expect(await json(send('POST', `/v1/workspaces/${ws}/files`, ben, request({ workId, projectId: group, bytes })), 200)).toMatchObject({ status: 'upload', uploadId: started.uploadId });
+    expect(await json(putPart(ws, ben, started.uploadId!, 1, part(bytes, 1)), 200)).toMatchObject({ status: 'published', reading: 'normal' });
+    expect(await db.all('SELECT basis, reading FROM file_grant')).toEqual([{ basis: 'open-licence', reading: 'normal' }]);
+    expect(await db.all("SELECT outcome FROM audit WHERE action = 'share-file' ORDER BY seq")).toEqual([{ outcome: `ok:${group}` }]);
   });
 });

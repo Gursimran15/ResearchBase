@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, Copy, FileText, FolderMinus, FolderPlus, Library as LibIcon, MessageSquare, Pencil, Trash2, Undo2, Users, X } from 'lucide-react';
 import type { KeepScope } from '@researchbase/domain/groupKeeping';
-import { mayEdit, type GroupFolder, type GroupLibraryChange, type GroupLibraryView, type GroupPaper, type GroupProject, type KeepSpace, type PaperKeep } from '@researchbase/domain/groupLibrary';
+import { mayEdit, mayShareFiles, type GroupFolder, type GroupLibraryChange, type GroupLibraryView, type GroupPaper, type GroupProject, type KeepSpace, type PaperKeep } from '@researchbase/domain/groupLibrary';
 import type { GroupsView, GroupView } from '@researchbase/domain/groups';
 import type { Id } from '@researchbase/domain/types';
 import type { RemoteCore } from '../../remote/remoteCore';
@@ -15,11 +15,12 @@ import { GroupGraph } from './GroupGraph';
 import { GroupKeepDialog, type GroupKeepCore } from './GroupKeepDialog';
 import { Confirm, groupLabel, NameDialog, PlaceDialog } from './GroupLibraryDialogs';
 import { GroupTalkDialog, type GroupTalkCore } from './GroupTalk';
+import { PdfSharingDialog, SharePdfsDialog, type PdfSharingCore } from './SharePdfsDialog';
 import { whyNotPaper, whyPaper, whyPlace, type Why } from './whyKept';
 import { WhyKeptDialog } from './WhyKeptDialog';
 
 /** The calls these parts need, so tests can give their own. */
-export type GroupLibraryCore = Pick<RemoteCore, 'groupLibrary' | 'groupLinks' | 'groupAddPapers' | 'groupCopyToLibrary' | 'groupChange'> & GroupFilesCore & GroupTalkCore & GroupKeepCore;
+export type GroupLibraryCore = Pick<RemoteCore, 'groupLibrary' | 'groupLinks' | 'groupAddPapers' | 'groupCopyToLibrary' | 'groupChange' | 'groupExchange'> & GroupFilesCore & GroupTalkCore & GroupKeepCore & PdfSharingCore;
 
 /** Where in a group's library the person is; `trash` is the whole group's. */
 export interface GroupScope {
@@ -188,7 +189,7 @@ export function GroupTree({ groups, views, scope, onScope }: { groups: readonly 
 
 /** Rows shown at first, and added at a time. */
 const STEP = 300;
-type Asking = { kind: 'edit' | 'files' | 'talk'; paper: GroupPaper } | { kind: 'rename-folder'; folderId: Id; seen: string } | { kind: 'project-talk'; project: GroupProject } | { kind: 'keep'; scopes: KeepScope[]; about: string; now: PaperKeep | null; below?: boolean; space?: KeepSpace | undefined } | { kind: 'why'; why: Why; then?: Asking } | { kind: 'file' | 'trash' | 'new-folder' | 'move-folder' | 'delete-folder' };
+type Asking = { kind: 'edit' | 'files' | 'talk'; paper: GroupPaper } | { kind: 'pdfs'; papers: GroupPaper[] } | { kind: 'pdf-sharing' } | { kind: 'rename-folder'; folderId: Id; seen: string } | { kind: 'project-talk'; project: GroupProject } | { kind: 'keep'; scopes: KeepScope[]; about: string; now: PaperKeep | null; below?: boolean; space?: KeepSpace | undefined } | { kind: 'why'; why: Why; then?: Asking } | { kind: 'file' | 'trash' | 'new-folder' | 'move-folder' | 'delete-folder' };
 
 /** One group's papers, with what this member's role allows. The server decides each change again. */
 export function GroupPapers({ core, group, view, scope, onScope, reload }: {
@@ -308,6 +309,7 @@ export function GroupPapers({ core, group, view, scope, onScope, reload }: {
         {!scope.trash && <Segmented label="Show as" value={as} onChange={setAs} options={[{ value: 'papers', label: 'Papers' }, { value: 'graph', label: 'Graph' }, { value: 'list', label: 'Graph as a list' }]} />}
         {!scope.trash && <input className="input input-search" type="search" placeholder="Search this group’s papers" aria-label="Search this group’s papers" value={query} onChange={(e) => setQuery(e.target.value)} style={{ width: 240 }} />}
         {project && !scope.trash && <button type="button" className="btn btn-sm" onClick={() => setAsking({ kind: 'project-talk', project })}><MessageSquare size={13} aria-hidden /> Pages, ideas and reading group…</button>}
+        {project && !scope.trash && <button type="button" className="btn btn-sm" onClick={() => setAsking({ kind: 'pdf-sharing' })}><FileText size={13} aria-hidden /> PDF sharing…</button>}
         {keptHere && <button type="button" className="btn btn-sm" onClick={() => setAsking(keepPlace())}><ResidencyIcon r={keptHere.residency} /> Keep here: {RESIDENCY_LABEL[keptHere.residency]}…</button>}
         {keptHere && (folder || project) && (
           <button type="button" className="btn btn-sm btn-ghost" aria-label={`Why? ${folder ? `The folder “${folder.name}”` : `The project “${project?.name ?? ''}”`}`} onClick={() => { const k = keepPlace(); if (k.kind === 'keep') setAsking({ kind: 'why', why: whyPlace(keptHere, k.about, view, project?.id ?? null), then: k }); }}>Why?</button>
@@ -392,6 +394,7 @@ export function GroupPapers({ core, group, view, scope, onScope, reload }: {
           <button type="button" className="btn btn-sm" disabled={busy} onClick={copyToLibrary}><Copy size={13} aria-hidden /> Copy to my library</button>
           {one && <button type="button" className="btn btn-sm" disabled={busy} onClick={() => setAsking({ kind: 'talk', paper: one })}><MessageSquare size={13} aria-hidden /> Notes and discussion…</button>}
           {one && <button type="button" className="btn btn-sm" disabled={busy} onClick={() => setAsking({ kind: 'files', paper: one })}><FileText size={13} aria-hidden /> Files…</button>}
+          {project && mayShareFiles(project.role) && <button type="button" className="btn btn-sm" disabled={busy} onClick={() => setAsking({ kind: 'pdfs', papers: chosen })}><FileText size={13} aria-hidden /> Share their PDFs…</button>}
           {keeping && <button type="button" className="btn btn-sm" disabled={busy} onClick={() => setAsking({ kind: 'keep', scopes: chosen.map((p) => ({ kind: 'paper', workId: p.id })), about: one ? `“${one.title || 'Untitled paper'}”` : plural(chosen.length, 'paper'), now: one?.keep ?? null })}>Keep on this computer…</button>}
           {keeping && one && (
             <button type="button" className="btn btn-sm" disabled={busy} onClick={() => setAsking({ kind: 'why', why: whyPaper(one, view), then: { kind: 'keep', scopes: [{ kind: 'paper', workId: one.id }], about: `“${one.title || 'Untitled paper'}”`, now: one.keep ?? null } })}>Why is it here?</button>
@@ -438,6 +441,11 @@ export function GroupPapers({ core, group, view, scope, onScope, reload }: {
       )}
       {asking?.kind === 'why' && <WhyKeptDialog why={asking.why} onChange={asking.then ? () => setAsking(asking.then!) : undefined} onClose={close} />}
       {asking?.kind === 'files' && <GroupFilesDialog core={core} group={group} view={view} paper={asking.paper} onClose={close} />}
+      {asking?.kind === 'pdfs' && project && <SharePdfsDialog core={core} group={group} project={project} people={view.directory?.people ?? []} papers={asking.papers} onClose={() => { close(); unselect(); void reload(); }} />}
+      {asking?.kind === 'pdf-sharing' && project && (
+        <PdfSharingDialog core={core} group={group} project={project} people={view.directory?.people ?? []} papers={place.filter((p) => p.places.some((x) => x.projectId === project.id))} onChanged={reload} onClose={close}
+          onShare={(papers) => setAsking({ kind: 'pdfs', papers })} />
+      )}
       {asking?.kind === 'file' && (
         <PlaceDialog {...dialog} title={`File ${plural(chosen.length, 'paper')}`} action="File here" view={view} start={projectId} onChoose={(p, f) => make({ do: 'file', workIds: chosen.map((x) => x.id), projectId: p, folderId: f }, close)}>
           <p className="small muted">A paper has one place in each project. Filed in another project, it stays where it is as well, and that project’s members can see it.</p>

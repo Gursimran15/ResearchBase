@@ -43,7 +43,7 @@ import { readerDefaults } from './layout';
 import { holdsWords, SELECTION_MADE, useDocSelection } from './useSelection';
 import { AddPdf } from '../dialogs/AddPdf';
 import { READER_SHORTCUTS, isTyping, shortcutOf, type ReaderShortcut } from '../shell/shortcuts';
-import { cleanForPrint, MOST_PRINTED_PAGES, paperPrintHtml, textPrintHtml } from './print';
+import { cleanForPrint, MOST_PRINTED_PAGES, paperPrintHtml, printRefused, textPrintHtml } from './print';
 import { desktopBridge } from '../../remote/bridge';
 import { isRemote } from '../../remote/remoteCore';
 import { AiReach } from './AiReach';
@@ -522,6 +522,10 @@ function ReaderLayout({ tabKey, error, opening, rightTab, jump, splitWorkId, onO
   print.current = async () => {
     const bridge = desktopBridge();
     if (!bridge?.printHtml) { setStatus('Printing needs the desktop application.'); return; }
+    // A group's paper is printed only from a file known not to be for internal reading alone: the print dialog can
+    // save a PDF, and such a file is read in ResearchBase only (R7-2-01, ADR 0063 §3).
+    const refused = printRefused(r.wv, r.pdf ?? null);
+    if (refused) { setStatus(refused); return; }
     if (printing.current) return;
     printing.current = true;
     try {

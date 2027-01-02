@@ -83,6 +83,11 @@ export interface Project {
    * published only when this policy permits it for the audience and the uploader confirms (REQ-SHR-09).
    */
   fileSharing?: FileSharingPolicy;
+  /**
+   * Internal Research Group Reading (D-235, ADR 0063): files whose rights basis is an institutional licence or unknown
+   * may be shared with the project's members for internal reading, on the sharer's confirmation. Absent means off.
+   */
+  internalReading?: boolean;
   createdAt: IsoDate;
   color: string;
 }
@@ -223,6 +228,8 @@ export interface FileGrant {
   note: string;
   /** D-46: what the grant was decided on. Present on grants made since D-46 was implemented. */
   decidedOn?: { policy: FileSharingPolicy; audience: 'selected' | 'group'; uploaderConfirmed: boolean };
+  /** Shared for the project's internal reading only (D-235): it holds only while the project's option is on. */
+  reading?: 'internal';
 }
 
 /** Edge: a work belongs to a project and optionally a collection in it. */

@@ -1,5 +1,6 @@
-// Draws electron/icon/icon.ico (Windows) and icon.png (Linux; macOS's .icns is made from it on a Mac) from icon.svg,
-// in the installed Microsoft Edge. Run by hand after changing the drawing; the results are in Git.
+// Draws electron/icon/icon.ico (Windows) and icon.png (macOS's .icns is made from it on a Mac) from icon.svg, and the
+// Linux menu's sizes, electron/icon/linux/<n>x<n>.png (ADR 0065 §3: 16 to 512 pixels under hicolor), in the installed
+// Microsoft Edge. Run by hand after changing the drawing; the results are in Git. `--linux` draws only the Linux sizes.
 import { chromium } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,6 +15,14 @@ const draw = async (px) => {
   await page.close();
   return png;
 };
+const linux = path.join(dir, 'linux');
+fs.mkdirSync(linux, { recursive: true });
+for (const px of [16, 24, 32, 48, 64, 128, 256, 512]) fs.writeFileSync(path.join(linux, `${px}x${px}.png`), await draw(px));
+console.log('the Linux sizes in electron/icon/linux');
+if (process.argv.includes('--linux')) {
+  await browser.close();
+  process.exit(0);
+}
 const sizes = [16, 20, 24, 32, 40, 48, 64, 128, 256];
 const images = [];
 for (const px of sizes) images.push(await draw(px));

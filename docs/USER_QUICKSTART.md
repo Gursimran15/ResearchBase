@@ -1,6 +1,6 @@
 # Quickstart: what to click
 
-For version 1.0.0-rc.6. Names in *italics* are what you see on the screen. The full guide, also inside the application under *Help*: [USER_GUIDE.md](USER_GUIDE.md). Each section says how it was checked:
+For version 1.0.0-rc.7. Names in *italics* are what you see on the screen. The full guide, also inside the application under *Help*: [USER_GUIDE.md](USER_GUIDE.md). Each section says how it was checked:
 
 - **Window test:** an automated test does it in the real application, built from the same code; the test file is named.
 - **Stand-in:** the same, with a program on the same computer answering in place of the outside service.

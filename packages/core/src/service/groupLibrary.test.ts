@@ -44,8 +44,10 @@ const pulled = (type: string, id: string, data: object) => records.applyRemote(t
 
 describe('adding papers to a group', () => {
   it('copies the bibliographic details and nothing private, with one place, and queues both', () => {
-    expect(lib.add([paper({ metadataReview: 'needed' } as unknown as Partial<Work>)], 'p1', null)).toEqual({ added: 1, placed: 0, already: 0 });
+    const n = lib.add([paper({ metadataReview: 'needed' } as unknown as Partial<Work>)], 'p1', null);
     const p = only();
+    // Each personal paper with the group's paper it became: how its PDF is found for sharing (ADR 0063 §5).
+    expect(n).toEqual({ added: 1, placed: 0, already: 0, pairs: [['mine', p.id]] });
     expect(p).toMatchObject({ title: 'On synthetic lattices', citationKey: 'example2024synthetic', places: [{ projectId: 'p1', folderId: null }], unsent: true });
     expect(p.id).not.toBe('mine');
     const kept = records.get<Work>(p.id)!.data;
@@ -58,8 +60,9 @@ describe('adding papers to a group', () => {
 
   it('places a paper the group has already instead of copying it, however its identifier is written', () => {
     lib.add([paper({ doi: '10.1234/AbC' })], 'p1', null);
-    expect(lib.add([paper({ doi: 'https://doi.org/10.1234/abc' })], 'p2', null)).toEqual({ added: 0, placed: 1, already: 0 });
-    expect(lib.add([paper({ doi: '10.1234/abc' })], 'p2', null)).toEqual({ added: 0, placed: 0, already: 1 });
+    const theirs = only().id;
+    expect(lib.add([paper({ id: 'mine-2', doi: 'https://doi.org/10.1234/abc' })], 'p2', null)).toEqual({ added: 0, placed: 1, already: 0, pairs: [['mine-2', theirs]] });
+    expect(lib.add([paper({ id: 'mine-3', doi: '10.1234/abc' })], 'p2', null)).toEqual({ added: 0, placed: 0, already: 1, pairs: [['mine-3', theirs]] });
     expect(lib.view().papers).toHaveLength(1);
     expect(only().places.map((x) => x.projectId).sort()).toEqual(['p1', 'p2']);
     lib.add([paper({ arxiv: '2507.01234v2' })], 'p1', null);
@@ -67,7 +70,7 @@ describe('adding papers to a group', () => {
   });
 
   it('counts the same paper twice in one go once, and gives another paper another key', () => {
-    expect(lib.add([paper({ doi: '10.1234/a' }), paper({ doi: '10.1234/a' }), paper({ doi: '10.1234/b' })], 'p1', null)).toEqual({ added: 2, placed: 0, already: 1 });
+    expect(lib.add([paper({ doi: '10.1234/a' }), paper({ doi: '10.1234/a' }), paper({ doi: '10.1234/b' })], 'p1', null)).toMatchObject({ added: 2, placed: 0, already: 1, pairs: expect.any(Array) });
     expect(lib.view().papers.map((p) => p.citationKey).sort()).toEqual(['example2024synthetic', 'example2024synthetica']);
   });
 
@@ -75,7 +78,7 @@ describe('adding papers to a group', () => {
     pulled('work', 'hidden', paper({ id: 'hidden', doi: '10.1234/hidden' }));
     pulled('membership', 'mh', { workId: 'hidden', projectId: 'p-secret', collectionId: null });
     expect(lib.view().papers).toEqual([]);
-    expect(lib.add([paper({ doi: '10.1234/hidden' })], 'p1', null)).toEqual({ added: 1, placed: 0, already: 0 });
+    expect(lib.add([paper({ doi: '10.1234/hidden' })], 'p1', null)).toEqual({ added: 1, placed: 0, already: 0, pairs: [['mine', expect.not.stringMatching(/^hidden$/)]] });
     refused(() => lib.edit('hidden', { title: 'x' }, { title: 'On synthetic lattices' }), /no longer here/);
     refused(() => lib.trash('hidden'), /no longer here/);
     refused(() => lib.file(['hidden'], 'p1', null), /no longer here/);

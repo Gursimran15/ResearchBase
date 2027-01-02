@@ -79,4 +79,4 @@ Running a server for a group: [SELF_HOSTING.md](SELF_HOSTING.md) and [CLOUDFLARE
 
 ## Releases
 
-`.github/workflows/release.yml` builds and tests the packages of every system on GitHub's machines. Started by hand it keeps them as the run's files; on a tag `v*` it also makes a draft prerelease with one `SHA256SUMS.txt`, which a maintainer checks and publishes. Nothing is signed.
+`.github/workflows/release.yml` builds and tests the packages of every system on GitHub's machines. Started by hand it keeps them as the run's files; on a tag `v*` it also makes a draft prerelease with one `SHA256SUMS.txt`, which a maintainer checks and publishes. The packages are not code-signed. From 1.0.0-rc.7 the release's list of files is signed for the updater by the project's owner, with `tools/public/sign_release.mjs` and a key that never enters the repository; `node tools/public/sign_release.mjs verify --manifest FILE --signature FILE --keys packages/core/src/update/updateKeys.ts` checks a release's signature.

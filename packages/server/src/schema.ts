@@ -9,6 +9,7 @@ import { HOSTING_MIGRATION_19 } from './hostingMigration';
 import { KEY_MIGRATION_21 } from './keyMigration';
 import { SHARED_MIGRATION_14 } from './sharedMigration';
 import { FILE_MIGRATION } from './fileMigration';
+import { READING_MIGRATION_22 } from './readingMigration';
 import { SYNC_MIGRATION } from './syncMigration';
 import { WORKSPACE_MIGRATION, WORKSPACE_MIGRATION_7, WORKSPACE_MIGRATION_8, WORKSPACE_MIGRATION_11 } from './workspaceMigration';
 
@@ -69,6 +70,8 @@ export const MIGRATIONS: Statement[][] = [
   ACCESS_CHANGE_MIGRATION_20,
   // 21: accounts made from a computer's own key, the codes' use, and the check codes' commitments (ADR 0052).
   KEY_MIGRATION_21,
+  // 22: Internal Research Group Reading, the project's option and each grant's reading (D-235, ADR 0063).
+  READING_MIGRATION_22,
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;

@@ -24,6 +24,11 @@ describe('an entry of a group’s record as a sentence', () => {
     [{ action: 'share-file', about: 'a.pdf', project: 'Alpha', outcome: 'ok:p' }, 'Ada shared the file “a.pdf” in “Alpha”.'],
     [{ action: 'share-file', about: 'a.pdf', outcome: 'refused:policy' }, 'Ada tried to share the file “a.pdf”; it was not shared.'],
     [{ action: 'open-file', about: 'a.pdf' }, 'Ada got the file “a.pdf” from the server.'],
+    // Internal Research Group Reading (D-235, R7-2-06): the option, and a share naming its basis.
+    [{ action: 'set-internal-reading', about: 'Alpha', outcome: 'ok:on' }, 'Ada changed the project “Alpha”: files with an institutional licence or unknown rights may be shared for its internal reading.'],
+    [{ action: 'set-internal-reading', about: 'Alpha', outcome: 'ok:off' }, 'Ada changed the project “Alpha”: no more files are shared for internal reading only.'],
+    [{ action: 'share-file', about: 'a.pdf', project: 'Alpha', outcome: 'ok:internal:institutional-licence:p' }, 'Ada shared the file “a.pdf” in “Alpha” for internal reading, confirming that its members are authorized users under the institution’s licence.'],
+    [{ action: 'share-file', about: 'a.pdf', project: 'Alpha', outcome: 'ok:internal:unknown:p' }, 'Ada shared the file “a.pdf” in “Alpha” for internal reading, confirming that its members are authorized users under the institution’s licence (its rights were not known).'],
   ] as [Parameters<typeof entry>[0], string][])('%j', (o, text) => expect(auditText(entry(o))).toBe(text));
 
   it('names the reader “You”, and has a sentence for every action also without names', () => {

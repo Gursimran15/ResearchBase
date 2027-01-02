@@ -2,6 +2,34 @@
 
 What changed in each version of ResearchBase, newest first. 1.0.0-rc.5 was the first version published, and the section of each version is also its release notes on GitHub; the earlier candidates were tried only by their owner and are summarised once below. Lines marked *Added after the release* or *Updated after the release* were changed in rc.6's section after it was published; its release notes on GitHub stay as they were published.
 
+## 1.0.0-rc.7
+
+A release candidate: a version to try, not yet a final release. The packages are not signed by Apple or Microsoft; [INSTALL.md](https://github.com/Gursimran15/ResearchBase/blob/main/docs/INSTALL.md) says what each system asks at the first start. The release itself is signed for the updater. No account is needed, at GitHub or anywhere else, to download, install or use it.
+
+### Updates from the application
+
+- **Check for updates:** *Settings › Updates*, and *Help › Check for updates*, find a newer release on GitHub, show its notes, download it and install it. Choose *Stable* or *Prerelease*. Automatic checks, at most once a day, are off until you turn them on, and each new version is announced once.
+- **Only a signed release is installed:** its list of files is signed with the project's key, which this version carries, and the file's size and SHA-256 are checked against it twice. A backup of your library is made first.
+- **How each package is updated:** on Windows the installer replaces the old version, ResearchBase starts again, and the next start says whether it worked. An AppImage is replaced in place, with the old one kept beside it as `.previous`. The `.deb` is installed through your system's password prompt, by a helper that checks the file again as the administrator. On macOS, and for the Windows zip, ResearchBase checks the file and then guides you through installing it.
+- **If the new version cannot bring your library up to date,** it puts every database back as it was and says so, or, if it cannot, names each copy to put back and finishes the work at the next start. A library you put back by hand is never overwritten.
+- **Versions before rc.7 do not check for updates:** upgrade to rc.7 once by hand ([INSTALL.md](https://github.com/Gursimran15/ResearchBase/blob/main/docs/INSTALL.md#upgrade)). rc.7 opens rc.6's library and groups as they are.
+
+### Linux
+
+- **The `.deb` is the package we recommend on Linux.** It puts *ResearchBase* in the applications menu under *Science*, with its icon in every size and a window the menu recognises, and a `researchbase` command. It starts as yourself, with no `sudo`, `chmod`, `gtk-launch` or `--no-sandbox`, and keeps Chromium's sandbox on, also where the system refuses user namespaces. It installs over an earlier version without removing it first, and keeps your library and groups (checked from rc.6).
+- **The AppImage never turns its sandbox off in silence.** Where the system does not let an AppImage use Chromium's sandbox (Ubuntu 24.04 and later by default), ResearchBase says so before anything starts, explains why, recommends the `.deb`, with a button that opens its download page; it starts without the sandbox only if you choose so, and asks again at each such start. If you start it with `--no-sandbox` yourself where the sandbox works, it offers to restart with the sandbox.
+- **The AppImage in the menu:** it offers at the first start to add itself to the applications menu, and *File › Add to / Remove from the applications menu* does it later. The entry follows the file when it moves.
+
+### Groups: sharing PDFs
+
+- **Internal research group reading:** a group project's owner or an administrator can turn it on in the project's *PDF sharing…*. Members can then share PDFs they hold through an institutional licence, or whose rights they do not know, with that project's members, on a confirmation that every member who can open the project is an authorized user under the licence. Such a PDF is read inside ResearchBase, offline too, but has no *Save a copy…*, is not printed, and parts drawn from it are left out of a printed wiki page. It is not given to an older ResearchBase. Publisher-restricted PDFs stay links. Unpublished work and work under review need the institution's approval. Works in groups on a server and in a shared folder.
+- **Share several PDFs at once:** from *Share with a group…*, from a project's selection (*Share their PDFs…*), or from *PDF sharing…* for the papers without a PDF in the group. One confirmation, then a report of what was shared, what was skipped and why, and what failed. *Remember my preference for this project* shares the PDFs of papers added later the same way, until who can open the project changes or you turn it off.
+
+### Videos
+
+- **Two new tutorials:** *Keeping ResearchBase up to date* (checking, the notes, the download, what is checked and the backup, channels, automatic checks, the one upgrade by hand from earlier versions; a small server on the computer stands in for GitHub) and *Sharing PDFs for internal reading* (turning it on for a project, sharing several PDFs at once with one confirmation and its report, and reading such a PDF as a member).
+- The other videos were recorded again from this version; *Every setting, section by section* now shows *Updates* too. The walkthrough joins all twenty-three.
+
 ## 1.0.0-rc.6
 
 A release candidate: a version to try, not yet a final release. The packages are not signed; [INSTALL.md](https://github.com/Gursimran15/ResearchBase/blob/main/docs/INSTALL.md) says what each system asks at the first start. No account is needed, at GitHub or anywhere else, to download, install or use it.

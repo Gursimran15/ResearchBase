@@ -1,3 +1,4 @@
+import type { UpdateView } from '@researchbase/domain/update/view';
 import type { MarkPatch, NewMark, DiscoveryBudget, ServedView, ServingState, AiGrantView, ShareWithAi, ShareResult, ReadableView, ServingTest } from '@researchbase/domain/client';
 import type { WhyServed } from '@researchbase/domain/ai/grants';
 import type { AiClientSetup } from '@researchbase/domain/ai/clients';
@@ -67,7 +68,8 @@ const IMPORT_PART_BYTES = 8 * 1024 * 1024;
 
 /** Calls whose dialogs show a refusal in place (Zotero import, identifier lookup, first start): no notice repeats it. */
 const SHOWN_IN_DIALOG: ReadonlySet<string> = new Set(['zoteroLibraries', 'planZotero', 'compareZotero', 'applyZotero', 'zoteroProgress', 'stopZotero', 'zoteroCheck', 'networkLog', 'zoteroReadProgress', 'stopZoteroRead', 'zoteroMeasure', 'zoteroReports', 'zoteroReport', 'lookupIdentifier', 'previewCompletion', 'startCompletion', 'completion', 'stopCompletion', 'forgetCompletion', 'completeOnboarding',
-  'groupLook', 'groupProviders', 'groupCheckServer', 'groupJoin', 'groupJoinWithKey', 'groupCheckCode', 'groupWays', 'groupRecover', 'serverPrepared', 'serverPrepare', 'serverUpgrade', 'serverFinish', 'serverForget', 'groupCreate', 'folderGroupCreate', 'folderGroupJoin', 'folderGroupRecover', 'folderGroupCutLost', 'folderGroupLostComputers', 'folderGroupInvite', 'folderGroupInviteDevice', 'folderGroupRequests', 'folderGroupApprove', 'folderGroupPeople', 'folderGroupRemovePerson', 'folderGroupRemoveComputer', 'folderGroupSetRole', 'folderGroupSetAdmin', 'folderGroupCreateProject', 'folderGroupRestrictProject', 'folderGroupRestricted', 'folderGroupProjectMember', 'groupSignInAgain', 'groupAttach', 'groupSignOut', 'groupComputers', 'groupRemoveComputer', 'groupRemove', 'groupKeysUnreadable', 'groupStartKeysAgain', 'groupAdmin', 'groupAdminChange', 'groupInvite', 'groupVersions', 'groupShareVersion', 'groupOpenVersion', 'groupRead', 'groupLetPaperGo', 'groupText', 'groupWithdrawGrant', 'groupCancelTransfer', 'groupIssues', 'groupDecide', 'groupLibrary', 'groupLinks', 'groupAddPapers', 'groupCopyToLibrary', 'groupChange', 'groupShared', 'groupOverview', 'groupSharedChange', 'groupKeep', 'groupKeepDefaults', 'groupDropCopies', 'groupBorrow', 'groupGiveBack', 'groupAudit', 'ownAnnotations', 'writtenRecords', 'prepareAi', 'sendAi', 'setAiProvider', 'setAiKey', 'checkAi', 'aiMethod', 'aiMethodCopy',
+  'updateCheck', 'updateDownload', 'updateInstall',
+  'groupLook', 'groupProviders', 'groupCheckServer', 'groupJoin', 'groupJoinWithKey', 'groupCheckCode', 'groupWays', 'groupRecover', 'serverPrepared', 'serverPrepare', 'serverUpgrade', 'serverFinish', 'serverForget', 'groupCreate', 'folderGroupCreate', 'folderGroupJoin', 'folderGroupRecover', 'folderGroupCutLost', 'folderGroupLostComputers', 'folderGroupInvite', 'folderGroupInviteDevice', 'folderGroupRequests', 'folderGroupApprove', 'folderGroupPeople', 'folderGroupRemovePerson', 'folderGroupRemoveComputer', 'folderGroupSetRole', 'folderGroupSetAdmin', 'folderGroupCreateProject', 'folderGroupSetInternalReading', 'folderGroupRestrictProject', 'folderGroupRestricted', 'folderGroupProjectMember', 'groupSignInAgain', 'groupAttach', 'groupSignOut', 'groupComputers', 'groupRemoveComputer', 'groupRemove', 'groupKeysUnreadable', 'groupStartKeysAgain', 'groupAdmin', 'groupAdminChange', 'groupInvite', 'groupVersions', 'groupShareVersion', 'groupOpenVersion', 'groupSaveVersion', 'groupRead', 'groupLetPaperGo', 'groupText', 'groupWithdrawGrant', 'groupCancelTransfer', 'groupIssues', 'groupDecide', 'groupLibrary', 'groupLinks', 'groupAddPapers', 'groupCopyToLibrary', 'groupChange', 'groupShared', 'groupOverview', 'groupSharedChange', 'groupKeep', 'groupKeepDefaults', 'groupDropCopies', 'groupBorrow', 'groupGiveBack', 'groupAudit', 'ownAnnotations', 'writtenRecords', 'prepareAi', 'sendAi', 'setAiProvider', 'setAiKey', 'checkAi', 'aiMethod', 'aiMethodCopy',
   'previewDiscovery', 'startDiscovery', 'moreDiscovery', 'expandDiscovery', 'recentDiscovery', 'confirmNamed', 'seeDiscovery', 'planDiscovered', 'getCopy', 'searchWeb', 'setWebSearch', 'setWebSearchKey', 'setDiscoveryKey', 'setCrossrefMailto', 'prepareLookupAi', 'planReferences', 'generatedPage',
   'setOneDrive', 'connectOneDrive', 'disconnectOneDrive', 'backupKey', 'backupKeyKept', 'useBackupKey', 'chooseBackupFolder', 'forgetBackupFolder', 'setBackupFolder', 'copyToBackupFolder', 'backupFolderCopies', 'fetchFromBackupFolder', 'removeFromBackupFolder', 'copyToOneDrive', 'oneDriveCopies', 'fetchFromOneDrive', 'removeFromOneDrive']);
 
@@ -546,6 +548,7 @@ export class RemoteCore implements CoreClient {
   folderGroupSetRole(workspaceId: string, personKey: string, role: 'member' | 'reader', now = false, readNow = false): Promise<void> { return this.call('folderGroupSetRole', [workspaceId, personKey, role, now, readNow]); }
   folderGroupSetAdmin(workspaceId: string, personKey: string, admin: boolean, readNow = false): Promise<void> { return this.call('folderGroupSetAdmin', [workspaceId, personKey, admin, readNow]); }
   folderGroupCreateProject(workspaceId: string, name: string): Promise<string> { return this.call('folderGroupCreateProject', [workspaceId, name]); }
+  folderGroupSetInternalReading(workspaceId: string, projectId: string, on: boolean): Promise<void> { return this.call('folderGroupSetInternalReading', [workspaceId, projectId, on]); }
   folderGroupRestrictProject(workspaceId: string, name: string, personKeys: string[]): Promise<string> { return this.call('folderGroupRestrictProject', [workspaceId, name, personKeys]); }
   folderGroupRestricted(workspaceId: string): Promise<FolderRestricted[]> { return this.call('folderGroupRestricted', [workspaceId]); }
   folderGroupProjectMember(workspaceId: string, project: string, personKey: string, member: boolean, now = false, readNow = false): Promise<void> { return this.call('folderGroupProjectMember', [workspaceId, project, personKey, member, now, readNow]); }
@@ -566,7 +569,11 @@ export class RemoteCore implements CoreClient {
   groupSetSchedule(schedule: GroupSchedule): Promise<void> { return this.call('groupSetSchedule', [schedule]); }
   groupVersions(workspaceId: Id, workId: Id, ask: boolean): Promise<GroupFilesView> { return this.call('groupVersions', [workspaceId, workId, ask]); }
   groupShareVersion(workspaceId: Id, versionId: Id, o: ShareFileInput): Promise<GroupShareResult> { return this.call('groupShareVersion', [workspaceId, versionId, o]); }
-  groupOpenVersion(workspaceId: Id, workId: Id, versionId: Id): Promise<{ bytes: Uint8Array; fileName: string }> { return this.call('groupOpenVersion', [workspaceId, workId, versionId]); }
+  groupOpenVersion(workspaceId: Id, workId: Id, versionId: Id): Promise<{ bytes: Uint8Array; fileName: string; internalOnly: boolean }> { return this.call('groupOpenVersion', [workspaceId, workId, versionId]); }
+  updateCheck(): Promise<UpdateView> { return this.call('updateCheck', []); }
+  updateDownload(): Promise<UpdateView> { return this.call('updateDownload', []); }
+  updateInstall(): Promise<UpdateView> { return this.call('updateInstall', []); }
+  groupSaveVersion(workspaceId: Id, workId: Id, versionId: Id): Promise<{ bytes: Uint8Array; fileName: string }> { return this.call('groupSaveVersion', [workspaceId, workId, versionId]); }
   /** Opens a group's PDF for reading; the paper's identifier in the reader. */
   groupLetPaperGo(id: Id): Promise<boolean> { return this.call('groupLetPaperGo', [id]); }
   groupRead(workspaceId: Id, workId: Id, versionId: Id): Promise<Id> { return this.call('groupRead', [workspaceId, workId, versionId]); }
@@ -587,7 +594,7 @@ export class RemoteCore implements CoreClient {
   groupOverview(workspaceId: Id): Promise<SharedOverview> { return this.call('groupOverview', [workspaceId]); }
   groupLibrary(workspaceId: Id): Promise<GroupLibraryView> { return this.call('groupLibrary', [workspaceId]); }
   groupLinks(workspaceId: Id, similar: boolean): Promise<GroupLinks> { return this.call('groupLinks', [workspaceId, similar]); }
-  groupAddPapers(workspaceId: Id, workIds: Id[], projectId: Id, folderId: Id | null): Promise<{ added: number; placed: number; already: number }> { return this.call('groupAddPapers', [workspaceId, workIds, projectId, folderId]); }
+  groupAddPapers(workspaceId: Id, workIds: Id[], projectId: Id, folderId: Id | null): Promise<{ added: number; placed: number; already: number; pairs: [Id, Id][] }> { return this.call('groupAddPapers', [workspaceId, workIds, projectId, folderId]); }
   groupCopyToLibrary(workspaceId: Id, workIds: Id[]): Promise<{ added: number; already: number }> { return this.call('groupCopyToLibrary', [workspaceId, workIds]); }
   groupChange(workspaceId: Id, change: GroupLibraryChange): Promise<void> { return this.call('groupChange', [workspaceId, change]); }
 

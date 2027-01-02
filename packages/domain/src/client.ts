@@ -1,3 +1,4 @@
+import type { UpdateSettings, UpdateView } from './update/view';
 import type { OptionalText } from './biblio/fields';
 import type { DetectedMetadata } from './pdfmeta';
 import type { ScopeId } from './ai/request';
@@ -153,6 +154,8 @@ export interface AppSettings {
   firstSteps: { marked: boolean; cited: boolean; closed: boolean };
   /** The tours taken, and the areas whose offer of a tour was turned down (ADR 0053); optional for older settings. */
   tours?: { done: string[]; declined: string[] };
+  /** The updater's channel and automatic checks (ADR 0064 §6); optional for older settings, off by default. */
+  updates?: UpdateSettings;
   /** Papers longer in Trash than this are deleted for good when ResearchBase starts; null: nothing is deleted by itself (U-14). */
   trashDays: number | null;
   discoveryProviders: Record<'openalex' | 'crossref' | 'arxiv' | 'unpaywall' | 'semanticscholar' | 'dblp', boolean>;
@@ -205,6 +208,8 @@ export interface CoreSnapshot {
   rev: number;
   /** Present while the library is served to an AI application on this computer (ADR 0051). */
   serving?: true;
+  /** The updater, where this build has one (ADR 0064). */
+  update?: UpdateView;
   me: Member;
   device: Device;
   personas: Member[];
@@ -243,7 +248,7 @@ export interface CoreSnapshot {
   settings: AppSettings;
   sync: SyncStatus;
   /** Toasts and notices produced by commands. */
-  notices: { id: Id; kind: 'info' | 'success' | 'warning' | 'error'; text: string; /** Papers just moved to Trash: *Undo* restores them. */ undo?: { trashed: Id[] }; /** Leads to the backups, and stays until it is dismissed. */ go?: 'backup' }[];
+  notices: { id: Id; kind: 'info' | 'success' | 'warning' | 'error'; text: string; /** Papers just moved to Trash: *Undo* restores them. */ undo?: { trashed: Id[] }; /** Leads to the backups, or to the updates (ADR 0064), and stays until it is dismissed. */ go?: 'backup' | 'updates' }[];
   /**
    * What the core behind this client really provides (D-51). Absent for the simulated core, which demonstrates
    * everything with labelled simulations; the interface hides or explains features reported as false.

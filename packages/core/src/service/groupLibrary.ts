@@ -103,7 +103,7 @@ export class GroupLibrary {
    * Adds copies of papers to a project. Only the bibliographic details go along: no tag, note, reading state or file.
    * A paper the group already has, by DOI or arXiv identifier, is placed in the project instead of copied.
    */
-  add(works: readonly Work[], projectId: Id, folderId: Id | null): { added: number; placed: number; already: number } {
+  add(works: readonly Work[], projectId: Id, folderId: Id | null): { added: number; placed: number; already: number; pairs: [Id, Id][] } {
     this.mustEdit(projectId);
     this.folderIn(projectId, folderId);
     if (works.length > ADD_MAX) throw new GroupLibraryError(`Add at most ${ADD_MAX} papers at a time.`);
@@ -117,11 +117,13 @@ export class GroupLibrary {
         for (const k of [data.citationKey, ...(data.keyAliases ?? [])]) keys.add(keyMark(k));
       }
       const here = new Set([...placesOf].filter(([, ps]) => ps.some((p) => p.m.projectId === projectId)).map(([id]) => id));
-      const n = { added: 0, placed: 0, already: 0 };
+      // `pairs`: each paper given and the group's paper it is there, so its PDF can follow (D-235, ADR 0063 §5).
+      const n = { added: 0, placed: 0, already: 0, pairs: [] as [Id, Id][] };
       for (const w of works) {
         const same = paperMarks(w).map((k) => known.get(k)).find((id) => id !== undefined);
         if (same && here.has(same)) {
           n.already++;
+          n.pairs.push([w.id, same]);
           continue;
         }
         let id = same;
@@ -138,6 +140,7 @@ export class GroupLibrary {
         }
         this.place(id, projectId, folderId);
         here.add(id);
+        n.pairs.push([w.id, id]);
       }
       return n;
     });

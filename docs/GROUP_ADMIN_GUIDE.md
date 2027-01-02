@@ -66,6 +66,17 @@ Whoever owns a project administers it, whatever their role in the group.
 
 **Before you let files be shared,** think about the publisher's rights. ResearchBase asks each person for the reason why they may share a file and records it. It cannot check whether the reason is right.
 
+**Internal Research Group Reading** (a project's *PDF sharing…*, or *Members and projects…* on a server) is off by default. Only the project's owner or an admin turns it on, in a project that allows files. When it is on, a member may share a PDF they have through an institutional licence, or whose rights they do not know, with that project's members for internal research reading, on their confirmation that every member who can open the project is an authorized user under that licence. Turn it on only if that is true of everyone you let into the project. It changes nothing else:
+
+- Publisher-restricted PDFs stay links only.
+- Unpublished work, and work under review, needs the institution's approval.
+- Such a file is read in ResearchBase and never offered as *Save a copy…*, and it is not shared outside the project.
+- Turning it off stops such files being listed or served in the project at once. A copy a member's computer keeps for offline reading stays readable there until that computer next exchanges with the group; after that it is not opened. Turning it on again brings them back; each sharer's confirmation stays in the record.
+- In a folder group, an administrator's setting counts while they are one. One who loses the role takes it with them; given the role again, their earlier setting counts again, unless someone turned it off meanwhile.
+- The audit log records who turned it on or off, and each file shared this way with its reason.
+
+A server older than rc.7 does not offer the option; the window says so. On a group in a shared folder, each member's computer enforces it for itself (trusted shared-folder mode), and the option counts only as written by the project's owner or an admin.
+
 Making a project visible to more people does not open files that were shared before. Someone has to share them again with everyone.
 
 ### When someone leaves

@@ -19,7 +19,7 @@ const VISIBILITIES: readonly Visibility[] = ['private', 'selected', 'group'];
 const CHANGED = 'The group’s members or projects were changed meanwhile. Look at it again, then make your change.';
 
 interface MemberRow { id: string; account_id: string; role: Role; status: 'active' | 'pending' | 'removed'; name: string | null }
-interface ProjectRow { id: string; name: string; owner_member_id: string; visibility: Visibility; selected: string; overrides: string; created_at: string; version: number; created_by: string | null; file_policy: FileSharingPolicy; online_only: number; ai_rule: AiPrivacyMode }
+interface ProjectRow { id: string; name: string; owner_member_id: string; visibility: Visibility; selected: string; overrides: string; created_at: string; version: number; created_by: string | null; file_policy: FileSharingPolicy; online_only: number; ai_rule: AiPrivacyMode; internal_reading: number }
 
 export interface ProjectView {
   id: string;
@@ -42,6 +42,8 @@ export interface ProjectView {
   onlineOnly: boolean;
   /** Where the text of its papers may be read by a model (REQ-AI-03, ADR 0026). */
   aiRule: AiPrivacyMode;
+  /** Internal Research Group Reading is on (D-235, ADR 0063). */
+  internalReading: boolean;
 }
 
 export interface ProjectAccess {
@@ -65,6 +67,8 @@ export interface Projects {
   setOnlineOnly(auth: Auth, workspaceId: string, projectId: string, onlineOnly: boolean): Promise<void>;
   /** Where the text of the project's papers may be read by a model; decided by the same people. */
   setAiRule(auth: Auth, workspaceId: string, projectId: string, rule: AiPrivacyMode): Promise<void>;
+  /** Whether files may be shared for the project's internal reading (D-235); decided by the same people. */
+  setInternalReading(auth: Auth, workspaceId: string, projectId: string, on: boolean): Promise<void>;
   /**
    * What was recorded, newest first (REQ-ACL-08): of the whole group for its owners and admins, of one project for
    * everyone who sees it. Nothing about a project or a file the caller may not know of; who opened a file only to who
@@ -84,7 +88,7 @@ const toldOutcome = (action: AuditAction, outcome: string): string => {
   return action === 'refused-after-end' ? parts.slice(0, 2).join(':') : outcome;
 };
 const FILE_ACTIONS: ReadonlySet<AuditAction> = new Set(['share-file', 'withdraw-file-grant', 'open-file']);
-const PROJECT_ACTIONS: ReadonlySet<AuditAction> = new Set(['create-project', 'set-project-access', 'admin-gives-self-sight', 'set-file-policy', 'set-online-only', 'set-ai-rule']);
+const PROJECT_ACTIONS: ReadonlySet<AuditAction> = new Set(['create-project', 'set-project-access', 'admin-gives-self-sight', 'set-file-policy', 'set-online-only', 'set-ai-rule', 'set-internal-reading']);
 
 const parse = <T>(s: string, fallback: T): T => {
   try {
@@ -104,7 +108,7 @@ export function projects(db: RecordDb, now: () => string): Projects {
     if (!me) throw new WorkspaceError(404, 'not-found', NOT_FOUND_MESSAGE);
     const devices = await db.all<{ id: string }>('SELECT id FROM device WHERE account_id = ? AND revoked_at IS NULL AND signed_out_at IS NULL', [auth.accountId]);
     const projectRows = await db.all<ProjectRow>(
-      'SELECT id, name, owner_member_id, visibility, selected, overrides, created_at, version, created_by, file_policy, online_only, ai_rule FROM project WHERE workspace_id = ? AND deleted_at IS NULL ORDER BY created_at, id',
+      'SELECT id, name, owner_member_id, visibility, selected, overrides, created_at, version, created_by, file_policy, online_only, ai_rule, internal_reading FROM project WHERE workspace_id = ? AND deleted_at IS NULL ORDER BY created_at, id',
       [workspaceId],
     );
     const members: Member[] = rows.map((r) => ({
@@ -116,7 +120,7 @@ export function projects(db: RecordDb, now: () => string): Projects {
     const projectsList: Project[] = projectRows.map((p) => ({
       id: p.id, workspaceId, name: p.name, description: '', goal: '', ownerId: p.owner_member_id, visibility: p.visibility,
       selectedMemberIds: parse<string[]>(p.selected, []), roleOverrides: parse<Record<string, Role>>(p.overrides, {}),
-      aiPolicy: p.ai_rule, onlineOnly: p.online_only === 1, createdAt: p.created_at, color: '',
+      aiPolicy: p.ai_rule, onlineOnly: p.online_only === 1, createdAt: p.created_at, color: '', internalReading: p.internal_reading === 1,
     }));
     const world: PolicyWorld = {
       workspaces: [{ id: workspaceId, name: '', kind: 'group', authority: 'group-server', revocationEpoch: 0 }],
@@ -242,7 +246,7 @@ export function projects(db: RecordDb, now: () => string): Projects {
   };
 
   /** One rule of a project, by who decides about its files: written and recorded together, or neither. */
-  async function setRule(auth: Auth, workspaceId: string, projectId: string, column: 'online_only' | 'ai_rule', value: number | string, action: AuditAction, outcome: string): Promise<void> {
+  async function setRule(auth: Auth, workspaceId: string, projectId: string, column: 'online_only' | 'ai_rule' | 'internal_reading', value: number | string, action: AuditAction, outcome: string): Promise<void> {
     // The mark first: what changes after it moves it, and the write fails.
     const policy = (await first<{ mark: number }>(db, 'SELECT policy_mark AS mark FROM workspace WHERE id = ?', [workspaceId]))?.mark ?? null;
     const { world, principal } = await load(auth, workspaceId);
@@ -305,12 +309,14 @@ export function projects(db: RecordDb, now: () => string): Projects {
             filePolicy: policies.get(p.id)!,
             onlineOnly: p.onlineOnly,
             aiRule: p.aiPolicy,
+            internalReading: p.internalReading === true,
           };
         });
     },
 
     setOnlineOnly: (auth, workspaceId, projectId, onlineOnly) => setRule(auth, workspaceId, projectId, 'online_only', onlineOnly ? 1 : 0, 'set-online-only', onlineOnly ? 'ok:on' : 'ok:off'),
     setAiRule: (auth, workspaceId, projectId, rule) => setRule(auth, workspaceId, projectId, 'ai_rule', rule, 'set-ai-rule', `ok:${rule}`),
+    setInternalReading: (auth, workspaceId, projectId, on) => setRule(auth, workspaceId, projectId, 'internal_reading', on ? 1 : 0, 'set-internal-reading', on ? 'ok:on' : 'ok:off'),
 
     async audit(auth, workspaceId, { projectId, before }) {
       const { world, principal, rows, me, creators } = await load(auth, workspaceId);

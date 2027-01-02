@@ -55,6 +55,9 @@ const project = (p: Record<string, unknown>): GroupProjectAccess => {
     filePolicy: isFilePolicy(p.filePolicy) ? p.filePolicy : 'none',
     onlineOnly: p.onlineOnly === true,
     aiRule: isAiMode(p.aiRule) ? p.aiRule : 'disabled',
+    internalReading: p.internalReading === true,
+    // An older server says nothing of it, and does not offer it (R7-1-01).
+    readingOffered: typeof p.internalReading === 'boolean',
   };
 };
 
@@ -94,6 +97,7 @@ export async function changeAdmin(ask: Ask, workspaceId: Id, c: GroupAdminChange
     case 'file-policy': await ask('POST', `${at}/projects/${e(c.projectId)}/file-policy`, { policy: c.policy }, 204); return;
     case 'online-only': await ask('POST', `${at}/projects/${e(c.projectId)}/online-only`, { onlineOnly: c.onlineOnly }, 204); return;
     case 'ai-rule': await ask('POST', `${at}/projects/${e(c.projectId)}/ai-rule`, { rule: c.rule }, 204); return;
+    case 'internal-reading': await ask('POST', `${at}/projects/${e(c.projectId)}/internal-reading`, { on: c.on }, 204); return;
     case 'project-access': {
       const { version, ownerId, visibility, selectedMemberIds, roleOverrides } = c;
       await ask('POST', `${at}/projects/${e(c.projectId)}/access`, { version, ownerId, visibility, selectedMemberIds, roleOverrides }, 200);

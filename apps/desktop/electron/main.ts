@@ -12,6 +12,13 @@ import { SecretVault } from './secretVault';
 import { DeviceKeys } from './deviceKeys';
 import { FolderKeys } from './folderKeys';
 import { fitWindow } from './windowSize';
+import { spawn, spawnSync } from 'node:child_process';
+import { TARGET_SUFFIX, type UpdateTarget } from '@researchbase/domain/update/version';
+import { checkDownloaded, fileDigest, installDeb, installKindOf, MAC_GUIDE, readMarker, replaceAppImage, UpdateInstallError, WINDOWS_INSTALLER_ARGS, writeMarker, ZIP_GUIDE, type InstallAsk, type RunResult } from './updateInstall';
+import { addToMenu, followMovedAppImage, menuPlaces, menuState, removeFromMenu } from './linuxMenu';
+import { relaunchArgs, sandboxOff, sandboxQuestion } from './sandboxNotice';
+import { PUBLIC_REPOSITORY } from '@researchbase/core/update/releases';
+import os from 'node:os';
 
 const ORIGIN = 'app://rb';
 const PARTITION = 'rb-ui'; // no "persist:" prefix: the renderer session lives in memory only
@@ -62,6 +69,22 @@ let startupLogged = false;
  * `microsoft-app.json` beside the bundles, written when the package is made (electron/package.mjs). An unpacked build
  * for tests takes it from `RB_TEST_MICROSOFT_APP` instead. Without either, the person names a registration of their own.
  */
+/**
+ * A rehearsal build's stand-in and test key (ADR 0064 §9.6): `rehearsal.json` in the archive, written by
+ * electron/package.mjs only for the version 0.0.0-rehearsal, which is never published. Protected as the rest of
+ * the archive is (the integrity fuse); an unpacked build has none.
+ */
+const rehearsal = ((): { publicKey: string; port: number } | null => {
+  if (!app.isPackaged) return null;
+  try {
+    const v = JSON.parse(fs.readFileSync(path.join(app.getAppPath(), 'rehearsal.json'), 'utf8')) as { publicKey?: unknown; port?: unknown };
+    const ok = typeof v.publicKey === 'string' && /^[A-Za-z0-9+/]{43}=$/.test(v.publicKey) && Number.isInteger(v.port) && (v.port as number) > 1024 && (v.port as number) < 65536;
+    return ok && app.getVersion() === '0.0.0-rehearsal' ? { publicKey: v.publicKey as string, port: v.port as number } : null;
+  } catch {
+    return null;
+  }
+})();
+
 function microsoftRegistration(): { clientId: string; tenant: string } | null {
   let text: string | undefined;
   if (!app.isPackaged) text = process.env.RB_TEST_MICROSOFT_APP;
@@ -122,8 +145,185 @@ let extractor: UtilityProcess | null = null;
 const windows = new Set<BrowserWindow>();
 /** Windows whose page has loaded but has no port yet, because the core was not ready. */
 const waiting = new Set<BrowserWindow>();
-const stats = { blockedRequests: [] as string[], blockedNavigations: 0, deniedWindows: 0, deniedPermissions: [] as string[], coreExits: [] as number[], coreRestarts: 0, extractorStarts: 0, downloads: [] as { name: string; state: string }[], printLoaded: [] as string[], printed: [] as { pages: number; bytes: number }[] };
+const stats = { blockedRequests: [] as string[], blockedNavigations: 0, deniedWindows: 0, deniedPermissions: [] as string[], coreExits: [] as number[], coreRestarts: 0, extractorStarts: 0, updateInstalls: [] as { target: string; file: string }[], coreGiven: null as null | { servicesPort: boolean; updateTestKey: boolean; updateTarget: string | null }, downloads: [] as { name: string; state: string }[], printLoaded: [] as string[], printed: [] as { pages: number; bytes: number }[] };
 (globalThis as { __rbStats?: typeof stats }).__rbStats = stats;
+
+/**
+ * How this copy was installed (ADR 0064 §9.7), and how the update before this start ended. An unpacked build for tests
+ * may be given a kind (RB_TEST_UPDATE_TARGET); it then only records what it would install (`stats.updateInstalls`).
+ */
+/**
+ * This version of ResearchBase. An unpacked build is started from `dist-electron/`, where Electron reports its own version;
+ * it takes the application's from its package.json instead.
+ */
+const appVersion = app.isPackaged ? app.getVersion() : ((): string => {
+  try {
+    return String((JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8')) as { version?: unknown }).version ?? app.getVersion());
+  } catch {
+    return app.getVersion();
+  }
+})();
+const testUpdateTarget = !app.isPackaged && process.env.RB_TEST_UPDATE_TARGET && process.env.RB_TEST_UPDATE_TARGET in TARGET_SUFFIX ? (process.env.RB_TEST_UPDATE_TARGET as UpdateTarget) : null;
+const updateTarget: UpdateTarget | null = testUpdateTarget ?? installKindOf({ packaged: app.isPackaged, platform: process.platform, arch: process.arch, execPath: process.execPath, env: process.env, exists: (p) => fs.existsSync(p) });
+const updateMarker = path.join(root, 'data', 'update-started.json');
+/** A public key to check updates with in tests of an unpacked build; a packaged build takes its keys from the build only (§9.2). */
+const testUpdateKey = rehearsal?.publicKey ?? (!app.isPackaged && /^[A-Za-z0-9+/]{43}=$/.test(process.env.RB_TEST_UPDATE_KEY ?? '') ? process.env.RB_TEST_UPDATE_KEY! : null);
+/** How the last update ended, read once this start holds the single-instance lock (review R7-3-09). */
+let updatePrevious: ReturnType<typeof readMarker> = null;
+// Which version started, and how the last update ended: in the log, where a person or the rehearsal (§9.6) reads them.
+log('main', `startup: ResearchBase ${appVersion}${updateTarget ? ` (${updateTarget})` : ''}${rehearsal ? ', a REHEARSAL build' : ''}`);
+/** A checked Windows installer, started once the core has stopped (§9.7). */
+let pendingInstaller: { file: string; sha256: string } | null = null;
+
+/** Installs a downloaded update that the core checked (§9.4): checked again here, then started or shown. */
+async function installUpdate(ask: InstallAsk): Promise<string | null> {
+  const file = await checkDownloaded(ask, { dir: path.join(root, 'data', 'updates'), target: updateTarget });
+  const guide = ask.target === 'mac-arm64' || ask.target === 'mac-x64' ? MAC_GUIDE : ask.target === 'windows-zip' ? ZIP_GUIDE : null;
+  if (testUpdateTarget) {
+    stats.updateInstalls.push({ target: ask.target, file: path.basename(file) });
+    return guide;
+  }
+  // The note the next start reads. Written only once the update is done or handed over; if it cannot be written, the
+  // update still goes on and the next start only cannot say how it ended: never said as "nothing was installed" (review R7-4b-07).
+  const marker = () => {
+    try {
+      writeMarker(updateMarker, { version: ask.version, from: appVersion, at: new Date().toISOString() });
+    } catch (e) {
+      log('main', `update: the note of this update could not be written (${(e as Error).message}); the next start cannot say how it ended`);
+    }
+  };
+  const quitSoon = () => setTimeout(() => { quitting = true; app.quit(); }, 300);
+  switch (ask.target) {
+    case 'windows-installer':
+      marker();
+      pendingInstaller = { file, sha256: ask.sha256 };
+      quitSoon();
+      return null;
+    case 'linux-appimage': {
+      const running = process.env.APPIMAGE!;
+      await replaceAppImage(file, running, ask.sha256);
+      marker();
+      app.relaunch({ execPath: running, args: relaunchArgs(process.argv.slice(1)) });
+      quitSoon();
+      return null;
+    }
+    case 'mac-arm64':
+    case 'mac-x64':
+      if (await shell.openPath(file)) shell.showItemInFolder(file);
+      return guide;
+    case 'windows-zip':
+      shell.showItemInFolder(file);
+      return guide;
+    case 'linux-deb':
+      // The system's authorization prompt, then apt-get as root, while this version still runs; Linux keeps a running
+      // program's files until it ends. On success the new version is started in its place (ADR 0064 §9.8).
+      await installDeb(file, ask.sha256, async (command, args) => {
+        const r = await runProgram(command, args);
+        log('main', `update: ${command} ended with ${r.error ? (r.error.code ?? r.error.name) : String(r.code)}${r.output.trim() ? `: ${r.output.trim().split('\n').slice(-1)[0]}` : ''}`);
+        return r;
+      });
+      marker();
+      app.relaunch({ args: relaunchArgs(process.argv.slice(1)) });
+      quitSoon();
+      return null;
+  }
+  throw new UpdateInstallError('not-installed');
+}
+
+/** Runs a program to its end, with the last of what it wrote; a failure to start it is its `error`. */
+function runProgram(command: string, args: string[]): Promise<RunResult> {
+  return new Promise((resolve) => {
+    let output = '';
+    const take = (b: Buffer) => { output = (output + b.toString('utf8')).slice(-4000); };
+    const child = spawn(command, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+    child.stdout?.on('data', take);
+    child.stderr?.on('data', take);
+    child.once('error', (error: NodeJS.ErrnoException) => resolve({ code: null, error, output }));
+    child.once('close', (code) => resolve({ code, output }));
+  });
+}
+
+/** The AppImage this start runs from, when it is one (ADR 0065 §3); its menu entry is the person's own. */
+const appImageFile = updateTarget === 'linux-appimage' ? process.env.APPIMAGE ?? null : null;
+const menuAt = menuPlaces(process.env, os.homedir());
+const menuIcons = path.join(process.resourcesPath, 'icons');
+/** A file in the data root that says the person declined the offer to add the AppImage to the menu. */
+const menuDeclined = path.join(root, 'appimage-menu-declined');
+
+function addAppImageToMenu(win?: BrowserWindow): void {
+  if (!appImageFile) return;
+  try {
+    addToMenu({ places: menuAt, appImage: appImageFile, version: appVersion, iconDir: menuIcons });
+    log('main', 'menu: the AppImage was added to the applications menu');
+  } catch (e) {
+    const opts = { type: 'warning' as const, title: 'ResearchBase', message: 'ResearchBase could not be added to the applications menu.', detail: e instanceof Error ? e.message : String(e) };
+    void (win ? dialog.showMessageBox(win, opts) : dialog.showMessageBox(opts));
+  }
+  setMenu();
+}
+
+/** At a start of the AppImage: the entry follows a moved file, and the first start offers to add it (REQ-REL-10). */
+async function offerAppImageMenu(win: BrowserWindow): Promise<void> {
+  if (!appImageFile) return;
+  try {
+    if (followMovedAppImage({ places: menuAt, appImage: appImageFile, version: appVersion, iconDir: menuIcons, exists: (p) => fs.existsSync(p) })) log('main', 'menu: the entry now names the AppImage where it was moved');
+  } catch (e) {
+    log('main', `menu: the entry could not follow the moved AppImage (${e instanceof Error ? e.message : String(e)})`);
+  }
+  if (menuState(menuAt, appImageFile) !== 'absent' || fs.existsSync(menuDeclined)) return;
+  const r = await dialog.showMessageBox(win, {
+    type: 'question', title: 'ResearchBase', buttons: ['Add to the menu', 'Not now', 'Do not ask again'], defaultId: 0, cancelId: 1,
+    message: 'Add ResearchBase to your applications menu?',
+    detail: `The menu will start this AppImage, ${appImageFile}, with its icon. If you move the file, start it once from its new place and the menu follows it. It can be removed from the File menu.`,
+  });
+  if (r.response === 0) addAppImageToMenu(win);
+  else if (r.response === 2) fs.writeFileSync(menuDeclined, '');
+}
+
+/**
+ * Chromium's sandbox is off at this start (ADR 0065 §6.3): the person is told why, pointed to the .deb, and chooses.
+ * Asked before the core and any window start; true to go on.
+ */
+async function sandboxAllowed(): Promise<boolean> {
+  const why = sandboxOff({
+    platform: process.platform, packaged: app.isPackaged, argv: process.argv, hasSwitch: (s) => app.commandLine.hasSwitch(s), appImage: !!appImageFile,
+    // AppRun's own test, asked only of an AppImage started with the flag.
+    userNamespaces: () => spawnSync('unshare', ['-Ur', 'true'], { stdio: 'ignore', timeout: 5000 }).status === 0,
+  });
+  if (!why) return true;
+  const q = sandboxQuestion(why);
+  log('main', `startup: Chromium's sandbox is off (${why}); asking the person`);
+  const r = await dialog.showMessageBox({ type: 'warning', title: q.title, message: q.message, detail: q.detail, buttons: [...q.buttons], defaultId: 0, cancelId: 2, noLink: true });
+  if (r.response === 1) {
+    log('main', 'startup: the person chose to start without the sandbox');
+    return true;
+  }
+  if (r.response === 0 && why === 'appimage') await shell.openExternal(`${PUBLIC_REPOSITORY}/releases`);
+  if (r.response === 0 && why === 'flag') {
+    log('main', 'startup: restarting with the sandbox');
+    app.relaunch({ ...(appImageFile ? { execPath: appImageFile } : {}), args: relaunchArgs(process.argv.slice(1)) });
+    return false;
+  }
+  log('main', 'startup: not started without the sandbox');
+  return false;
+}
+
+/** Starts the checked installer detached, after one more check of its digest; the marker says at the next start if it did not. */
+async function startInstaller(i: { file: string; sha256: string }): Promise<void> {
+  try {
+    if ((await fileDigest(i.file)) !== i.sha256) {
+      log('main', 'update: the installer changed after it was checked, and was not started');
+      return;
+    }
+    const child = spawn(i.file, [...WINDOWS_INSTALLER_ARGS], { detached: true, stdio: 'ignore' });
+    // Most failures to start come as this event, not as a throw (review R7-3-09); the marker says it at the next start.
+    child.on('error', (e: NodeJS.ErrnoException) => log('main', `update: the installer could not be started (${e.code ?? e.name})`));
+    child.unref();
+    log('main', 'update: the installer was asked to start');
+  } catch (e) {
+    log('main', `update: the installer could not be started (${e instanceof Error ? ((e as NodeJS.ErrnoException).code ?? e.name) : 'unknown'})`);
+  }
+}
 
 function setFatal(reason: FatalReason, message: string): void {
   fatal = { reason, message };
@@ -150,12 +350,12 @@ function startCore(): void {
   // The core's network refused as if the computer were offline (TC-OFF-01); honoured only by an unpacked build.
   const offline = !app.isPackaged && process.env.RB_TEST_OFFLINE === '1';
   // The scholarly services answered by a program of the test on this port of localhost; honoured only by an unpacked build.
-  const servicesPort = !app.isPackaged ? Number(process.env.RB_TEST_SERVICES_PORT) : NaN;
+  const servicesPort = rehearsal ? rehearsal.port : !app.isPackaged ? Number(process.env.RB_TEST_SERVICES_PORT) : NaN;
   const microsoftApp = microsoftRegistration();
   // The group server's files that come with the package (electron/package.mjs); an unpacked build has them where they are built.
   const serverFiles = app.isPackaged ? path.join(process.resourcesPath, 'server') : path.resolve(__dirname, '..', '..', '..', 'packages', 'server', 'dist');
-  c.postMessage({
-    type: 'init', dataDir: path.join(root, 'data'), deviceLabel: deviceLabel(), appVersion: app.getVersion(),
+  const init = {
+    type: 'init', dataDir: path.join(root, 'data'), deviceLabel: deviceLabel(), appVersion,
     ...(Number.isFinite(testLimit) ? { extractLimitMs: testLimit } : {}),
     ...(Number.isInteger(zoteroPort) && zoteroPort > 1024 && zoteroPort < 65536 ? { zoteroPort } : {}),
     ...(Number.isInteger(zoteroAttemptMs) && zoteroAttemptMs >= 50 && zoteroAttemptMs <= 15_000 ? { zoteroAttemptMs } : {}),
@@ -163,11 +363,23 @@ function startCore(): void {
     ...(Number.isInteger(servicesPort) && servicesPort > 1024 && servicesPort < 65536 ? { servicesPort } : {}),
     ...(microsoftApp ? { microsoftApp } : {}),
     ...(fs.existsSync(path.join(serverFiles, 'trial.mjs')) ? { serverFiles } : {}),
-  });
-  c.on('message', (m: { type?: string; reason?: FatalReason; message?: string }) => {
+    updateTarget, ...(updatePrevious ? { updatePrevious } : {}), ...(testUpdateKey ? { updateTestKey: testUpdateKey } : {}),
+  };
+  c.postMessage(init);
+  // What the core was given to update with, read from the message itself, for the test that a packaged build takes none
+  // of a test's (§9.2, reviews R7-3-05 and R7-3b-06).
+  stats.coreGiven = { servicesPort: 'servicesPort' in init, updateTestKey: 'updateTestKey' in init, updateTarget: init.updateTarget };
+  updatePrevious = null;
+  c.on('message', (m: { type?: string; reason?: FatalReason; message?: string; formats?: { app?: unknown; workspace?: unknown } }) => {
     if (m?.type === 'host') {
-      void answerHost(m as HostRequest, { secrets: vault, openBrowser: openSignIn, chooseFolder, log: (text) => log('main', text), keys: deviceKeys, folderKeys }).then((a) => { if (core === c) c.postMessage(a); });
-    } else if (m?.type === 'ready') { coreReady = true; for (const w of [...waiting]) connect(w); }
+      void answerHost(m as HostRequest, { secrets: vault, openBrowser: openSignIn, chooseFolder, log: (text) => log('main', text), keys: deviceKeys, folderKeys, installUpdate }).then((a) => { if (core === c) c.postMessage(a); });
+    } else if (m?.type === 'ready') {
+      // Said, with the data formats this version writes, so a check of an upgrade can compare them with the databases
+      // themselves (review R7-4-02).
+      log('main', `startup: the core opened the data folder (data formats: app ${String(m.formats?.app)}, library ${String(m.formats?.workspace)})`);
+      coreReady = true;
+      for (const w of [...waiting]) connect(w);
+    }
     else if (m?.type === 'fatal') {
       const detail = m.reason === 'open-failed' ? ` Details are in the log: ${logFile.file}` : '';
       setFatal(m.reason ?? 'open-failed', `${String(m.message ?? 'The core could not start.')}${detail}`);
@@ -413,7 +625,20 @@ function setMenu(): void {
   const mac = process.platform === 'darwin';
   const template: MenuItemConstructorOptions[] = [
     ...(mac ? [{ role: 'appMenu' as const }] : []),
-    { label: 'File', submenu: [mac ? { role: 'close', accelerator: 'Cmd+Shift+W' } : { role: 'quit', label: 'Exit' }] },
+    {
+      label: 'File',
+      submenu: [
+        ...(appImageFile
+          ? ([
+              menuState(menuAt, appImageFile) === 'this'
+                ? { label: 'Remove from the applications menu', click: () => { removeFromMenu(menuAt); log('main', 'menu: the AppImage was removed from the applications menu'); setMenu(); } }
+                : { label: 'Add to the applications menu', click: (_i: unknown, w: unknown) => addAppImageToMenu(w instanceof BrowserWindow ? w : undefined) },
+              { type: 'separator' as const },
+            ] satisfies MenuItemConstructorOptions[])
+          : []),
+        mac ? { role: 'close', accelerator: 'Cmd+Shift+W' } : { role: 'quit', label: 'Exit' },
+      ],
+    },
     { role: 'editMenu' },
     {
       label: 'View',
@@ -548,23 +773,32 @@ ipcMain.handle('rb:zoom-window', (event, dir: unknown) => {
 
 ipcMain.handle('rb:info', (event) => {
   if (!trusted(event.sender, event.senderFrame?.url)) return null;
-  return { version: app.getVersion(), electron: process.versions.electron, platform: process.platform, packaged: app.isPackaged, cloudSyncedData: looksCloudSynced(root) };
+  return { version: appVersion, electron: process.versions.electron, platform: process.platform, packaged: app.isPackaged, cloudSyncedData: looksCloudSynced(root) };
 });
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
+  // Only the start that holds the lock reads and takes away the marker: a second start, which quits, leaves it.
+  updatePrevious = readMarker(updateMarker, appVersion);
+  if (updatePrevious) log('main', `update: ${updatePrevious.text}`);
   app.on('second-instance', () => {
     const w = [...windows][0];
     if (w) { if (w.isMinimized()) w.restore(); w.focus(); }
   });
   void app.whenReady().then(async () => {
+    if (!(await sandboxAllowed())) {
+      quitting = true;
+      app.quit();
+      return;
+    }
     vault.prepare();
     setMenu();
     hardenSession();
     startCore();
     if (driverGate && !(await driverGate)) log('main', `startup: no test driver called within ${DRIVER_WAIT_MS} ms; the window is made without it`);
-    createWindow();
+    const win = createWindow();
+    void offerAppImageMenu(win).catch((e: unknown) => log('main', `menu: ${e instanceof Error ? e.message : String(e)}`));
   });
 }
 
@@ -574,14 +808,21 @@ app.on('window-all-closed', () => {
 });
 
 // What a window still gave to the core while it closed is saved, and the databases are closed, before the program ends (review M36-10).
+// An update's installer is started only once the core has stopped and closed the databases (ADR 0064 §9.7).
 app.on('will-quit', (e) => {
   quitting = true;
   stopExtractor();
   const c = core;
-  if (!c) return;
+  if (!c && !pendingInstaller) return;
   e.preventDefault();
+  const then = () => {
+    const i = pendingInstaller;
+    pendingInstaller = null;
+    void (i ? startInstaller(i) : Promise.resolve()).finally(() => app.quit());
+  };
+  if (!c) { then(); return; }
   const late = setTimeout(() => c.kill(), STOP_MS);
-  c.once('exit', () => { clearTimeout(late); app.quit(); });
+  c.once('exit', () => { clearTimeout(late); then(); });
   if (!stopping) c.postMessage({ type: 'stop', last: true });
   stopping = true;
 });

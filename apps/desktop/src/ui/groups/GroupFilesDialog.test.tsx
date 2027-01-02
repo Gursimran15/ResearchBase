@@ -25,7 +25,7 @@ const files = (over: Partial<GroupFilesView> = {}): GroupFilesView => ({
 });
 const fake = (over: Partial<Record<keyof GroupFilesCore, unknown>> = {}) => ({
   groupVersions: vi.fn(async () => files()), groupShareVersion: vi.fn(async () => ({ shared: true, versionId: 'v3' })),
-  groupRead: vi.fn(async () => 'gp_1'), groupOpenVersion: vi.fn(async () => ({ bytes: new Uint8Array([1, 2]), fileName: 'one.pdf' })), groupWithdrawGrant: vi.fn(async () => undefined), groupCancelTransfer: vi.fn(async () => undefined), ...over,
+  groupRead: vi.fn(async () => 'gp_1'), groupSaveVersion: vi.fn(async () => ({ bytes: new Uint8Array([1, 2]), fileName: 'one.pdf' })), groupWithdrawGrant: vi.fn(async () => undefined), groupCancelTransfer: vi.fn(async () => undefined), ...over,
 }) as unknown as GroupFilesCore;
 
 /** A personal library with two papers that have their file here, one of them this paper. */
@@ -76,7 +76,7 @@ describe('the files of a group’s paper', () => {
     expect(screen.getByText(/uses 2.5 MB of the server’s 10.00 GB/)).toBeInTheDocument();
     fireEvent.click(within(one).getByRole('button', { name: 'Save a copy…' }));
     await waitFor(() => expect(saveBytes).toHaveBeenCalledWith('one.pdf', [new Uint8Array([1, 2])], 'application/pdf'));
-    expect(core.groupOpenVersion).toHaveBeenCalledWith('ws_1', 'w1', 'v1');
+    expect(core.groupSaveVersion).toHaveBeenCalledWith('ws_1', 'w1', 'v1');
   });
 
   it('opens a PDF in the reader and closes; only a PDF, and only what can be fetched', async () => {
@@ -198,5 +198,45 @@ describe('what stays of a file', () => {
     expect(screen.getByText('On this computer: Metadata only: set for this paper. A file you open is not kept here afterwards. The group’s server records who fetches a file.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Download and read one.pdf' }));
     await waitFor(() => expect(core.groupRead).toHaveBeenCalledWith('ws_1', 'w1', 'v1'));
+  });
+  it('a file for internal reading: read in ResearchBase, not saved outside it; shared on both confirmations and the paper’s status (D-235, R7-1-04, R7-1-05)', async () => {
+    const internal = files({ versions: [{ ...files().versions[0]!, grants: [{ ...files().versions[0]!.grants[0]!, reading: 'internal' as const }] }] });
+    const core = fake({ groupVersions: vi.fn(async () => internal) });
+    await show(core, { view: library(project({ internalReading: true })), paper: paper({ statusConfirmed: undefined }) });
+    const one = await screen.findByRole('listitem', { name: 'one.pdf' });
+    expect(within(one).queryByRole('button', { name: 'Save a copy…' })).not.toBeInTheDocument();
+    expect(one).toHaveTextContent('For internal reading in the project only: it is read in ResearchBase, not saved or printed outside it.');
+    expect(one).toHaveTextContent(', for internal reading');
+    // Sharing one for internal reading: the ordinary confirmation, the members' authorization, and the paper's status.
+    fireEvent.change(field('Why may it be passed on?'), { target: { value: 'institutional-licence' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: /I confirm that passing this file on/ }));
+    expect(button('Share the file')).toBeDisabled();
+    fireEvent.click(screen.getByRole('checkbox', { name: /authorized user under my institution’s licence/ }));
+    expect(button('Share the file')).toBeDisabled();
+    fireEvent.click(screen.getByRole('checkbox', { name: /I checked that this paper is published, accepted or a preprint/ }));
+    fireEvent.click(button('Share the file'));
+    await waitFor(() => expect(core.groupShareVersion).toHaveBeenCalledWith('ws_1', 'o2', expect.objectContaining({
+      rights: { basis: 'institutional-licence', licence: '', unpublished: false, institutionApproved: false }, confirmed: true, internalReading: true, publicChecked: true,
+    })));
+  });
+
+  it('asks for the members’ authorization again when the project changes (R7-2-08)', async () => {
+    const both = project({ internalReading: true });
+    const other = project({ id: 'p2', name: 'Other', internalReading: true });
+    await show(fake(), { view: library(both, other), paper: paper({ places: [{ projectId: 'p1', folderId: null }, { projectId: 'p2', folderId: null }] }) });
+    fireEvent.change(field('Why may it be passed on?'), { target: { value: 'institutional-licence' } });
+    const authorized = () => screen.getByRole('checkbox', { name: /authorized user under my institution’s licence/ }) as HTMLInputElement;
+    fireEvent.click(authorized());
+    expect(authorized().checked).toBe(true);
+    fireEvent.change(field('Project'), { target: { value: 'p2' } });
+    expect(authorized().checked).toBe(false);
+  });
+
+  it('asks no more than before where the project has no internal reading', async () => {
+    await show(fake(), { paper: paper({ statusConfirmed: undefined }) });
+    fireEvent.change(field('Why may it be passed on?'), { target: { value: 'institutional-licence' } });
+    expect(screen.getByText(/does not permit passing the file on/)).toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: /authorized user/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: /published, accepted or a preprint/ })).not.toBeInTheDocument();
   });
 });

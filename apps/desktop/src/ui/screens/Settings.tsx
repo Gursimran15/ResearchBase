@@ -4,7 +4,9 @@ import { WhyNot } from '../components/WhyNot';
 import { BackupFolder } from './BackupFolder';
 import { OneDrive } from './OneDrive';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Activity, Bot, Cable, Cloud, Database, HardDrive, Laptop, Palette, RotateCcw, Search, Shield, Users, FlaskConical, Info } from 'lucide-react';
+import { Activity, Bot, Cable, Cloud, Database, HardDrive, Laptop, Palette, RefreshCw, RotateCcw, Search, Shield, Users, FlaskConical, Info } from 'lucide-react';
+import { Updates } from './Updates';
+import { desktopBridge } from '../../remote/bridge';
 import { networkReport, OUTCOME_LABEL, pauseWords, ROUTE_LABEL, type NetworkLogLine } from '@researchbase/domain/netLog';
 import type { AiPrivacyMode, Id, OwnKind, Role } from '@researchbase/domain/types';
 import { KIND_COLOURS, KIND_NAME, KINDS, ownKindsProblem } from '@researchbase/domain/library/marks';
@@ -46,7 +48,7 @@ function InGroups({ id, title, children }: { id: string; title: string; children
   );
 }
 
-type Section = 'general' | 'ai' | 'ai-apps' | 'members' | 'devices' | 'integrations' | 'discovery' | 'backup' | 'demo' | 'diagnostics' | 'about';
+type Section = 'general' | 'ai' | 'ai-apps' | 'members' | 'devices' | 'integrations' | 'discovery' | 'backup' | 'updates' | 'demo' | 'diagnostics' | 'about';
 
 const SECTIONS: { id: Section; label: string; icon: ReactNode; demoOnly?: boolean }[] = [
   { id: 'general', label: 'Appearance', icon: <Palette size={14} aria-hidden /> },
@@ -57,6 +59,7 @@ const SECTIONS: { id: Section; label: string; icon: ReactNode; demoOnly?: boolea
   { id: 'integrations', label: 'Zotero and Microsoft', icon: <Database size={14} aria-hidden /> },
   { id: 'discovery', label: 'Discovery services', icon: <Search size={14} aria-hidden /> },
   { id: 'backup', label: 'Backup and restore', icon: <HardDrive size={14} aria-hidden /> },
+  { id: 'updates', label: 'Updates', icon: <RefreshCw size={14} aria-hidden /> },
   ...(__RB_DEMO__ ? [{ id: 'demo' as const, label: 'Demonstration', icon: <FlaskConical size={14} aria-hidden />, demoOnly: true }] : []),
   { id: 'diagnostics', label: 'Diagnostics', icon: <Activity size={14} aria-hidden /> },
   { id: 'about', label: 'About', icon: <Info size={14} aria-hidden /> },
@@ -69,6 +72,14 @@ export const AI_MODE_LABEL: Record<AiPrivacyMode, { label: string; detail: strin
   'cloud-confirm': { label: 'Cloud, ask each time', detail: 'A cloud model may be used after you confirm what is sent.' },
   'cloud-allowed': { label: 'Cloud allowed', detail: 'A configured cloud model may be used without asking.' },
 };
+
+/** Settings › Updates (ADR 0064): the updater of the desktop application; a note elsewhere. */
+function UpdatesSection() {
+  const core = useCore();
+  const snap = useSnap();
+  const bridge = desktopBridge();
+  return <Updates core={isRemote(core) ? core : null} view={snap.update} {...(bridge ? { openPage: (url: string) => void bridge.openExternal(url) } : {})} />;
+}
 
 /** Settings › AI applications (ADR 0057): the real screen in the desktop application, a note elsewhere. */
 function AiAppsSection() {
@@ -129,6 +140,7 @@ export function SettingsScreen({ params }: { params?: Record<string, string> }) 
             </>
           )}
           {section === 'backup' && <Backup />}
+          {section === 'updates' && <UpdatesSection />}
           {__RB_DEMO__ && section === 'demo' && demo && <DemoSettings />}
           {section === 'diagnostics' && <Diagnostics />}
           {section === 'about' && <About />}

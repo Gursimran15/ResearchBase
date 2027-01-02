@@ -1,7 +1,7 @@
 import { paperMode, strictest } from '@researchbase/domain/ai/privacy';
 import type { AiPrivacyMode, FileSharingPolicy, RightsBasis, Visibility, Work } from '@researchbase/domain/types';
 import { authorize, visibleGrants, visibleMemberships, type Decision } from '@researchbase/domain/policy/access';
-import { decideFileSharing, type RightsOutcome } from '@researchbase/domain/sharing/rights';
+import { decideFileSharing, recordedStatus, type RightsOutcome } from '@researchbase/domain/sharing/rights';
 import { BlobCorruptError, type BlobStore } from './blobs';
 import { first, type RecordDb, type SqlValue, type Statement } from './db';
 import { grantHolds, loadWorld, placesUnchanged, RECORD_ID, type Scope, type State } from './records';
@@ -33,6 +33,11 @@ import { NOT_FOUND_MESSAGE, NO_ROOM_MESSAGE } from './messages';
  *   and every answer about files carries the usage, with a warning from 70 % (TC-HOST-02).
  */
 
+
+/** A paper's status from its record's body as stored (`recordedStatus`). */
+export function statusOf(body: string | undefined): ReturnType<typeof recordedStatus> {
+  try { return recordedStatus(JSON.parse(body ?? '{}')); } catch { return undefined; }
+}
 export const LISTED_MAX = 200;
 /** The size of a part, where a server sets no other (`FileOptions.partSize`). */
 export const PART_SIZE = 8 * 1024 * 1024;
@@ -77,6 +82,10 @@ export interface ShareRequest {
   rights: { basis: RightsBasis; licence: string; unpublished: boolean; institutionApproved: boolean };
   /** The uploader confirms that passing the file on to the project's members is permitted (D-46). */
   confirmed: boolean;
+  /** The uploader confirms the members' authorization for internal reading (D-235); read only where the project allows it. */
+  internalReading?: boolean;
+  /** For internal reading: the uploader confirms this paper is published, accepted or a preprint, where nobody confirmed its status (R7-1-05). */
+  publicChecked?: boolean;
 }
 
 /**
@@ -95,10 +104,15 @@ export interface Usage {
 
 export type ShareAnswer =
   | { status: 'not-shared'; outcome: RightsOutcome; usage: Usage }
-  | { status: 'published'; versionId: string; grantId: string; usage: Usage }
+  /** `reading`: that of the grant that holds now, which a share of a grant already held leaves as it was (R7-2-02). */
+  | { status: 'published'; versionId: string; grantId: string; reading: 'normal' | 'internal'; usage: Usage }
   | { status: 'upload'; uploadId: string; partSize: number; parts: number; received: number; usage: Usage };
 
-export type PartAnswer = { status: 'received'; received: number; parts: number } | { status: 'published'; versionId: string; grantId: string; usage: Usage };
+/** What an upload keeps of its request, to decide again at its last part. */
+const uploadRights = (req: ShareRequest): string =>
+  JSON.stringify({ ...req.rights, confirmed: req.confirmed, ...(req.internalReading === true ? { internalReading: true } : {}), ...(req.publicChecked === true ? { publicChecked: true } : {}) });
+
+export type PartAnswer = { status: 'received'; received: number; parts: number } | { status: 'published'; versionId: string; grantId: string; reading: 'normal' | 'internal'; usage: Usage };
 
 export interface VersionView {
   id: string;
@@ -111,7 +125,7 @@ export interface VersionView {
   parts: number;
   partSize: number;
   /** The grants of this version the member can see, with whether they may withdraw each. */
-  grants: { id: string; projectId: string; approvedBy: string; approvedAt: string; canWithdraw: boolean }[];
+  grants: { id: string; projectId: string; approvedBy: string; approvedAt: string; canWithdraw: boolean; reading?: 'internal' }[];
 }
 
 /** One part as it arrives: held whole, or as it comes in with the length its sender gave. */
@@ -129,10 +143,11 @@ export interface Files {
   setPolicy(auth: Auth, workspaceId: string, projectId: string, policy: FileSharingPolicy): Promise<void>;
   share(auth: Auth, workspaceId: string, req: ShareRequest): Promise<ShareAnswer>;
   part(auth: Auth, workspaceId: string, uploadId: string, index: number, bytes: PartBody): Promise<PartAnswer>;
-  versions(auth: Auth, workspaceId: string, workId: string): Promise<{ versions: VersionView[]; onlineOnly: boolean; aiRule: AiPrivacyMode; usage: Usage }>;
+  /** `reads`: the client keeps a file for internal reading inside ResearchBase (`?reading=internal`); else such grants are not counted (R7-1-01). */
+  versions(auth: Auth, workspaceId: string, workId: string, reads?: boolean): Promise<{ versions: VersionView[]; onlineOnly: boolean; aiRule: AiPrivacyMode; usage: Usage }>;
   /** The same of several papers, in one read: at most `LISTED_MAX`. `onlineOnly`: no computer keeps a copy of their files. `aiRule`: where a model may read them (ADR 0026). */
-  listed(auth: Auth, workspaceId: string, workIds: readonly string[]): Promise<{ papers: { workId: string; versions: VersionView[]; onlineOnly: boolean; aiRule: AiPrivacyMode }[]; usage: Usage }>;
-  download(auth: Auth, workspaceId: string, versionId: string, index: number): Promise<{ bytes: Uint8Array | ReadableStream<Uint8Array>; bytesLength: number; sha256: string; parts: number; size: number }>;
+  listed(auth: Auth, workspaceId: string, workIds: readonly string[], reads?: boolean): Promise<{ papers: { workId: string; versions: VersionView[]; onlineOnly: boolean; aiRule: AiPrivacyMode }[]; usage: Usage }>;
+  download(auth: Auth, workspaceId: string, versionId: string, index: number, reads?: boolean): Promise<{ bytes: Uint8Array | ReadableStream<Uint8Array>; bytesLength: number; sha256: string; parts: number; size: number }>;
   withdraw(auth: Auth, workspaceId: string, grantId: string): Promise<void>;
   /** Abandons the caller's own open upload; its parts and its reserved room are given back at once. */
   cancel(auth: Auth, workspaceId: string, uploadId: string): Promise<void>;
@@ -157,6 +172,8 @@ export function shareProblem(raw: unknown): string | null {
   if (typeof rights.licence !== 'string' || rights.licence.length > 200) return 'A licence has at most 200 characters.';
   if (typeof rights.unpublished !== 'boolean' || typeof rights.institutionApproved !== 'boolean') return 'Say whether the work is unpublished and approved for storage.';
   if (typeof r.confirmed !== 'boolean') return 'Say whether you confirm that sharing the file is permitted.';
+  if (r.internalReading !== undefined && typeof r.internalReading !== 'boolean') return 'Say whether you confirm the members’ authorization for internal reading.';
+  if (r.publicChecked !== undefined && typeof r.publicChecked !== 'boolean') return 'Say whether you confirm that the paper is published, accepted or a preprint.';
   return null;
 }
 
@@ -211,7 +228,7 @@ export function files(db: RecordDb, blobs: BlobStore, now: () => string, opts: F
   }
 
   /** The project and the decision on sharing this file there now, or the refusal. */
-  function decide(s: State, req: Pick<ShareRequest, 'workId' | 'projectId' | 'rights' | 'confirmed'>): RightsOutcome {
+  function decide(s: State, req: Pick<ShareRequest, 'workId' | 'projectId' | 'rights' | 'confirmed' | 'internalReading' | 'publicChecked'>): RightsOutcome {
     fail1(authorize(s.world, s.principal, 'grant-file', { kind: 'project', id: req.projectId }));
     const me = s.world.members.find((m) => m.id === s.memberId)!;
     // The paper must be in that project, on a path the member can see.
@@ -221,19 +238,31 @@ export function files(db: RecordDb, blobs: BlobStore, now: () => string, opts: F
       basis: req.rights.basis, licence: req.rights.licence, audience: project.visibility === 'group' ? 'group' : 'selected',
       unpublished: req.rights.unpublished, institutionApprovedExternalStore: req.rights.institutionApproved,
       projectPolicy: project.fileSharing ?? 'none', uploaderConfirmed: req.confirmed,
+      // D-235: the project's option as the server holds it now, the sharer's confirmations, and the paper's status as
+      // the group's record of it says, not as the sharer does (R7-1-05).
+      internalReading: {
+        projectAllows: project.internalReading === true, confirmed: req.internalReading === true, publicChecked: req.publicChecked === true,
+        status: statusOf(s.records.get(req.workId)?.body),
+      },
     });
   }
   const fail1 = (d: Decision) => {
     if (!d.allow) fail(d);
   };
-  /** Whether the caller may already open a version holding these bytes: only then are they shared without sending them (M19-01). */
-  const holdsBytes = (s: State, sha256: string) =>
-    s.world.versions.some((v) => v.fileHash === sha256 && authorize(s.world, s.principal, 'download-file', { kind: 'version', id: v.id }).allow);
+  /**
+   * Whether the caller may already open a version holding these bytes: only then are they shared without sending them
+   * (M19-01). Not through a grant for internal reading: what is read only inside a project is not passed on from there
+   * without the sharer sending a copy of their own (R7-2-06, R7-2-09; ADR 0063 §3).
+   */
+  const holdsBytes = (s: State, sha256: string) => {
+    const ordinary = { ...s.world, grants: s.world.grants.filter((g) => g.reading !== 'internal') };
+    return s.world.versions.some((v) => v.fileHash === sha256 && authorize(ordinary, s.principal, 'download-file', { kind: 'version', id: v.id }).allow);
+  };
   /** The live grant of this version in this project, with these bytes, if any. */
   const liveGrant = (workspaceId: string, req: Pick<ShareRequest, 'versionId' | 'projectId' | 'sha256'>) =>
-    first<{ id: string; approved_by: string; decided_audience: 'selected' | 'group' }>(
+    first<{ id: string; approved_by: string; decided_audience: 'selected' | 'group'; reading: 'normal' | 'internal' }>(
       db,
-      `SELECT g.id, g.approved_by, g.decided_audience FROM file_grant g JOIN file_version v ON v.workspace_id = g.workspace_id AND v.id = g.version_id
+      `SELECT g.id, g.approved_by, g.decided_audience, g.reading FROM file_grant g JOIN file_version v ON v.workspace_id = g.workspace_id AND v.id = g.version_id
        WHERE g.workspace_id = ? AND g.version_id = ? AND g.project_id = ? AND g.withdrawn_at IS NULL AND v.sha256 = ?`,
       [workspaceId, req.versionId, req.projectId, req.sha256],
     );
@@ -248,8 +277,8 @@ export function files(db: RecordDb, blobs: BlobStore, now: () => string, opts: F
    * What sharing again does to a live grant (reviews M19-05, M20-05): a grant that holds for the project's present
    * audience is kept as it is, with its approver; only a suspended one is decided anew, by whoever shares it now.
    */
-  const redecides = (project: { visibility: string; fileSharing?: FileSharingPolicy }, g: { decided_audience: 'selected' | 'group' } | null) =>
-    g !== null && !grantHolds(project.fileSharing ?? 'none', project.visibility as Visibility, g.decided_audience);
+  const redecides = (project: { visibility: string; fileSharing?: FileSharingPolicy; internalReading?: boolean }, g: { decided_audience: 'selected' | 'group'; reading: 'normal' | 'internal' } | null) =>
+    g !== null && !grantHolds(project.fileSharing ?? 'none', project.visibility as Visibility, g.decided_audience, g.reading, project.internalReading === true);
 
   /**
    * Publishes a version and its grant for an object already stored (`upload` null) or for the upload that brought it,
@@ -258,7 +287,9 @@ export function files(db: RecordDb, blobs: BlobStore, now: () => string, opts: F
    */
   async function publish(
     s: State, workspaceId: string, req: ShareRequest, project: { visibility: string; fileSharing?: FileSharingPolicy }, upload: { id: string; parts: number; partSize: number; partDigests: string[] } | null, redecide: boolean,
-  ): Promise<{ grantId: string } | 'moved' | 'closed'> {
+    outcome: Extract<RightsOutcome, { share: 'file' }>,
+  ): Promise<{ grantId: string; reading: 'normal' | 'internal' } | 'moved' | 'closed'> {
+    const reading = outcome.reading === 'internal' ? 'internal' : 'normal';
     const grantId = newId();
     const at = now();
     const places = placesUnchanged(s, workspaceId, req.workId);
@@ -304,12 +335,12 @@ export function files(db: RecordDb, blobs: BlobStore, now: () => string, opts: F
         params: [workspaceId, req.versionId, req.workId, req.sha256, req.kind, req.label, req.fileName, s.memberId, at, workspaceId, req.sha256, ...condParams, workspaceId, req.versionId],
       },
       {
-        sql: `INSERT OR IGNORE INTO file_grant (id, workspace_id, project_id, version_id, basis, licence, approved_by, approved_at, decided_policy, decided_audience, decided_confirmed)
-              SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE ${cond}
+        sql: `INSERT OR IGNORE INTO file_grant (id, workspace_id, project_id, version_id, basis, licence, approved_by, approved_at, decided_policy, decided_audience, decided_confirmed, reading)
+              SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE ${cond}
               AND EXISTS (SELECT 1 FROM file_version WHERE workspace_id = ? AND id = ? AND sha256 = ? AND work_id = ?)`,
         params: [
           grantId, workspaceId, req.projectId, req.versionId, req.rights.basis, req.rights.licence.trim(), s.memberId, at, project.fileSharing ?? 'none',
-          audience, req.confirmed ? 1 : 0, ...condParams, workspaceId, req.versionId, req.sha256, req.workId,
+          audience, req.confirmed ? 1 : 0, reading, ...condParams, workspaceId, req.versionId, req.sha256, req.workId,
         ],
       },
     );
@@ -317,11 +348,11 @@ export function files(db: RecordDb, blobs: BlobStore, now: () => string, opts: F
     // (M19-05). A grant that holds keeps its approver and basis (M20-05).
     if (redecide) statements.push(
       {
-        sql: `UPDATE file_grant SET basis = ?, licence = ?, approved_by = ?, approved_at = ?, decided_policy = ?, decided_audience = ?, decided_confirmed = ?
+        sql: `UPDATE file_grant SET basis = ?, licence = ?, approved_by = ?, approved_at = ?, decided_policy = ?, decided_audience = ?, decided_confirmed = ?, reading = ?
               WHERE workspace_id = ? AND version_id = ? AND project_id = ? AND withdrawn_at IS NULL AND id <> ? AND ${cond}
               AND EXISTS (SELECT 1 FROM file_version WHERE workspace_id = ? AND id = ? AND sha256 = ?)`,
         params: [
-          req.rights.basis, req.rights.licence.trim(), s.memberId, at, project.fileSharing ?? 'none', audience, req.confirmed ? 1 : 0,
+          req.rights.basis, req.rights.licence.trim(), s.memberId, at, project.fileSharing ?? 'none', audience, req.confirmed ? 1 : 0, reading,
           workspaceId, req.versionId, req.projectId, grantId, ...condParams, workspaceId, req.versionId, req.sha256,
         ],
       },
@@ -329,10 +360,14 @@ export function files(db: RecordDb, blobs: BlobStore, now: () => string, opts: F
     statements.push(
       // Recorded only when a grant of these bytes holds (M19-12).
       {
-        sql: `INSERT INTO audit (at, workspace_id, actor, action, target, outcome) SELECT ?, ?, ?, ?, ?, ? WHERE ${cond}
-              AND EXISTS (SELECT 1 FROM file_grant g JOIN file_version v ON v.workspace_id = g.workspace_id AND v.id = g.version_id
-                          WHERE g.workspace_id = ? AND g.version_id = ? AND g.project_id = ? AND g.withdrawn_at IS NULL AND v.sha256 = ?)`,
-        params: [at, workspaceId, s.memberId, 'share-file', req.versionId, `ok:${req.projectId}`, ...condParams, workspaceId, req.versionId, req.projectId, req.sha256],
+        // Written from the grant that holds after this batch, not from the request: a share of a grant already held
+        // leaves it as it was (R7-2-02). The project stays the last part (`audit` in projects.ts reads it there); an
+        // internal share names its basis (D-235).
+        sql: `INSERT INTO audit (at, workspace_id, actor, action, target, outcome)
+              SELECT ?, ?, ?, ?, ?, CASE WHEN g.reading = 'internal' THEN 'ok:internal:' || g.basis || ':' || g.project_id ELSE 'ok:' || g.project_id END
+              FROM file_grant g JOIN file_version v ON v.workspace_id = g.workspace_id AND v.id = g.version_id
+              WHERE g.workspace_id = ? AND g.version_id = ? AND g.project_id = ? AND g.withdrawn_at IS NULL AND v.sha256 = ? AND ${cond} LIMIT 1`,
+        params: [at, workspaceId, s.memberId, 'share-file', req.versionId, workspaceId, req.versionId, req.projectId, req.sha256, ...condParams],
       },
     );
     if (upload) statements.push({ sql: `DELETE FROM file_upload WHERE id = ? AND expires_at > ? AND ${cond}`, params: [upload.id, at, ...condParams] });
@@ -340,7 +375,7 @@ export function files(db: RecordDb, blobs: BlobStore, now: () => string, opts: F
     if (held!.changes !== 1) return 'moved';
     if (upload && open!.changes !== 1) return 'closed';
     const g = await liveGrant(workspaceId, req);
-    return g ? { grantId: g.id } : 'moved';
+    return g ? { grantId: g.id, reading: g.reading === 'internal' ? 'internal' : 'normal' } : 'moved';
   }
 
   async function existingVersion(workspaceId: string, req: ShareRequest) {
@@ -399,15 +434,16 @@ export function files(db: RecordDb, blobs: BlobStore, now: () => string, opts: F
     const discard = (why: string) => refuseUpload(workspaceId, up, why);
     // The digest of a file of one part was checked as its part was stored (`part`).
     if (up.parts > 1 && new Sha256(digestState).hex() !== up.sha256) throw await otherBytes(workspaceId, up);
-    const rights = JSON.parse(up.rights) as ShareRequest['rights'] & { confirmed: boolean };
+    const rights = JSON.parse(up.rights) as ShareRequest['rights'] & { confirmed: boolean; internalReading?: boolean; publicChecked?: boolean };
     const req: ShareRequest = {
       workId: up.work_id, versionId: up.version_id, projectId: up.project_id, sha256: up.sha256, size: up.size, kind: up.kind, label: up.label, fileName: up.file_name,
       rights: { basis: rights.basis, licence: rights.licence, unpublished: rights.unpublished, institutionApproved: rights.institutionApproved }, confirmed: rights.confirmed,
+      ...(rights.internalReading === true ? { internalReading: true } : {}), ...(rights.publicChecked === true ? { publicChecked: true } : {}),
     };
     const scope = await scopeFor(workspaceId, [req.workId]);
     for (let attempt = 0; attempt < 4; attempt++) {
       // Decided again now: access withdrawn during the upload refuses its last part (SYNC_PROTOCOL).
-      const s = await loadWorld(db, auth, workspaceId, now, { files: true, scope });
+      const s = await loadWorld(db, auth, workspaceId, now, { files: true, reads: true, scope });
       let outcome: RightsOutcome;
       try {
         outcome = decide(s, req);
@@ -423,17 +459,17 @@ export function files(db: RecordDb, blobs: BlobStore, now: () => string, opts: F
       }
       const project = s.world.projects.find((p) => p.id === req.projectId)!;
       const before = await first<{ upload_id: string }>(db, 'SELECT upload_id FROM file_object WHERE workspace_id = ? AND sha256 = ?', [workspaceId, up.sha256]);
-      const result = await publish(s, workspaceId, req, project, { id: up.id, parts: up.parts, partSize: up.part_size, partDigests: digests }, redecides(project, await liveGrant(workspaceId, req)));
+      const result = await publish(s, workspaceId, req, project, { id: up.id, parts: up.parts, partSize: up.part_size, partDigests: digests }, redecides(project, await liveGrant(workspaceId, req)), outcome);
       // Cancelled or expired meanwhile: its parts are being removed by whoever closed it; nothing was published.
       if (result === 'closed') throw new FileError(409, 'upload-closed', 'This upload was cancelled or expired before it was published. Share the file again.');
       if (result !== 'moved') {
-        const { grantId } = result;
+        const { grantId, reading } = result;
         const object = await first<{ upload_id: string }>(db, 'SELECT upload_id FROM file_object WHERE workspace_id = ? AND sha256 = ?', [workspaceId, up.sha256]);
         // Another upload published the same bytes first: this upload's parts are not needed. A repaired object's
         // former parts are not needed either.
         if (object && object.upload_id !== up.id) await removeLeft(up.id, up, workspaceId);
         if (before && object && before.upload_id !== object.upload_id) await removeLeft(before.upload_id, up, workspaceId);
-        return { status: 'published', versionId: req.versionId, grantId, usage: await usage(workspaceId) };
+        return { status: 'published', versionId: req.versionId, grantId, reading, usage: await usage(workspaceId) };
       }
     }
     throw new FileError(409, 'retry', 'Access in this workspace kept changing. Send the last part again.');
@@ -470,7 +506,7 @@ export function files(db: RecordDb, blobs: BlobStore, now: () => string, opts: F
       }
       const scope = await scopeFor(workspaceId, [req.workId], req.sha256);
       for (let attempt = 0; attempt < 4; attempt++) {
-        const s = await loadWorld(db, auth, workspaceId, now, { files: true, scope });
+        const s = await loadWorld(db, auth, workspaceId, now, { files: true, reads: true, scope });
         const outcome = decide(s, req);
         const { usage: use, serverBytes } = await measure(workspaceId);
         if (outcome.share !== 'file') {
@@ -486,10 +522,12 @@ export function files(db: RecordDb, blobs: BlobStore, now: () => string, opts: F
         // A suspended grant is decided again without the bytes only by someone who may withdraw it: its approver or
         // the project's owner or admin (review M20-02). A grant that holds is only answered (M20-05).
         const live = await liveGrant(workspaceId, req);
-        if (stored && !stored.damaged_at && (holdsBytes(s, req.sha256) || (live && redecides(project, live) && mayWithdraw(s, live, req)))) {
+        // A grant that holds of this very version here is answered to whoever may open that version (it gives nothing new).
+        const answered = live && !redecides(project, live) && authorize(s.world, s.principal, 'download-file', { kind: 'version', id: req.versionId }).allow;
+        if (stored && !stored.damaged_at && (holdsBytes(s, req.sha256) || answered || (live && redecides(project, live) && mayWithdraw(s, live, req)))) {
           if (stored.size !== req.size) throw new FileError(422, 'size-differs', 'The size given is not the size of these bytes. Share the file again.');
-          const result = await publish(s, workspaceId, req, project, null, redecides(project, live));
-          if (typeof result === 'object') return { status: 'published', versionId: req.versionId, grantId: result.grantId, usage: await usage(workspaceId) };
+          const result = await publish(s, workspaceId, req, project, null, redecides(project, live), outcome);
+          if (typeof result === 'object') return { status: 'published', versionId: req.versionId, grantId: result.grantId, reading: result.reading, usage: await usage(workspaceId) };
           continue;
         }
         // An upload of this version by this member that is still open is resumed.
@@ -501,7 +539,11 @@ export function files(db: RecordDb, blobs: BlobStore, now: () => string, opts: F
           'SELECT * FROM file_upload WHERE workspace_id = ? AND member_id = ? AND version_id = ? AND project_id = ? AND sha256 = ? AND expires_at > ?',
           [workspaceId, s.memberId, req.versionId, req.projectId, req.sha256, now()],
         );
-        if (open) return { status: 'upload', uploadId: open.id, partSize: open.part_size, parts: open.parts, received: open.received, usage: use };
+        if (open) {
+          // Its bytes are these; what was decided is this request's, not the first one's (R7-2-02): the last part decides on it.
+          await db.run('UPDATE file_upload SET rights = ?, kind = ?, label = ?, file_name = ? WHERE id = ? AND expires_at > ?', [uploadRights(req), req.kind, req.label, req.fileName, open.id, now()]);
+          return { status: 'upload', uploadId: open.id, partSize: open.part_size, parts: open.parts, received: open.received, usage: use };
+        }
         const tooMuch = async () => {
           const mine = await first<{ n: number }>(db, `SELECT ${MEMBER_BYTES} AS n`, [s.memberId, now()]);
           if ((mine?.n ?? 0) + req.size > MEMBER_RESERVE) {
@@ -524,7 +566,7 @@ export function files(db: RecordDb, blobs: BlobStore, now: () => string, opts: F
                   AND ${SERVER_BYTES} + ? <= ? AND ${MEMBER_BYTES} + ? <= ?`,
             params: [
               id, workspaceId, s.memberId, req.workId, req.versionId, req.projectId, req.sha256, req.size, req.kind, req.label, req.fileName,
-              JSON.stringify({ ...req.rights, confirmed: req.confirmed }), Math.ceil(req.size / partSize), partSize, JSON.stringify(new Sha256().save()), at, expires, workspaceId, s.mark,
+              uploadRights(req), Math.ceil(req.size / partSize), partSize, JSON.stringify(new Sha256().save()), at, expires, workspaceId, s.mark,
               at, req.size, opts.quotaBytes, s.memberId, at, req.size, MEMBER_RESERVE,
             ],
           },
@@ -602,13 +644,13 @@ export function files(db: RecordDb, blobs: BlobStore, now: () => string, opts: F
       await dropUpload(up.id);
     },
 
-    async versions(auth, workspaceId, workId) {
-      const { papers, usage: used } = await this.listed(auth, workspaceId, [workId]);
+    async versions(auth, workspaceId, workId, reads = false) {
+      const { papers, usage: used } = await this.listed(auth, workspaceId, [workId], reads);
       return { versions: papers[0]!.versions, onlineOnly: papers[0]!.onlineOnly, aiRule: papers[0]!.aiRule, usage: used };
     },
 
-    async listed(auth, workspaceId, workIds) {
-      const s = await loadWorld(db, auth, workspaceId, now, { files: true, scope: await scopeFor(workspaceId, [...workIds]) });
+    async listed(auth, workspaceId, workIds, reads = false) {
+      const s = await loadWorld(db, auth, workspaceId, now, { files: true, reads, scope: await scopeFor(workspaceId, [...workIds]) });
       const me = s.world.members.find((m) => m.id === s.memberId)!;
       const objects = new Map((await db.all<{ sha256: string; size: number; parts: number; part_size: number }>(
         `SELECT sha256, size, parts, part_size FROM file_object WHERE workspace_id = ? AND sha256 IN
@@ -632,6 +674,7 @@ export function files(db: RecordDb, blobs: BlobStore, now: () => string, opts: F
             grants: visibleGrants(s.world, me, v).map((g) => ({
               id: g.id, projectId: g.projectId, approvedBy: g.approvedBy, approvedAt: g.approvedAt,
               canWithdraw: authorize(s.world, s.principal, 'withdraw-file-grant', { kind: 'grant', id: g.id }).allow,
+              ...(g.reading === 'internal' ? { reading: 'internal' as const } : {}),
             })),
           });
         }
@@ -640,9 +683,9 @@ export function files(db: RecordDb, blobs: BlobStore, now: () => string, opts: F
       return { papers, usage: await usage(workspaceId) };
     },
 
-    async download(auth, workspaceId, versionId, index) {
+    async download(auth, workspaceId, versionId, index, reads = false) {
       const row = await first<{ work_id: string }>(db, 'SELECT work_id FROM file_version WHERE workspace_id = ? AND id = ?', [workspaceId, versionId]);
-      const s = await loadWorld(db, auth, workspaceId, now, { files: true, scope: await scopeFor(workspaceId, row ? [row.work_id] : []) });
+      const s = await loadWorld(db, auth, workspaceId, now, { files: true, reads, scope: await scopeFor(workspaceId, row ? [row.work_id] : []) });
       const decision = authorize(s.world, s.principal, 'download-file', { kind: 'version', id: versionId });
       // A version the member may not open is not found: its existence is not revealed (TC-SHR-01). Nor is the file
       // of a deleted paper (M19-12).
@@ -701,7 +744,7 @@ export function files(db: RecordDb, blobs: BlobStore, now: () => string, opts: F
          WHERE g.id = ? AND g.workspace_id = ? AND g.withdrawn_at IS NULL`,
         [grantId, workspaceId],
       );
-      const s = await loadWorld(db, auth, workspaceId, now, { files: true, scope: await scopeFor(workspaceId, row ? [row.work_id] : []) });
+      const s = await loadWorld(db, auth, workspaceId, now, { files: true, reads: true, scope: await scopeFor(workspaceId, row ? [row.work_id] : []) });
       if (!row) throw NOT_FOUND();
       if (!s.world.grants.some((g) => g.id === row.id)) {
         s.world.grants.push({ id: row.id, versionId: row.version_id, projectId: row.project_id, state: 'shared', rightsBasis: 'unknown', licence: '', approvedBy: row.approved_by, approvedAt: '', note: '' });

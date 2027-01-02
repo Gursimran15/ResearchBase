@@ -8,6 +8,8 @@ import { DeviceKeyError, type DeviceKeys } from './deviceKeys';
 import type { KeyPort } from '@researchbase/core/folder/group';
 import type { WrapPayload } from '@researchbase/core/folder/wrap';
 import { FolderKeyError, type FolderKeys } from './folderKeys';
+import type { InstallAnswer, InstallRequest } from '@researchbase/core/update/service';
+import { UPDATE_REFUSALS, UpdateInstallError, type InstallAsk } from './updateInstall';
 
 /**
  * What the core asks of the main process, which alone reaches the operating system (ADR 0008): keep, give or forget a
@@ -37,7 +39,9 @@ export type HostRequest =
   /** `text`: the exact signed text, base64; main signs only this device's own labelled forms. */
   | { type: 'host'; id: number; op: 'fkey:sign'; device: string; text: string }
   /** `wrap`: a wrap's bytes, base64; main gives the keys it holds, never the device's private keys. */
-  | { type: 'host'; id: number; op: 'fkey:unwrap'; device: string; wrap: string };
+  | { type: 'host'; id: number; op: 'fkey:unwrap'; device: string; wrap: string }
+  /** Install a downloaded update (ADR 0064 §9.4): main checks the file again, then starts it, or answers with a guide. */
+  | ({ type: 'host'; id: number; op: 'update:install' } & InstallAsk);
 /** `code`: a refusal of the keys that the core can say in words (`DeviceKeyError`); nothing else is passed on. */
 export type HostAnswer = { type: 'host:answer'; id: number; ok: true; value: string | boolean | null } | { type: 'host:answer'; id: number; ok: false; code?: string };
 
@@ -90,6 +94,20 @@ export class HostClient {
     delete: async (key) => { await this.ask({ op: 'secret:delete', key }); },
   };
 
+  /**
+   * Hands a downloaded update to main. Nothing, when its installer runs and the program ends; a guide, where the person
+   * finishes it. A refusal is said in words, and nothing changed.
+   */
+  async installUpdate(r: InstallRequest): Promise<InstallAnswer> {
+    try {
+      const v = await this.ask({ op: 'update:install', path: r.path, target: r.target, sha256: r.sha256, size: r.size, version: r.version });
+      return typeof v === 'string' ? { guide: v } : undefined;
+    } catch (e) {
+      const code = (e as { code?: string }).code;
+      throw new Error(code && code in UPDATE_REFUSALS ? UPDATE_REFUSALS[code as keyof typeof UPDATE_REFUSALS] : 'The update could not be started. Nothing was installed.');
+    }
+  }
+
   /** Where copies of backups go; null when the person closed the dialog. */
   async chooseFolder(purpose: FolderPurpose = 'backups'): Promise<string | null> {
     const v = await this.ask({ op: 'folder:choose', purpose });
@@ -136,7 +154,7 @@ const asking = new Map<number, AbortController>();
 /** The main process's side: does what is asked, or says only that it could not. */
 export async function answerHost(
   m: HostRequest,
-  host: { secrets: { get(key: string): string | null; set(key: string, value: string): void; delete(key: string): void }; openBrowser: (url: URL, signal: AbortSignal) => Promise<boolean>; chooseFolder: (purpose: FolderPurpose) => Promise<string | null>; log: (text: string) => void; keys?: DeviceKeys; folderKeys?: FolderKeys },
+  host: { secrets: { get(key: string): string | null; set(key: string, value: string): void; delete(key: string): void }; openBrowser: (url: URL, signal: AbortSignal) => Promise<boolean>; chooseFolder: (purpose: FolderPurpose) => Promise<string | null>; log: (text: string) => void; keys?: DeviceKeys; folderKeys?: FolderKeys; installUpdate?: (ask: InstallAsk) => Promise<string | null> },
 ): Promise<HostAnswer> {
   const done = (value: string | boolean | null): HostAnswer => ({ type: 'host:answer', id: m.id, ok: true, value });
   try {
@@ -165,6 +183,9 @@ export async function answerHost(
       case 'browser:close':
         asking.get(m.of)?.abort();
         return done(null);
+      case 'update:install':
+        if (!host.installUpdate) throw new UpdateInstallError('not-installed');
+        return done(await host.installUpdate({ path: String(m.path), target: m.target, sha256: String(m.sha256), size: Number(m.size), version: String(m.version) }));
     }
     const keys = host.keys;
     if (keys && m.op.startsWith('key:')) {
@@ -221,7 +242,7 @@ export async function answerHost(
     }
     host.log('the core asked for something this version does not do');
   } catch (e) {
-    if (e instanceof DeviceKeyError || e instanceof FolderKeyError) return { type: 'host:answer', id: m.id, ok: false, code: e.code };
+    if (e instanceof DeviceKeyError || e instanceof FolderKeyError || e instanceof UpdateInstallError) return { type: 'host:answer', id: m.id, ok: false, code: e.code };
     // The name of the failure only: its message could hold an address or a key.
     host.log(`a request of the core failed (${e instanceof Error ? ((e as NodeJS.ErrnoException).code ?? e.name) : 'unknown'})`);
   }

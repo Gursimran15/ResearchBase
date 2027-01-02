@@ -1,4 +1,4 @@
-import type { FileSharingPolicy, RightsBasis } from '../types';
+import type { FileSharingPolicy, PublicationStatus, RightsBasis } from '../types';
 
 /**
  * Rights-aware decision for sharing a file with a project audience (P0-2, owner decision D-46).
@@ -9,7 +9,51 @@ import type { FileSharingPolicy, RightsBasis } from '../types';
  *  - the project administrator's policy permits files for this project and audience;
  *  - the uploader confirms that redistribution is permitted.
  * Otherwise members get metadata and the source link; unknown rights never publish bytes.
+ *
+ * One exception, owner decision D-235 (ADR 0063): in a project whose administrator turned on *Internal Research Group
+ * Reading*, a file whose basis is an institutional licence or unknown may be shared with that project's members for
+ * internal reading, when the sharer also confirms that every member with access is an authorized user under the
+ * institution's licence and that it permits sharing copies for internal research reading. The policy, the audience
+ * and the ordinary confirmation still apply; a publisher's restriction and unpublished work are never affected. On this
+ * path alone (R7-1-05), since before D-235 an unknown basis never published bytes and that kept unmarked drafts out:
+ * work under review needs the institution's approval as unpublished work does, and for a paper whose public status no
+ * person has confirmed the sharer confirms it, paper by paper.
  */
+
+/** Internal Research Group Reading for this decision (D-235): the project's option and the sharer's confirmation. */
+export interface InternalReading {
+  /** The project's administrator turned the option on. */
+  projectAllows: boolean;
+  /** The sharer confirmed the members' authorization under the institution's licence (ADR 0063 §2). */
+  confirmed: boolean;
+  /**
+   * The paper's publication status as the group's record of it says, and whether a person confirmed it: on the internal
+   * path, work that is not known to be public needs the institution's approval (R7-1-05). Absent: not known.
+   */
+  status?: { status: PublicationStatus; confirmed: boolean };
+  /** The sharer confirmed, for this paper, that it is published, accepted or a preprint (R7-1-05). */
+  publicChecked?: boolean;
+}
+
+/** Statuses of work already public: a published, accepted or preprint paper, once a person confirmed it (R7-1-05). */
+export const PUBLIC_STATUSES = ['published', 'accepted', 'preprint'] as const satisfies readonly PublicationStatus[];
+const STATUSES: readonly string[] = ['published', 'accepted', 'preprint', 'under-review', 'unpublished', 'unknown'];
+/**
+ * A paper's status as the group's record of it says (a `work` body, as a server or a folder holds it), and whether a
+ * person confirmed that status (`statusConfirmed` naming it). Not the sharer's word: undefined when it says nothing.
+ */
+export function recordedStatus(work: unknown): InternalReading['status'] {
+  if (typeof work !== 'object' || work === null) return undefined;
+  const w = work as { status?: unknown; statusConfirmed?: { status?: unknown } | null };
+  if (typeof w.status !== 'string' || !STATUSES.includes(w.status)) return undefined;
+  return { status: w.status as PublicationStatus, confirmed: w.statusConfirmed?.status === w.status };
+}
+
+/** Whether a paper counts as public on the internal path: a public status a person confirmed. */
+export const knownPublic = (s: InternalReading['status']): boolean => !!s && s.confirmed && (PUBLIC_STATUSES as readonly string[]).includes(s.status);
+
+/** The bases that internal reading can carry (D-235). Everything else is decided as before. */
+export const INTERNAL_READING_BASES = ['institutional-licence', 'unknown'] as const satisfies readonly RightsBasis[];
 
 export interface RightsInput {
   basis: RightsBasis;
@@ -25,10 +69,13 @@ export interface RightsInput {
   uploaderConfirmed: boolean;
   /** Where the file would be kept: the group's server (the default) or its shared folder (ADR 0062 §8.3). */
   store?: 'server' | 'folder';
+  /** Absent, or the project's option off: decided exactly as before D-235. */
+  internalReading?: InternalReading;
 }
 
 export type RightsOutcome =
-  | { share: 'file'; explanation: string }
+  /** `reading: 'internal'` when the file is shared only for the project's internal reading (D-235). */
+  | { share: 'file'; explanation: string; reading?: 'internal' }
   /** Everything else allows the file; the uploader has not confirmed yet. */
   | { share: 'needs-confirmation'; explanation: string }
   | { share: 'link-only'; explanation: string }
@@ -68,7 +115,17 @@ export function decideFileSharing(input: RightsInput): RightsOutcome {
         : 'Unpublished work needs your institution’s approval before it is stored on the group server. It stays on this computer.',
     };
   }
-  const basis = byBasis(input);
+  const internal = input.internalReading?.projectAllows === true && (INTERNAL_READING_BASES as readonly RightsBasis[]).includes(input.basis);
+  const status = input.internalReading?.status;
+  if (internal && (status?.status === 'under-review' || status?.status === 'unpublished') && !input.institutionApprovedExternalStore) {
+    return {
+      share: 'blocked',
+      explanation: 'Work under review or unpublished is shared for internal reading only with your institution’s approval, as unpublished work is. Mark the approval, or share a link.',
+    };
+  }
+  const basis = internal
+    ? { share: 'file' as const, reading: 'internal' as const, explanation: 'Shared for this project’s internal research reading only, on your confirmation that its members are authorized users under your institution’s licence. It is not passed on outside the project.' }
+    : byBasis(input);
   if (basis.share === 'link-only') return basis;
   const policy = input.projectPolicy ?? 'none';
   if (policy === 'none') {
@@ -77,8 +134,16 @@ export function decideFileSharing(input: RightsInput): RightsOutcome {
   if (policy === 'selected-members' && input.audience === 'group') {
     return { share: 'link-only', explanation: 'The project’s administrator allows files only in projects for selected members, and this project is open to the whole group. Members get the source link.' };
   }
+  // On the internal path the question alone is said: the outcome's own words would read as if it were shared already.
+  const lead = internal ? 'For internal reading in this project.' : basis.explanation;
   if (!input.uploaderConfirmed) {
-    return { share: 'needs-confirmation', explanation: `${basis.explanation} Confirm that passing this file on to the project’s members is permitted.` };
+    return { share: 'needs-confirmation', explanation: `${lead} Confirm that passing this file on to the project’s members is permitted.` };
+  }
+  if (internal && input.internalReading?.confirmed !== true) {
+    return { share: 'needs-confirmation', explanation: `${lead} Confirm that every member who can open this project is an authorized user under your institution’s licence, and that it permits sharing copies for internal research reading.` };
+  }
+  if (internal && !knownPublic(status) && input.internalReading?.publicChecked !== true && !input.institutionApprovedExternalStore) {
+    return { share: 'needs-confirmation', explanation: `${lead} Confirm that this paper is published, accepted or a preprint: nobody has confirmed its status yet.` };
   }
   return basis;
 }

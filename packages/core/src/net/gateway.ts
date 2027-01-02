@@ -13,7 +13,7 @@
  *   or credentials, because those can hold titles, queries or keys.
  */
 
-export type Route = 'zotero-loopback' | 'identifier-lookup' | 'discovery' | 'open-copy' | 'web-search' | 'ai' | 'sync' | 'identity' | 'storage' | 'storage-link';
+export type Route = 'zotero-loopback' | 'identifier-lookup' | 'discovery' | 'open-copy' | 'web-search' | 'ai' | 'sync' | 'identity' | 'storage' | 'storage-link' | 'updates';
 
 export interface RouteSpec {
   /** Destinations as URL prefixes; a request URL must start with one of them after normalization. */
@@ -78,6 +78,8 @@ export interface GatewayRequest {
   signal?: AbortSignal;
   /** A shorter limit than the route's, for one request (a connection check; a first try of a page). Never longer. */
   timeoutMs?: number;
+  /** A lower limit on the answer's size than the route's, for one request (a signed file's size, ADR 0064 §9.1). Never higher. */
+  maxBytes?: number;
   /**
    * A limit on silence, not on the whole request: it starts again when the answer's headers come and with every part of
    * its body (Run 4 W2.4). The route's own limit stays the ceiling of the whole request.
@@ -170,7 +172,7 @@ export interface GatewayOptions {
 }
 
 /** Response headers kept for callers (paging of the Zotero API, and whether Zotero answers, ADR 0042; OpenAlex's budget, Run 4 W3). */
-const KEEP_HEADERS = ['total-results', 'last-modified-version', 'link', 'content-type', 'retry-after', 'x-zotero-version', 'zotero-api-version', 'x-ratelimit-limit-usd', 'x-ratelimit-remaining-usd', 'x-ratelimit-reset'];
+const KEEP_HEADERS = ['etag', 'total-results', 'last-modified-version', 'link', 'content-type', 'retry-after', 'x-zotero-version', 'zotero-api-version', 'x-ratelimit-limit-usd', 'x-ratelimit-remaining-usd', 'x-ratelimit-reset'];
 
 export class Gateway {
   private readonly routes: Partial<Record<Route, RouteSpec>>;
@@ -252,7 +254,7 @@ export class Gateway {
       let body: Uint8Array;
       stir();
       try {
-        body = await readLimited(res, spec.maxResponseBytes, stir);
+        body = await readLimited(res, Math.max(0, Math.min(req.maxBytes ?? spec.maxResponseBytes, spec.maxResponseBytes)), stir);
       } catch (e) {
         const tooLarge = e instanceof TooLarge;
         this.opts.log(entry(url.host, { outcome: tooLarge ? 'too-large' : late() ? 'timeout' : 'failed', status: res.status, bytesSent: req.body?.byteLength ?? 0 }));

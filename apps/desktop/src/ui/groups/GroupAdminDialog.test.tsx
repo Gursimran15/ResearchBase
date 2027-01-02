@@ -7,7 +7,7 @@ import { GroupAdminDialog, type GroupAdminCore } from './GroupAdminDialog';
 
 const group: GroupView = { workspaceId: 'ws_1', name: 'Synthetic lab', origin: 'https://lab.example.org', state: 'open', waiting: 0, held: 0, conflicts: 0, leftOut: 0, last: null, lastDone: null };
 const member = (id: string, role: Role, over: Partial<GroupMember> = {}): GroupMember => ({ id, name: `${id} Test`, email: `${id}@example.org`, role, status: 'active', ...over });
-const project = (over: Partial<GroupProjectAccess> = {}): GroupProjectAccess => ({ id: 'p_1', name: 'Shared', ownerId: 'ada', visibility: 'group', role: 'owner', canRead: true, ownerActive: true, filePolicy: 'none', onlineOnly: false, aiRule: 'local-only', selectedMemberIds: [], roleOverrides: {}, version: 3, ...over });
+const project = (over: Partial<GroupProjectAccess> = {}): GroupProjectAccess => ({ id: 'p_1', name: 'Shared', ownerId: 'ada', visibility: 'group', role: 'owner', canRead: true, ownerActive: true, filePolicy: 'none', onlineOnly: false, aiRule: 'local-only', internalReading: false, readingOffered: true, selectedMemberIds: [], roleOverrides: {}, version: 3, ...over });
 const view = (over: Partial<GroupAdminView> = {}): GroupAdminView => ({ workspaceId: 'ws_1', memberId: 'ada', members: [member('ada', 'owner'), member('ben', 'researcher')], invitations: [], projects: [project()], ...over });
 const fake = (v: GroupAdminView = view(), over: Partial<Record<keyof GroupAdminCore, unknown>> = {}) => ({
   groupAdmin: vi.fn(async () => v), groupAdminChange: vi.fn(async (_w: string, _c: GroupAdminChange) => undefined),
@@ -58,6 +58,22 @@ describe('members, invitations and projects of a group', () => {
     expect(screen.queryByRole('combobox', { name: 'Files in Theirs' })).toBeNull();
     expect(within(row('Theirs')).getByText('Files may be shared')).toBeInTheDocument();
     expect(screen.queryByRole('combobox', { name: 'Files in Unseen' })).toBeNull();
+  });
+
+  it('turns Internal Research Group Reading on after saying what it means; an older server does not offer it (D-235, R7-1-01)', async () => {
+    const other = { id: 'p_2', name: 'Theirs', role: 'researcher' as const, internalReading: true };
+    const old = { id: 'p_4', name: 'Older', readingOffered: false };
+    const core = fake(view({ projects: [project(), project(other), project(old)] }));
+    await show(core);
+    fireEvent.change(screen.getByRole('combobox', { name: 'Internal Research Group Reading in Shared' }), { target: { value: 'on' } });
+    expect(row('Shared')).toHaveTextContent('for internal research reading only');
+    expect(core.groupAdminChange).not.toHaveBeenCalled();
+    fireEvent.click(button('Change whether Shared shares PDFs for internal reading'));
+    await waitFor(() => expect(core.groupAdminChange).toHaveBeenCalledWith('ws_1', { do: 'internal-reading', projectId: 'p_1', on: true }));
+    expect(screen.queryByRole('combobox', { name: 'Internal Research Group Reading in Theirs' })).toBeNull();
+    expect(within(row('Theirs')).getByText('Internal reading: licensed and unknown-rights PDFs for members')).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: 'Internal Research Group Reading in Older' })).toBeNull();
+    expect(within(row('Older')).getByText(/not offered by this group’s server yet/)).toBeInTheDocument();
   });
 
   it('M25-01: going through a list changes nothing; only the button beside it does', async () => {

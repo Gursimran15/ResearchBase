@@ -17,7 +17,13 @@ import { commonJsCache } from './builderCache.mjs';
 const root = path.resolve(import.meta.dirname, '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const here = { win32: 'windows', darwin: 'mac', linux: 'linux' }[process.platform];
-const packed = path.join(root, 'release', 'release', `ResearchBase-${process.platform}-${process.arch}`);
+// A rehearsal build (ADR 0064 §9.6, version 0.0.0-rehearsal, never published) is made from the test variant, which the
+// rehearsal's driver can reach; every other version from the release variant only.
+if (process.env.RB_INSTALLER_VARIANT && !(process.env.RB_INSTALLER_VARIANT === 'test' && pkg.version === '0.0.0-rehearsal')) {
+  throw new Error('RB_INSTALLER_VARIANT=test is for the rehearsal build (0.0.0-rehearsal) only.');
+}
+const variant = process.env.RB_INSTALLER_VARIANT === 'test' ? 'test' : 'release';
+const packed = path.join(root, 'release', variant, `ResearchBase-${process.platform}-${process.arch}`);
 if (!fs.existsSync(packed)) throw new Error(`${path.relative(root, packed)} is missing: run npm run package first`);
 const out = path.join(root, 'release', 'installer');
 fs.rmSync(out, { recursive: true, force: true, maxRetries: 5 });
@@ -33,8 +39,12 @@ fs.mkdirSync(project, { recursive: true });
 // until RB_HOMEPAGE names it, the address is one under .invalid, a name reserved never to exist (RFC 2606).
 const homepage = process.env.RB_HOMEPAGE || 'https://researchbase.invalid/';
 if (!process.env.RB_HOMEPAGE && process.platform === 'linux') console.warn(`warning: RB_HOMEPAGE is not set; the .deb names ${homepage} as its home page (K-100)`);
+// `desktopName` is what electron-builder names the menu entry's StartupWMClass after: without it, `ResearchBase`, which
+// is not the window's class, `researchbase` (the desktopName electron/package.mjs gives the application; ADR 0065 H2,
+// evidence RUN7_LINUX_BASELINE.md).
 fs.writeFileSync(path.join(project, 'package.json'), JSON.stringify({
   name: 'researchbase', productName: 'ResearchBase', version: pkg.version, description: 'Collect papers, read them critically and link what you learn', author: 'The ResearchBase Authors', license: 'Apache-2.0', private: true, homepage,
+  desktopName: 'researchbase.desktop',
 }));
 
 // Read before the tool runs: it may add to the folder it is given. On macOS, the bundle's files only (review R5-6-01).
@@ -56,7 +66,27 @@ await build({
       oneClick: false, perMachine: false, allowElevation: false, allowToChangeInstallationDirectory: false, deleteAppDataOnUninstall: false,
       differentialPackage: false, packElevateHelper: false, include: path.join(root, 'electron', 'installer.nsh'), artifactName: 'ResearchBase-${version}-windows-${arch}-setup.${ext}',
     },
-    linux: { target: ['AppImage', 'deb'], icon: icon('icon.png'), category: 'Science', synopsis: 'Collect papers, read them critically and link what you learn', syncDesktopName: true, maintainer: 'The ResearchBase Authors', executableName: 'researchbase' },
+    // Linux (ADR 0065 §6): every icon size, since older menus look in hicolor's listed sizes only (up to 512); the menu
+    // entry's class said outright; the package's own install and remove scripts in place of electron-builder's (a plain
+    // /usr/bin link, the sandbox helper always made ready, nothing optional able to fail the install), and the polkit
+    // action that lets the update helper ask for the administrator's password (ADR 0064 §9.8).
+    linux: {
+      target: ['AppImage', 'deb'], icon: path.join(root, 'electron', 'icon', 'linux'), category: 'Science', synopsis: 'Collect papers, read them critically and link what you learn', syncDesktopName: true, maintainer: 'The ResearchBase Authors', executableName: 'researchbase',
+      // `category` writes the entry's Categories (Science, a main category of the freedesktop menu specification).
+      desktop: { entry: { StartupWMClass: 'researchbase' } },
+    },
+    // electron-builder writes `--no-sandbox` into the AppImage's own menu entry unless arguments are given (found in M5's
+    // first Linux build). None are: the entry starts it like any program. Its AppRun still adds the flag where an ordinary
+    // user may not make user namespaces (Ubuntu 24.04's restriction), since an AppImage cannot carry the set-uid helper:
+    // ADR 0065 §6.3's stated limit, which the container check reports.
+    appImage: { executableArgs: [] },
+    deb: {
+      afterInstall: path.join(root, 'electron', 'linux', 'after-install.sh'), afterRemove: path.join(root, 'electron', 'linux', 'after-remove.sh'),
+      fpm: [`${path.join(root, 'electron', 'linux', 'org.researchbase.update.policy')}=/usr/share/polkit-1/actions/org.researchbase.update.policy`],
+      // The updater asks for the password through pkexec (ADR 0065 §7.4); 20.04 has it in policykit-1. Recommended, not
+      // required: without it the window says so and the person installs by hand.
+      recommends: ['pkexec | policykit-1'],
+    },
     mac: { target: ['dmg', 'zip'], icon: icon('icon.png'), category: 'public.app-category.education', identity: null },
   },
 });
@@ -81,6 +111,24 @@ function compareWith(name, to, prefix, extra = () => false) {
   if (wrong.length || more.length) throw new Error(`${name} is not what was tested: ${[...wrong, ...more].slice(0, 8).join(', ')}`);
   console.log(`${name}: ${(fs.statSync(path.join(out, name)).size / 1048576).toFixed(1)} MB, its ${wanted.size} files of the application are those that were packaged${got.length > wanted.size ? `, with ${got.length - wanted.size} of its format: ${formatFiles(got, prefix)}` : ''}`);
 }
+/**
+ * The menu entry and its icons as a Linux package carries them (ADR 0065 §6, H2): the window's class, the command, and
+ * the icon in every size hicolor lists, and never `--no-sandbox`. `entry` is the entry's path inside what was unpacked;
+ * `exec` what its command must be (the program, or the AppImage's own AppRun).
+ */
+function checkLinuxMenu(name, dir, entry = 'usr/share/applications/researchbase.desktop', exec = /^\/opt\/ResearchBase\/researchbase( %U)?$/) {
+  const text = fs.readFileSync(path.join(dir, entry), 'utf8');
+  const field = (k) => text.match(new RegExp(`^${k}=(.*)$`, 'm'))?.[1];
+  const wrong = [];
+  if (field('StartupWMClass') !== 'researchbase') wrong.push(`StartupWMClass=${field('StartupWMClass')}`);
+  if (field('Icon') !== 'researchbase') wrong.push(`Icon=${field('Icon')}`);
+  if (!exec.test(field('Exec') ?? '') || /--no-sandbox/.test(text)) wrong.push(`Exec=${field('Exec')}`);
+  if (!/(^|;)Science;/.test(field('Categories') ?? '')) wrong.push(`Categories=${field('Categories')}`);
+  const icons = path.join(dir, 'usr', 'share', 'icons', 'hicolor');
+  for (const n of [16, 24, 32, 48, 64, 128, 256, 512]) if (!fs.existsSync(path.join(icons, `${n}x${n}`, 'apps', 'researchbase.png'))) wrong.push(`no ${n}x${n} icon`);
+  if (wrong.length) throw new Error(`${name}: its menu entry or icons are not right: ${wrong.join(', ')}`);
+  console.log(`${name}: menu entry StartupWMClass=researchbase, Exec=${field('Exec')}, icons 16 to 512`);
+}
 const scratch = path.join(root, 'build', 'unpacked');
 if (process.platform === 'linux') {
   for (const name of results) {
@@ -91,11 +139,13 @@ if (process.platform === 'linux') {
       fs.chmodSync(path.join(out, name), 0o755);
       execFileSync(path.join(out, name), ['--appimage-extract'], { cwd: scratch, stdio: 'ignore' });
       compareWith(name, path.join(scratch, 'squashfs-root'), '', (f) => /^(AppRun|\.DirIcon|researchbase\.desktop|researchbase\.png|usr\/share\/icons\/.+|usr\/lib\/.+)$/.test(f));
+      checkLinuxMenu(name, path.join(scratch, 'squashfs-root'), 'researchbase.desktop', /^AppRun( %U)?$/);
     } else if (name.endsWith('.deb')) {
       // dpkg-deb unpacks without installing: the application goes to /opt/ResearchBase, a menu entry and icons beside.
       execFileSync('dpkg-deb', ['-x', path.join(out, name), scratch]);
       // Besides the menu entry and icons, the profile that lets Chromium's sandbox start under AppArmor (Ubuntu 24.04 and later).
-      compareWith(name, scratch, path.join('opt', 'ResearchBase') + path.sep, (f) => /^(usr\/share\/(applications\/researchbase\.desktop|icons\/.+|doc\/researchbase\/.+)|opt\/ResearchBase\/resources\/apparmor-profile)$/.test(f));
+      compareWith(name, scratch, path.join('opt', 'ResearchBase') + path.sep, (f) => /^(usr\/share\/(applications\/researchbase\.desktop|icons\/.+|doc\/researchbase\/.+|polkit-1\/actions\/org\.researchbase\.update\.policy)|opt\/ResearchBase\/resources\/apparmor-profile)$/.test(f));
+      checkLinuxMenu(name, scratch);
       const control = path.join(scratch, 'DEBIAN');
       execFileSync('dpkg-deb', ['-e', path.join(out, name), control]);
       const fields = fs.readFileSync(path.join(control, 'control'), 'utf8');
@@ -109,6 +159,14 @@ if (process.platform === 'linux') {
       console.log(`${name}: ${licence}`);
       // Chromium's sandbox helper needs its setuid bit, which the package sets when it is installed.
       if (!/chrome-sandbox/.test(postinst)) throw new Error(`${name}: the package does not set up Chromium's sandbox helper`);
+      // Its own scripts (ADR 0065 §6.4): a plain link, not update-alternatives; and a removal that keeps the link during
+      // an upgrade. electron-builder's template placeholders must all have been filled.
+      const postrm = fs.existsSync(path.join(control, 'postrm')) ? fs.readFileSync(path.join(control, 'postrm'), 'utf8') : '';
+      if (!/ln -sfn "\$app\/\$exe" "\/usr\/bin\/\$exe"/.test(postinst) || !/upgrade\|failed-upgrade\|abort-upgrade\) exit 0/.test(postrm)) throw new Error(`${name}: the install and remove scripts are not ResearchBase's own`);
+      if (/\$\{[A-Za-z]+\}/.test(postinst + postrm) || !postinst.includes("app='/opt/ResearchBase'") || !postinst.includes("exe='researchbase'")) throw new Error(`${name}: a name in the install scripts was not filled in`);
+      const helper = path.join(scratch, 'opt', 'ResearchBase', 'resources', 'update-helper');
+      if (!fs.existsSync(helper) || (fs.statSync(helper).mode & 0o777) !== 0o755) throw new Error(`${name}: the update helper is missing or not executable`);
+      if (!fs.existsSync(path.join(scratch, 'usr', 'share', 'polkit-1', 'actions', 'org.researchbase.update.policy'))) throw new Error(`${name}: the update helper's polkit action is missing`);
       if (!/apparmor/.test(postinst)) throw new Error(`${name}: the package does not install its AppArmor profile`);
       // The profile allows user namespaces to this one root-owned program and nothing else (D-149, review R5-6j-09): a
       // wider template in a later electron-builder stops the build here. `#include` is an include to AppArmor, not a
@@ -116,7 +174,9 @@ if (process.platform === 'linux') {
       const profile = fs.readFileSync(path.join(scratch, 'opt', 'ResearchBase', 'resources', 'apparmor-profile'), 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && (!l.startsWith('#') || l.startsWith('#include')));
       const expected = ['abi <abi/4.0>,', 'include <tunables/global>', 'profile "researchbase" "/opt/ResearchBase/researchbase" flags=(unconfined) {', 'userns,', 'include if exists <local/researchbase>', '}'];
       if (JSON.stringify(profile) !== JSON.stringify(expected)) throw new Error(`${name}: its AppArmor profile is not the one reviewed: ${JSON.stringify(profile)}`);
+      if (!/^Recommends: .*pkexec \| policykit-1/m.test(fields)) throw new Error(`${name}: it does not recommend pkexec, through which the updater asks for the password`);
       console.log(`${name}: ${fields.match(/^Depends: .*$/m)?.[0] ?? 'Depends: none'}`);
+      console.log(`${name}: ${fields.match(/^Recommends: .*$/m)?.[0]}`);
     }
   }
   fs.rmSync(scratch, { recursive: true, force: true, maxRetries: 5 });

@@ -46,6 +46,12 @@ export function textPrintHtml(title: string, html: string): string {
 /** Removes what must not reach the print window from a copy of shown HTML: scripts, handlers, outside addresses. */
 export function cleanForPrint(root: Element): string {
   const copy = root.cloneNode(true) as Element;
+  // A part of a page drawn from a file shared for internal reading alone is read in ResearchBase, not printed (R7-2-01).
+  for (const el of copy.querySelectorAll('img[data-internal-reading]')) {
+    const words = copy.ownerDocument.createElement('em');
+    words.textContent = `[${el.getAttribute('alt') || 'A part of a page'}: from a file shared for internal reading only, not printed.]`;
+    el.replaceWith(words);
+  }
   // A link of a page is a button; its words are part of the text and are printed as such (found with review R4-2-10).
   for (const el of copy.querySelectorAll('button.wikilink')) {
     const words = copy.ownerDocument.createElement('span');
@@ -63,4 +69,11 @@ export function cleanForPrint(root: Element): string {
     }
   }
   return copy.innerHTML;
+}
+
+/** Why a paper is not printed here, or null (R7-2-01). */
+export function printRefused(wv: { group?: unknown } | undefined, pdf: { internalOnly: boolean } | null): string | null {
+  if (!wv?.group) return null;
+  if (!pdf) return 'A group’s paper is printed from its PDF, which is not open here.';
+  return pdf.internalOnly ? 'This file is shared for internal reading in its project only. It is read in ResearchBase and not printed.' : null;
 }

@@ -15,7 +15,7 @@ export function PartOfPaper({ workId, part, caption, onOpen }: { workId: Id; par
   const wv = openablePaper(snap, workId);
   const box = useRef<HTMLElement>(null);
   const [near, setNear] = useState(typeof IntersectionObserver === 'undefined');
-  const [got, setGot] = useState<{ key: string; url?: string; why?: string } | null>(null);
+  const [got, setGot] = useState<{ key: string; url?: string; internalOnly?: boolean; why?: string } | null>(null);
   const key = JSON.stringify([workId, part]);
   const version = wv?.versions.find((v) => v.version.id === part.versionId);
   const remote = isRemote(core) ? core : null;
@@ -35,7 +35,7 @@ export function PartOfPaper({ workId, part, caption, onOpen }: { workId: Id; par
     if (not || !near || !remote || !wv || !version) return undefined;
     let live = true;
     drawPart(remote, wv, version.version.id, part, () => live).then(
-      (url) => { if (live && url) setGot({ key, url }); },
+      (d) => { if (live && d) setGot({ key, url: d.url, internalOnly: d.internalOnly }); },
       (e: unknown) => { if (live) setGot({ key, why: `This part could not be drawn. ${e instanceof Error ? e.message : ''}`.trim() }); },
     );
     return () => { live = false; };
@@ -46,7 +46,7 @@ export function PartOfPaper({ workId, part, caption, onOpen }: { workId: Id; par
   const name = `${caption ? `${caption}. ` : ''}${wv ? `Page ${part.page} of “${wv.work.title}”` : 'Part of a paper'}`;
   return (
     <figure ref={box} className="part-of-paper">
-      {mine?.url && !not ? <img src={mine.url} alt={name} /> : <div className={why ? 'callout callout-warn small' : 'muted small part-wait'} role={why ? undefined : 'status'}>{why ?? 'Drawing this part of the page…'}</div>}
+      {mine?.url && !not ? <img src={mine.url} alt={name} {...(mine.internalOnly ? { 'data-internal-reading': '' } : {})} /> : <div className={why ? 'callout callout-warn small' : 'muted small part-wait'} role={why ? undefined : 'status'}>{why ?? 'Drawing this part of the page…'}</div>}
       <figcaption className="small">
         {caption && <>{caption} · </>}
         {wv && onOpen ? <button type="button" className="wikilink" onClick={onOpen}>{wv.work.title}, page {part.page}</button> : wv ? `${wv.work.title}, page ${part.page}` : 'Unavailable paper'}

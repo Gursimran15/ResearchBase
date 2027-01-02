@@ -600,7 +600,7 @@ export class Groups {
   paper(workspaceId: string, workId: Id): Work {
     return this.told(() => this.mustHave(workspaceId).library.paper(workId));
   }
-  addPapers(workspaceId: string, works: readonly Work[], projectId: Id, folderId: Id | null): { added: number; placed: number; already: number } {
+  addPapers(workspaceId: string, works: readonly Work[], projectId: Id, folderId: Id | null): { added: number; placed: number; already: number; pairs: [Id, Id][] } {
     return this.told(() => {
       const w = this.mustHave(workspaceId);
       w.mustKeep(projectId, folderId);
@@ -720,7 +720,7 @@ export class Groups {
     }
     return this.transfer(workspaceId, o.workId, 'up', source.fileName, (w, onPart, signal) => w.filed((f) => f.share(source, o, onPart, signal)));
   }
-  openFile(workspaceId: string, workId: Id, versionId: Id): Promise<{ bytes: Uint8Array; fileName: string }> {
+  openFile(workspaceId: string, workId: Id, versionId: Id): Promise<{ bytes: Uint8Array; fileName: string; internalOnly: boolean }> {
     return this.transfer(workspaceId, workId, 'down', '', (w, onPart, signal) => w.filed((f) => f.open(workId, versionId, onPart, signal)));
   }
   /** A shared PDF's text, read here when it is opened first. */

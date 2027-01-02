@@ -3,7 +3,7 @@ import { tourScene, tutorial } from '../tutorial';
 tutorial({
   id: '11-settings',
   title: 'Every setting, section by section',
-  summary: 'A tour of Settings: your name, theme and density, the colours and kinds of marks, AI and where content may go, sharing papers with AI applications on this computer, Zotero and OneDrive, the scholarly services and their keys, backups, diagnostics, and About.',
+  summary: 'A tour of Settings: your name, theme and density, the colours and kinds of marks, AI and where content may go, sharing papers with AI applications on this computer, Zotero and OneDrive, the scholarly services and their keys, backups, updates, diagnostics, and About.',
   covers: ['feature:theme', 'feature:density', 'feature:mark-kinds', 'feature:ai-privacy-modes', 'feature:serve-library-to-ai-app', 'feature:discovery-services', 'feature:identifier-lookup', 'feature:backup', 'feature:export-everything', 'feature:diagnostics', 'feature:licences'],
 }, async (d) => {
   const me = d.on;
@@ -82,6 +82,10 @@ tutorial({
   await d.say('Restore brings a backup back, and Export everything writes all your papers, notes and marks in open formats.', {
     during: () => me.point(main.getByRole('button', { name: 'Export everything…' })),
   });
+
+  d.chapter('Updates');
+  await me.click(section('Updates'), { settle: 500 });
+  await d.say('Updates names the version you have and how it was installed, checks GitHub for a newer one when you ask, and offers Stable or Prerelease versions. Automatic checks are off until you turn them on. The video on updates shows each step.');
 
   d.chapter('Diagnostics and About');
   await me.click(section('Diagnostics'));

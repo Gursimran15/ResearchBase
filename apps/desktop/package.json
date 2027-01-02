@@ -1,7 +1,7 @@
 {
   "name": "@researchbase/desktop",
   "private": true,
-  "version": "1.0.0-rc.6",
+  "version": "1.0.0-rc.7",
   "description": "ResearchBase desktop application: the interface (React), the Electron shell in electron/, and the interactive prototype's simulated core in src/demo for demo builds only.",
   "type": "module",
   "scripts": {

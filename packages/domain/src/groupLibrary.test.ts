@@ -7,8 +7,22 @@ const member = (over: object = {}) => ({ id: 'm1', name: 'Ada', role: 'owner', s
 describe('the list of projects and people a server gives', () => {
   it('keeps what is shown and nothing else', () => {
     expect(readDirectory({ projects: [project()] }, { members: [member({ email: 'ada@example.org' })] })).toEqual({
-      projects: [{ id: 'p1', name: 'Shared', visibility: 'group', ownerId: 'm1', role: 'viewer' }], people: [{ id: 'm1', name: 'Ada', role: 'owner' }],
+      // A server older than rc.7 says nothing of internal reading: the window says it is not offered (D-235, ADR 0063 §3).
+      projects: [{ id: 'p1', name: 'Shared', visibility: 'group', ownerId: 'm1', role: 'viewer', readingNotOffered: true }], people: [{ id: 'm1', name: 'Ada', role: 'owner' }],
     });
+  });
+
+  it('Internal Research Group Reading as a newer server says it: on, off, or not offered (D-235)', () => {
+    const one = (over: object) => readDirectory({ projects: [project(over)] }, { members: [member()] })!.projects[0]!;
+    expect(one({ internalReading: true })).toMatchObject({ internalReading: true });
+    expect(one({ internalReading: true })).not.toHaveProperty('readingNotOffered');
+    expect(one({ internalReading: false })).not.toHaveProperty('internalReading');
+    expect(one({ internalReading: false })).not.toHaveProperty('readingNotOffered');
+    // Anything but a boolean is a server that does not offer it, never an option turned on.
+    for (const odd of ['yes', 1, null]) {
+      expect(one({ internalReading: odd })).toMatchObject({ readingNotOffered: true });
+      expect(one({ internalReading: odd })).not.toHaveProperty('internalReading');
+    }
   });
 
   it('leaves out projects that may not be read, and people not active', () => {

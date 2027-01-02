@@ -7,6 +7,7 @@ import type { Id } from './types';
 export const AUDIT_ACTIONS = [
   'create-workspace', 'invite', 'revoke-invitation', 'redeem-invitation', 'approve-member', 'set-role', 'remove-member', 'leave', 'refused-after-end',
   'create-project', 'set-project-access', 'admin-gives-self-sight', 'set-file-policy', 'set-online-only', 'set-ai-rule', 'share-file', 'withdraw-file-grant', 'open-file', 'restore-backup',
+  'set-internal-reading',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
@@ -69,7 +70,12 @@ export function auditText(e: AuditEntry, you: Id | null = null): string {
     case 'set-file-policy': return `${who ?? 'Someone'} changed the project ${what ?? 'of an unknown name'}: ${FILES[first] ?? 'its rule for files'}.`;
     case 'set-online-only': return `${who ?? 'Someone'} changed the project ${what ?? 'of an unknown name'}: ${first === 'on' ? 'computers keep no copy of its files and shared words' : 'computers may keep copies'}.`;
     case 'set-ai-rule': return `${who ?? 'Someone'} changed the project ${what ?? 'of an unknown name'}: ${AI[first] ?? 'its rule for AI'}.`;
-    case 'share-file': return ok ? `${who ?? 'Someone'} shared the file ${file}${project}.` : `${who ?? 'Someone'} tried to share the file ${file}; it was not shared.`;
+    case 'set-internal-reading': return `${who ?? 'Someone'} changed the project ${what ?? 'of an unknown name'}: ${first === 'on' ? 'files with an institutional licence or unknown rights may be shared for its internal reading' : 'no more files are shared for internal reading only'}.`;
+    case 'share-file':
+      if (!ok) return `${who ?? 'Someone'} tried to share the file ${file}; it was not shared.`;
+      return first === 'internal'
+        ? `${who ?? 'Someone'} shared the file ${file}${project} for internal reading, confirming that its members are authorized users under ${second === 'institutional-licence' ? 'the institution’s licence' : 'the institution’s licence (its rights were not known)'}.`
+        : `${who ?? 'Someone'} shared the file ${file}${project}.`;
     case 'withdraw-file-grant': return `${who ?? 'Someone'} withdrew the file ${file}${project}.`;
     case 'open-file': return `${who ?? 'Someone'} got the file ${file} from the server.`;
     case 'restore-backup': return 'The server was restored from a backup.';

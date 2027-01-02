@@ -19,7 +19,7 @@ test.afterEach(async () => {
   removeDir(dataDir);
 });
 
-const SECTIONS = ['Appearance', 'AI and privacy', 'Members and permissions', 'Devices', 'Zotero and Microsoft', 'Discovery services', 'Backup and restore', 'Diagnostics', 'About'];
+const SECTIONS = ['Appearance', 'AI and privacy', 'Members and permissions', 'Devices', 'Zotero and Microsoft', 'Discovery services', 'Backup and restore', 'Updates', 'Diagnostics', 'About'];
 
 test('every Settings section and the dialogs of one computer, in light and dark, have no serious accessibility violation', async () => {
   test.setTimeout(300_000);

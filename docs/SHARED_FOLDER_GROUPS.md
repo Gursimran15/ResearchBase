@@ -53,7 +53,7 @@ You stay one person in the group with several computers. On a computer already i
 ## Working together
 
 - **Projects:** **New project…**. An owner or an administrator can choose who sees a project: every member, or **only you and the people you choose** (a restricted project). People outside a restricted project cannot read its name, papers or files, even with the folder. **Restricted projects…** changes who is in each.
-- **Papers and PDFs:** add papers from your library to a project, and share a PDF from the paper's files. Members open it from the folder, and it stays readable offline once opened.
+- **Papers and PDFs:** add papers from your library to a project, and share a PDF from the paper's files. Members open it from the folder, and it stays readable offline once opened. **Internal Research Group Reading** works here too: the group's owner or an administrator turns it on in the project's *PDF sharing…*, and a licensed PDF can then be shared with the project for internal reading, with no *Save a copy…* ([USER_GUIDE.md](USER_GUIDE.md#work-in-a-group)). Each computer enforces it for itself, as every rule here.
 - **Shared notes, discussions, pages, ideas and reading sessions** work as in a group on a server. A comment can be changed only by its author, and an owner or an administrator can remove someone's comment or discussion but not change it. Without a server, each computer of the group enforces these rules for itself: a computer altered to ignore them is not stopped by the others (see *Limits* below).
 - **Offline:** work goes on without the provider. ResearchBase writes your changes to the folder at most every five minutes, or at once with **Exchange now**, and the provider carries them when it can.
 - **Two changes of the same text** made apart are both kept. The person whose change is not shown is asked which to keep, or to keep both. Nothing is dropped silently.
@@ -125,7 +125,7 @@ These are the limits of trusted shared-folder mode in this version; the create a
 - **The owner's and administrators' computers** approve, remove and change roles; only the owner's make or end administrators. Administrators are trusted with keys: they can pass a key on, and add themselves to any restricted project, visibly to every member.
 - **Each computer enforces the group's rules for itself.** Without a server, a computer altered to ignore them (to change someone else's comment, say) is not stopped by the others; its changes are signed and attributed.
 - **Not built yet:** backing up the group's copy, restoring it into the folder, and starting a new group from a copy; taking a withdrawn file out of the folder; putting back, from this computer, files that were deleted from the folder.
-- Not available in a shared folder: project rules for files and AI, contributor roles per project, and an access log. Use a group on a server for those.
+- Not available in a shared folder: project rules for files and AI (except Internal Research Group Reading, above), contributor roles per project, and an access log. Use a group on a server for those.
 - A file shared this way can be up to 256 MB. The provider's own limits apply.
 - **A computer altered to use one key for two requests to join** is not stopped: ResearchBase counts that key for one of them, which need not be the earlier, and this version neither shows it nor lets the owner settle it. An honest computer never does this, and nothing is deleted.
 - An invitation does not expire: it works until it has let one person in. Give it only to that person.

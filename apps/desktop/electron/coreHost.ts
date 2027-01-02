@@ -7,12 +7,14 @@ import path from 'node:path';
 import { LocalCore } from '@researchbase/core/service/localCore';
 import { dispatch } from '@researchbase/core/service/rpc';
 import { storageSelfCheck } from '@researchbase/core/db/selfcheck';
-import { MigrationError, NewerSchemaError } from '@researchbase/core/db/migrations';
-import { RestoreStuckError } from '@researchbase/core/service/restore';
+import { APP_MIGRATIONS, WORKSPACE_MIGRATIONS } from '@researchbase/core/db/migrations';
+import { explain } from './fatalMessage';
 import { oneDrive } from '@researchbase/adapters-microsoft/oneDrive';
 import { ProcessExtractor, type SupervisorRequest } from '@researchbase/core/pdf/extractor';
 import type { MessagePortMain } from 'electron';
 import { HostClient } from './hostRequests';
+import { TARGET_SUFFIX, type UpdateTarget } from '@researchbase/domain/update/version';
+import type { UpdateView } from '@researchbase/domain/update/view';
 
 interface ParentPort {
   on(event: 'message', listener: (e: { data: unknown; ports: MessagePortMain[] }) => void): void;
@@ -34,27 +36,13 @@ const log = (e: unknown) => process.stderr.write(typeof e === 'string' ? `core: 
 const extractorOpts: { killAfterMs?: number } = {};
 const extractor = new ProcessExtractor((req: SupervisorRequest) => parent.postMessage(req), extractorOpts);
 
-type Fatal = { reason: 'self-check' | 'newer-schema' | 'migration' | 'open-failed'; message: string };
-
-/** What the user is told when the library cannot be opened (review M1-04). */
-function explain(err: unknown): Fatal {
-  if (err instanceof NewerSchemaError) {
-    return { reason: 'newer-schema', message: `This library was last used by a newer version of ResearchBase (data format ${err.found}; this version reads up to ${err.known}). Nothing was changed. Install the newer version to open it.` };
-  }
-  if (err instanceof RestoreStuckError) return { reason: 'open-failed', message: err.message };
-  if (err instanceof MigrationError) {
-    return { reason: 'migration', message: `Updating the library for this version of ResearchBase failed, and the library was left as it was.${err.backup ? ` A copy made before the update is at ${err.backup}.` : ''}` };
-  }
-  return { reason: 'open-failed', message: 'ResearchBase could not open its data folder.' };
-}
-
 /** Tests only: what would go to another computer goes to the test's own program, which sees for whom it was. */
 function standIn(url: string, port: number): string {
   const u = new URL(url);
   return ['127.0.0.1', 'localhost', '[::1]'].includes(u.hostname) ? url : `http://127.0.0.1:${port}/${u.host}${u.pathname}${u.search}`;
 }
 
-async function init(dataDir: string, deviceLabel: string, appVersion: string, zoteroPort?: number, offline = false, servicesPort?: number, microsoftApp?: { clientId: string; tenant: string }, serverFiles?: string, zoteroAttemptMs?: number): Promise<void> {
+async function init(dataDir: string, deviceLabel: string, appVersion: string, zoteroPort?: number, offline = false, servicesPort?: number, microsoftApp?: { clientId: string; tenant: string }, serverFiles?: string, zoteroAttemptMs?: number, update?: { target: UpdateTarget | null; previous?: UpdateView['said']; testKey?: string }): Promise<void> {
   const check = await storageSelfCheck();
   if (!check.ok) {
     const failed = Object.entries(check.checks).filter(([, c]) => !c.ok).map(([k]) => k).join(', ');
@@ -85,22 +73,25 @@ async function init(dataDir: string, deviceLabel: string, appVersion: string, zo
     zoteroInstalled: zoteroInstalled,
     // Serving to an AI application on this computer (ADR 0051): from the application's own folder, beside the vault.
     serving: servingPlace(path.dirname(dataDir), os.homedir(), __dirname),
+    // The updater (ADR 0064): main says how this copy was installed and how the update before this start ended, and
+    // alone starts an installer.
+    update: { target: update?.target ?? null, install: (r) => host.installUpdate(r), ...(update?.previous ? { previous: update.previous } : {}), ...(update?.testKey ? { keys: [{ id: 'test', publicKey: update.testKey }] } : {}) },
   });
   core.onDelta((delta) => { for (const p of ports) p.postMessage({ t: 'delta', delta }); });
   // A restore was asked for (REQ-GEN-10): main is told after the answer has left, and stops this process with 'stop';
   // the next core does the restore before it opens the library.
   core.onRestartRequested(() => { setTimeout(() => parent.postMessage({ type: 'restart-requested' }), 50); });
-  parent.postMessage({ type: 'ready', sqlite: check.sqlite });
+  parent.postMessage({ type: 'ready', sqlite: check.sqlite, formats: { app: APP_MIGRATIONS.length, workspace: WORKSPACE_MIGRATIONS.length } });
 }
 
 parent.on('message', (e) => {
   if (host.take(e.data)) return;
-  const msg = e.data as { type?: string; dataDir?: string; deviceLabel?: string; appVersion?: string; code?: number | null; extractLimitMs?: number; zoteroPort?: number; zoteroAttemptMs?: number; offline?: boolean; servicesPort?: number; microsoftApp?: { clientId?: unknown; tenant?: unknown }; serverFiles?: unknown; last?: boolean };
+  const msg = e.data as { type?: string; dataDir?: string; deviceLabel?: string; appVersion?: string; code?: number | null; extractLimitMs?: number; zoteroPort?: number; zoteroAttemptMs?: number; offline?: boolean; servicesPort?: number; microsoftApp?: { clientId?: unknown; tenant?: unknown }; serverFiles?: unknown; last?: boolean; updateTarget?: unknown; updatePrevious?: { kind?: unknown; text?: unknown }; updateTestKey?: unknown };
   if (msg?.type === 'init' && typeof msg.dataDir === 'string') {
     if (typeof msg.extractLimitMs === 'number' && msg.extractLimitMs >= 100) extractorOpts.killAfterMs = msg.extractLimitMs;
     const port = (n: unknown) => (typeof n === 'number' && Number.isInteger(n) && n > 1024 && n < 65536 ? n : undefined);
     const zoteroPort = port(msg.zoteroPort);
-    init(msg.dataDir, String(msg.deviceLabel ?? 'This computer'), String(msg.appVersion ?? 'unknown'), zoteroPort, msg.offline === true, port(msg.servicesPort), typeof msg.microsoftApp?.clientId === 'string' ? { clientId: msg.microsoftApp.clientId, tenant: String(msg.microsoftApp.tenant ?? 'common') } : undefined, typeof msg.serverFiles === 'string' ? msg.serverFiles : undefined, typeof msg.zoteroAttemptMs === 'number' && Number.isInteger(msg.zoteroAttemptMs) && msg.zoteroAttemptMs >= 50 && msg.zoteroAttemptMs <= 15_000 ? msg.zoteroAttemptMs : undefined).catch((err) => {
+    init(msg.dataDir, String(msg.deviceLabel ?? 'This computer'), String(msg.appVersion ?? 'unknown'), zoteroPort, msg.offline === true, port(msg.servicesPort), typeof msg.microsoftApp?.clientId === 'string' ? { clientId: msg.microsoftApp.clientId, tenant: String(msg.microsoftApp.tenant ?? 'common') } : undefined, typeof msg.serverFiles === 'string' ? msg.serverFiles : undefined, typeof msg.zoteroAttemptMs === 'number' && Number.isInteger(msg.zoteroAttemptMs) && msg.zoteroAttemptMs >= 50 && msg.zoteroAttemptMs <= 15_000 ? msg.zoteroAttemptMs : undefined, updateOf(msg)).catch((err) => {
       log(err);
       parent.postMessage({ type: 'fatal', ...explain(err) });
     });
@@ -145,4 +136,14 @@ function zoteroInstalled(): boolean | null {
   const places = [process.env.ProgramFiles, process.env['ProgramFiles(x86)'], process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Programs')]
     .filter((p): p is string => typeof p === 'string' && p.length > 0).map((p) => path.join(p, 'Zotero', 'zotero.exe'));
   try { return places.some((p) => fs.existsSync(p)); } catch { return null; }
+}
+
+/** What main says of updates in its first message, taken only as one of the known values. */
+function updateOf(msg: { updateTarget?: unknown; updatePrevious?: { kind?: unknown; text?: unknown }; updateTestKey?: unknown }): { target: UpdateTarget | null; previous?: UpdateView['said']; testKey?: string } {
+  const target = typeof msg.updateTarget === 'string' && msg.updateTarget in TARGET_SUFFIX ? (msg.updateTarget as UpdateTarget) : null;
+  const p = msg.updatePrevious;
+  const previous = p && (p.kind === 'current' || p.kind === 'failed') && typeof p.text === 'string' ? { kind: p.kind as 'current' | 'failed', text: p.text.slice(0, 500) } : undefined;
+  // Main gives a test key to an unpacked build only.
+  const testKey = typeof msg.updateTestKey === 'string' && /^[A-Za-z0-9+/]{43}=$/.test(msg.updateTestKey) ? msg.updateTestKey : undefined;
+  return { target, ...(previous ? { previous } : {}), ...(testKey ? { testKey } : {}) };
 }

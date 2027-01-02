@@ -18,7 +18,7 @@ With a sign-in provider, for several computers, you need the steps below, an add
 
 ## Set it up
 
-1. Take `server.mjs` from `resources\server` in ResearchBase's folder, or build it on any computer with this repository (`packages/server/dist/server.mjs`), and copy it to the one that is to run it:
+1. Take `server.mjs` from `resources\server` in ResearchBase's folder, or the same file from the release's page, or build it on any computer with this repository (`packages/server/dist/server.mjs`), and copy it to the one that is to run it. One taken from the release's page is checked by its line in the release's `SHA256SUMS.txt` (`sha256sum server.mjs`, or `Get-FileHash server.mjs` in PowerShell); from 1.0.0-rc.7 on, the signed list of the updater covers the application's packages only, not this file (D-240). The copy in ResearchBase's folder came with the package that the updater or your system checked:
 
    ```powershell
    npm install

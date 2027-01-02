@@ -88,7 +88,8 @@ export const ACTIONS: readonly Action[] = [
   { label: 'Export everything', kind: 'Setting', words: 'portable all data leave move readable formats markdown', to: settings('backup') },
   { label: 'Devices', kind: 'Setting', words: 'computers sign out laptop lost', to: settings('devices') },
   { label: 'Members and permissions', kind: 'Setting', words: 'roles access rights group people', to: settings('members') },
-  { label: 'Version and licences', kind: 'Setting', words: 'about licenses open source update release example', to: settings('about') },
+  { label: 'Check for updates', kind: 'Setting', words: 'update upgrade new version release download install channel prerelease stable automatic', to: settings('updates') },
+  { label: 'Version and licences', kind: 'Setting', words: 'about licenses open source release example', to: settings('about') },
 
   { label: 'Take a tour…', kind: 'How to', words: 'tour walkthrough tutorial guided show me how learn introduction', to: { area: 'help', params: { tours: '1' } } },
   { label: 'The first ten minutes', kind: 'How to', words: 'help start begin tutorial guide introduction getting started example', to: { help: 'begin' } },

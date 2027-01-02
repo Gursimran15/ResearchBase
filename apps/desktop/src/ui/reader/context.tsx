@@ -72,7 +72,7 @@ export interface ReaderCtxValue {
   hidePaper: boolean;
   setHidePaper: (v: boolean) => void;
   /** The PDF shown, in the application; null in the demonstration and while it opens. */
-  pdf?: { proxy: import('pdfjs-dist').PDFDocumentProxy; map: import('@researchbase/domain/pdftext').PageTextMap } | null;
+  pdf?: { proxy: import('pdfjs-dist').PDFDocumentProxy; map: import('@researchbase/domain/pdftext').PageTextMap; internalOnly: boolean } | null;
   /**
    * On a PDF: where each text note of this paper is in the open version, by the text map's rule (P1-6). Computed once
    * per change of the notes, the map or the version, not on every render (review M8-02). Empty elsewhere.

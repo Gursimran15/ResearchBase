@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { WhyNot } from '../components/WhyNot';
-import type { GroupFilesView, GroupFileVersion, GroupShareResult, ShareFileInput } from '@researchbase/domain/groupFiles';
+import { internalOnly, type GroupFilesView, type GroupFileVersion, type GroupShareResult, type ShareFileInput } from '@researchbase/domain/groupFiles';
 import { mayShareFiles, paperMarks, type GroupLibraryView, type GroupPaper, type GroupProject } from '@researchbase/domain/groupLibrary';
 import type { GroupView } from '@researchbase/domain/groups';
-import { decideFileSharing } from '@researchbase/domain/sharing/rights';
+import { INTERNAL_READING_CONFIRMATION, outcomeFor } from './SharePdfsDialog';
 import type { Id, RightsBasis } from '@researchbase/domain/types';
 import type { RemoteCore } from '../../remote/remoteCore';
 import { useSnap } from '../core';
@@ -14,7 +14,7 @@ import { saveBytes } from '../dialogs/common';
 import { Confirm } from './GroupLibraryDialogs';
 import { keepText } from './GroupKeepDialog';
 
-export type GroupFilesCore = Pick<RemoteCore, 'groupVersions' | 'groupShareVersion' | 'groupOpenVersion' | 'groupRead' | 'groupWithdrawGrant' | 'groupCancelTransfer'>;
+export type GroupFilesCore = Pick<RemoteCore, 'groupVersions' | 'groupShareVersion' | 'groupSaveVersion' | 'groupRead' | 'groupWithdrawGrant' | 'groupCancelTransfer'>;
 
 const BASES: { value: RightsBasis; label: string }[] = [
   { value: 'unknown', label: 'I don’t know' },
@@ -66,7 +66,7 @@ export function GroupFilesDialog({ core, group, view, paper, onClose }: { core: 
   };
   const save = (v: GroupFileVersion) =>
     void run(async () => {
-      const f = await core.groupOpenVersion(ws, paper.id, v.id);
+      const f = await core.groupSaveVersion(ws, paper.id, v.id);
       saveBytes(f.fileName, [f.bytes], v.kind === 'pdf' ? 'application/pdf' : 'application/octet-stream');
       return '';
     }, true);
@@ -113,11 +113,13 @@ export function GroupFilesDialog({ core, group, view, paper, onClose }: { core: 
                     <span className="small muted">{[v.label, v.kind === 'supplement' ? 'supplement' : '', size(v.size)].filter(Boolean).join(' · ')}</span>
                     {v.here && <Pill tone="ok">Kept on this computer</Pill>}
                     {v.kind === 'pdf' && <button type="button" className="btn btn-sm btn-primary" aria-label={`${asks && !v.here ? 'Download and read' : 'Read'} ${v.fileName}`} title={!busy && !files.asked && !v.here ? (inFolder ? 'The group folder cannot be read now, and this file is not on this computer.' : 'The group server cannot be reached now, and this file is not on this computer.') : undefined} disabled={busy || (!files.asked && !v.here)} onClick={() => read(v)}>{asks && !v.here ? 'Download and read' : 'Read'}</button>}
-                    <button type="button" className="btn btn-sm" disabled={busy || (!files.asked && !v.here)} onClick={() => save(v)}>Save a copy…</button>
+                    {internalOnly(v)
+                      ? <span className="small muted">For internal reading in the project only: it is read in ResearchBase, not saved or printed outside it.</span>
+                      : <button type="button" className="btn btn-sm" disabled={busy || (!files.asked && !v.here)} onClick={() => save(v)}>Save a copy…</button>}
                   </div>
                   {v.grants.map((g) => (
                     <div key={g.id} className="row-wrap small">
-                      <span>In {named(g.projectId)}, shared by {people.get(g.approvedBy) ?? 'someone who left the group'}</span>
+                      <span>In {named(g.projectId)}, shared by {people.get(g.approvedBy) ?? 'someone who left the group'}{g.reading === 'internal' ? ', for internal reading' : ''}</span>
                       {g.canWithdraw && files.asked && <button type="button" className="btn btn-sm btn-ghost" disabled={busy} onClick={() => setSure({ grantId: g.id, project: named(g.projectId), fileName: v.fileName })}>Withdraw from {named(g.projectId)}…</button>}
                     </div>
                   ))}
@@ -176,14 +178,20 @@ function ShareForm({ paper, projects, busy, onShare, inFolder = false }: { paper
   const [licence, setLicence] = useState('');
   const [approved, setApproved] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
+  const [internal, setInternal] = useState(false);
+  const [publicChecked, setPublicChecked] = useState(false);
   const project = projects.find((p) => p.id === projectId) ?? projects[0]!;
   const file = own.find((x) => x.v.id === chosen);
   const unpublished = paper.status === 'unpublished';
-  const rights = { basis, licence: licence.trim(), unpublished, institutionApproved: unpublished && approved };
-  const decision = decideFileSharing({
-    basis, licence: rights.licence, audience: project.visibility === 'group' ? 'group' : 'selected', unpublished, institutionApprovedExternalStore: rights.institutionApproved,
-    projectPolicy: project.filePolicy, uploaderConfirmed: confirmed,
-  });
+  const o = { basis, licence };
+  const decision = outcomeFor(project, paper, { ...o, approved, confirmed, internal, publicChecked });
+  // Would the file go for internal reading (D-235)? Then its own confirmation is asked for too, and, where nobody
+  // confirmed the paper's status, that it is public; work under review needs the institution's approval (R7-1-05).
+  const wouldInternal = outcomeFor(project, paper, { ...o, approved: true, confirmed: true, internal: true, publicChecked: true });
+  const needsInternal = wouldInternal.share === 'file' && wouldInternal.reading === 'internal';
+  const asksPublic = needsInternal && outcomeFor(project, paper, { ...o, approved, confirmed: true, internal: true, publicChecked: false }).share === 'needs-confirmation';
+  const approvalAsked = unpublished || (paper.status === 'under-review' && needsInternal);
+  const rights = { basis, licence: licence.trim(), unpublished, institutionApproved: approvalAsked && approved };
   const asks = decision.share === 'needs-confirmation' || (decision.share === 'file' && confirmed);
   const search = words.toLowerCase().split(/\s+/).filter(Boolean);
   const shown = own.filter((x) => x.v.id === chosen || search.every((w) => `${x.title} ${x.v.fileName}`.toLowerCase().includes(w))).slice(0, 200);
@@ -201,13 +209,13 @@ function ShareForm({ paper, projects, busy, onShare, inFolder = false }: { paper
           </label>
           {file && !file.same && <div className="callout callout-warn small">This file belongs to another paper in your library. Check that it is the right one.</div>}
           <label className="field">Project
-            <select className="select" value={project.id} onChange={(e) => { setProject(e.target.value); setConfirmed(false); }}>
+            <select className="select" value={project.id} onChange={(e) => { setProject(e.target.value); setConfirmed(false); setInternal(false); }}>
               {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
           </label>
           <label className="field">Version, if it helps (for example “Preprint”)<input className="input" maxLength={200} value={label} onChange={(e) => setLabel(e.target.value)} /></label>
           <label className="field">Why may it be passed on?
-            <select className="select" value={basis} onChange={(e) => { setBasis(e.target.value as RightsBasis); setConfirmed(false); }}>
+            <select className="select" value={basis} onChange={(e) => { setBasis(e.target.value as RightsBasis); setConfirmed(false); setInternal(false); }}>
               {BASES.map((b) => <option key={b.value} value={b.value}>{b.label}</option>)}
             </select>
           </label>
@@ -216,12 +224,14 @@ function ShareForm({ paper, projects, busy, onShare, inFolder = false }: { paper
               <input className="input" maxLength={200} value={licence} onChange={(e) => { setLicence(e.target.value); setConfirmed(false); }} />
             </label>
           )}
-          {unpublished && <label className="check"><input type="checkbox" checked={approved} onChange={(e) => { setApproved(e.target.checked); setConfirmed(false); }} /> <span>This work is unpublished. My institution approved storing it {inFolder ? 'in the group’s shared folder at our storage provider' : 'on the group’s server'}.</span></label>}
+          {approvalAsked && <label className="check"><input type="checkbox" checked={approved} onChange={(e) => { setApproved(e.target.checked); setConfirmed(false); }} /> <span>This work is {unpublished ? 'unpublished' : 'under review'}. My institution approved storing it {inFolder ? 'in the group’s shared folder at our storage provider' : 'on the group’s server'}.</span></label>}
           <div className={`callout small ${decision.share === 'file' ? 'callout-ok' : 'callout-info'}`} role="status">{decision.explanation}</div>
           {asks && <label className="check"><input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} /> <span>I confirm that passing this file on to the members of {project.name} is permitted.</span></label>}
+          {asks && needsInternal && <label className="check"><input type="checkbox" checked={internal} onChange={(e) => setInternal(e.target.checked)} /> <span>{INTERNAL_READING_CONFIRMATION}</span></label>}
+          {asks && asksPublic && <label className="check"><input type="checkbox" checked={publicChecked} onChange={(e) => setPublicChecked(e.target.checked)} /> <span>I checked that this paper is published, accepted or a preprint: nobody has confirmed its status in the group yet.</span></label>}
           <div className="row-wrap">
             <WhyNot when={!busy && (!file || decision.share !== 'file')} id="why-groupfilesdialog-218">{!file ? 'Choose a file to share first.' : 'This file may not be shared as it is: see why above.'}</WhyNot>
-            <button type="button" className="btn btn-primary" aria-describedby={(!busy && (!file || decision.share !== 'file')) ? 'why-groupfilesdialog-218' : undefined} disabled={busy || !file || decision.share !== 'file'} onClick={() => onShare(chosen, { workId: paper.id, projectId: project.id, kind: file!.v.kind, label: label.trim(), rights, confirmed })}>Share the file</button>
+            <button type="button" className="btn btn-primary" aria-describedby={(!busy && (!file || decision.share !== 'file')) ? 'why-groupfilesdialog-218' : undefined} disabled={busy || !file || decision.share !== 'file'} onClick={() => onShare(chosen, { workId: paper.id, projectId: project.id, kind: file!.v.kind, label: label.trim(), rights, confirmed, ...(needsInternal && internal ? { internalReading: true, ...(asksPublic && publicChecked ? { publicChecked: true } : {}) } : {}) })}>Share the file</button>
             <span className="small muted">Your notes and highlights are never sent with it.</span>
           </div>
         </div>

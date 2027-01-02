@@ -369,7 +369,7 @@ describe('what a computer keeps of a group', () => {
     await l.ben.core.groupExchange();
     await until(() => pdfs(l.ben.home) === 1);
     // Asked for all papers together, and nothing fetched again.
-    expect(asked.filter((a) => /version/.test(a))).toEqual(['POST versions']);
+    expect(asked.filter((a) => /version/.test(a))).toEqual(['POST versions?reading=internal']);
     // Copies that should always be here are not removed with those opened on demand.
     await l.ben.core.groupDropCopies(l.ws);
     expect(pdfs(l.ben.home)).toBe(1);

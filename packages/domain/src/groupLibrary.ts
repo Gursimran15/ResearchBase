@@ -24,6 +24,10 @@ export interface GroupProject {
   onlineOnly?: true;
   /** Where a model may read its papers (ADR 0026); absent when the server did not say, and then none may. */
   aiRule?: AiPrivacyMode;
+  /** Internal Research Group Reading is on (D-235, ADR 0063); absent when off or not said. */
+  internalReading?: true;
+  /** The group's server did not say whether it is on: it is older and does not offer it (R7-1-01). */
+  readingNotOffered?: true;
 }
 
 export interface GroupPerson {
@@ -146,7 +150,7 @@ export function readDirectory(projects: unknown, members: unknown): GroupDirecto
     if (!isObject(p) || !isId(p.id) || typeof p.name !== 'string' || typeof p.canRead !== 'boolean') return null;
     if (!p.canRead) continue;
     if (!isId(p.ownerId) || !VISIBILITIES.includes(String(p.visibility)) || !ROLES.includes(String(p.role))) return null;
-    out.projects.push({ id: p.id, name: p.name.slice(0, 300), visibility: p.visibility as Visibility, ownerId: p.ownerId, role: p.role as Role, ...(isFilePolicy(p.filePolicy) ? { filePolicy: p.filePolicy } : {}), ...(p.onlineOnly === true ? { onlineOnly: true as const } : {}), ...(isAiMode(p.aiRule) ? { aiRule: p.aiRule } : {}) });
+    out.projects.push({ id: p.id, name: p.name.slice(0, 300), visibility: p.visibility as Visibility, ownerId: p.ownerId, role: p.role as Role, ...(isFilePolicy(p.filePolicy) ? { filePolicy: p.filePolicy } : {}), ...(p.onlineOnly === true ? { onlineOnly: true as const } : {}), ...(isAiMode(p.aiRule) ? { aiRule: p.aiRule } : {}), ...(p.internalReading === true ? { internalReading: true as const } : typeof p.internalReading !== 'boolean' ? { readingNotOffered: true as const } : {}) });
   }
   for (const m of members.members as unknown[]) {
     if (!isObject(m) || !isId(m.id) || !(m.name === null || typeof m.name === 'string') || !ROLES.includes(String(m.role))) return null;

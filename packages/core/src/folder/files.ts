@@ -9,7 +9,8 @@ import { FOLDER_FILE_MAX, pathOf } from './layout';
 
 export { FOLDER_FILE_MAX };
 import { FOLDER_FILE_POLICY, memberIdOf } from './link';
-import { decideFileSharing } from '@researchbase/domain/sharing/rights';
+import { decideFileSharing, recordedStatus, type RightsOutcome } from '@researchbase/domain/sharing/rights';
+import { internalReadingProjects, READING_GRANT, readingGrants, type ReadingGrant } from './projectRules';
 import type { RightsBasis } from '@researchbase/domain/types';
 import type { HeldKeys, ReplicaView } from './replica';
 import { deriveKeys, headerOf, nameOf, open, seal } from './seal';
@@ -58,11 +59,26 @@ export interface FilesPorts {
   now?: () => string;
 }
 
+/** An ordinary grant, in the version's record, as ResearchBase 1.0.0-rc.6 writes it. */
 interface Grant { id: string; projectId: string; by: string; at: string }
+/**
+ * A grant that holds now: an ordinary one, or one for internal reading (its own record, `projectRules.ts`) while its
+ * project's option is on (D-235, ADR 0063 §3).
+ */
+type LiveGrant = Grant & { reading?: 'internal' };
 interface VersionBody {
   workId: string; versionId: string; sha256: string; size: number; kind: 'pdf' | 'supplement'; label: string; fileName: string; blob: string; grants: Grant[];
 }
-interface Upload { workId: string; versionId: string; projectId: string; sha256: string; size: number; kind: 'pdf' | 'supplement'; label: string; fileName: string; parts: number }
+interface Upload {
+  workId: string; versionId: string; projectId: string; sha256: string; size: number; kind: 'pdf' | 'supplement'; label: string; fileName: string; parts: number;
+  /** What the grant records (D-235); absent in an upload begun by an earlier version. */
+  basis?: RightsBasis; licence?: string; reading?: 'internal';
+  /** What was asked, decided again at the last part as a server does (R7-2-09); absent in an upload begun before it. */
+  ask?: ShareAsk;
+}
+
+/** The sharer's part of a request to share: why it may be passed on, and their confirmations. */
+interface ShareAsk { rights: { basis: RightsBasis; licence: string; unpublished: boolean; institutionApproved: boolean }; confirmed: boolean; internalReading: boolean; publicChecked: boolean }
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const text = (v: unknown, max: number): string => (typeof v === 'string' ? v.slice(0, max) : '');
@@ -85,8 +101,13 @@ function readBody(v: unknown): VersionBody | null {
 
 /** A version's record in one scope: the group's, or a restricted project's, whose files are sealed under its own key (§6.2). */
 interface Held { id: string; scope: string; body: VersionBody; heads: string[] }
-/** A version as this computer sees it: its record in each scope it reads, the grants of all of them together. */
-interface Version { body: VersionBody; held: Held[] }
+/**
+ * A version as this computer sees it: its record in each scope it reads, the ordinary grants of all of them together,
+ * and its grants for internal reading, each in the scope of one of those records, whether they hold now or not.
+ */
+interface Version { body: VersionBody; held: Held[]; internal: ReadingGrant[] }
+
+const readingOf = (u: { reading?: 'internal' }): 'normal' | 'internal' => (u.reading === 'internal' ? 'internal' : 'normal');
 
 export class FolderFiles implements FileTransport {
   /** The last file opened, whole: a fetch asks for its parts one after another. */
@@ -99,7 +120,8 @@ export class FolderFiles implements FileTransport {
   async send(method: 'GET' | 'POST' | 'PUT' | 'DELETE', at: string, body?: { json: unknown } | { bytes: Uint8Array }): Promise<FileAnswer> {
     const base = `/v1/workspaces/${encodeURIComponent(this.p.workspaceId)}`;
     if (!at.startsWith(`${base}/`)) return refused(404, 'This is not this group. Open the group again from Groups.', 'not-found');
-    const rest = at.slice(base.length);
+    // What a server is told of the client (`?reading=internal`): this folder's own rules decide instead.
+    const rest = at.slice(base.length).replace(/\?reading=internal$/, '');
     const v = await this.p.view();
     if (v.standing.kind !== 'ready' || !v.state) return refused(503, 'The group folder is not readable yet. Wait until its files have arrived on this computer, then try again.');
     const me = v.state.charter.devices.get(this.p.device);
@@ -118,14 +140,34 @@ export class FolderFiles implements FileTransport {
 
   // ------------------------------------------------------------------ reading the records
 
+  /**
+   * What is read of one view, once (R7-2-05): a listing asked the projects with internal reading, and the map of every
+   * operation, for each version again. A view is built anew for each request and after each write, so nothing here
+   * outlives what it was read from.
+   */
+  private readonly perView = new WeakMap<ReplicaView, { ops?: Map<string, { op: Op; pack: Pack }>; readingOn?: Set<string>; versions?: Map<string, Version> }>();
+  private once(v: ReplicaView) {
+    let m = this.perView.get(v);
+    if (!m) this.perView.set(v, m = {});
+    return m;
+  }
+
   private ops(v: ReplicaView): Map<string, { op: Op; pack: Pack }> {
+    const m = this.once(v);
+    if (m.ops) return m.ops;
     const valid = v.state!.validPacks;
     const out = new Map<string, { op: Op; pack: Pack }>();
     for (const raw of v.packs) {
       if (!isPack(raw) || !valid.has(raw.id)) continue;
       raw.ops.forEach((op, i) => out.set(`${raw.id}:${i}`, { op, pack: raw }));
     }
-    return out;
+    return (m.ops = out);
+  }
+
+  /** The projects whose Internal Research Group Reading is on, as this view shows them. */
+  private readingOn(v: ReplicaView): Set<string> {
+    const m = this.once(v);
+    return (m.readingOn ??= internalReadingProjects(v, this.ops(v)));
   }
 
   /** The scopes this computer reads now: the group's, and each restricted project it is in. */
@@ -143,6 +185,10 @@ export class FolderFiles implements FileTransport {
 
   /** Every version of a file the records of the scopes this computer reads hold, by version id; what is malformed or deleted is not one. */
   private versions(v: ReplicaView): Map<string, Version> {
+    const m = this.once(v);
+    return (m.versions ??= this.readVersions(v));
+  }
+  private readVersions(v: ReplicaView): Map<string, Version> {
     const ops = this.ops(v);
     const reads = this.readable(v);
     const found = new Map<string, Held[]>();
@@ -178,7 +224,12 @@ export class FolderFiles implements FileTransport {
       const projects = all.filter((h) => h.scope !== GROUP_SCOPE);
       if (projects.some((h) => !same(h, projects[0]!))) continue;
       const kept = projects.length ? all.filter((h) => same(h, projects[0]!)) : all;
-      out.set(versionId, { body: { ...kept[0]!.body, grants: kept.flatMap((h) => h.body.grants) }, held: kept });
+      out.set(versionId, { body: { ...kept[0]!.body, grants: kept.flatMap((h) => h.body.grants) }, held: kept, internal: [] });
+    }
+    // A grant for internal reading counts where the version's record is, in the same scope, for the same paper.
+    for (const g of readingGrants(v, ops, reads)) {
+      const x = out.get(g.versionId);
+      if (x && x.body.workId === g.workId && x.held.some((h) => h.scope === g.scope)) x.internal.push(g);
     }
     return out;
   }
@@ -196,6 +247,30 @@ export class FolderFiles implements FileTransport {
     return out;
   }
 
+  /**
+   * The grants of a version that hold now: the ordinary ones, and those for internal reading whose project's option is on
+   * (D-235, ADR 0063 §3). Those are suspended, not removed, while it is off: their records stay, and they hold again
+   * when it is on.
+   */
+  private live(v: ReplicaView, h: Version, scope?: string): LiveGrant[] {
+    const ordinary = scope === undefined ? h.body.grants : h.held.filter((x) => x.scope === scope).flatMap((x) => x.body.grants);
+    const internal = h.internal.filter((g) => scope === undefined || g.scope === scope);
+    if (!internal.length) return ordinary;
+    const on = this.readingOn(v);
+    return [...ordinary, ...internal.filter((g) => on.has(g.projectId)).map((g): LiveGrant => ({ id: g.id, projectId: g.projectId, by: g.by, at: g.at, reading: 'internal' }))];
+  }
+
+  /** A paper's details as the group's record of it shows them in a scope this computer reads; undefined when none does. */
+  private work(v: ReplicaView, workId: string): unknown {
+    const ops = this.ops(v);
+    for (const scope of this.readable(v)) {
+      const r = v.state!.records.get(`${scope}/${workId}`);
+      const b = r && !r.shown.deleted ? ops.get(r.shown.op)?.op.body : undefined;
+      if (isObject(b) && b.kind === 'work') return b.body;
+    }
+    return undefined;
+  }
+
   private mine(v: ReplicaView): { person: string; manages: boolean } {
     const device = v.state!.charter.devices.get(this.p.device)!;
     const person = device.personKey;
@@ -209,18 +284,18 @@ export class FolderFiles implements FileTransport {
     return {
       id: h.body.versionId, workId: h.body.workId, sha256: h.body.sha256, size: h.body.size, partSize: PART, parts: Math.ceil(h.body.size / PART),
       kind: h.body.kind, label: h.body.label, fileName: h.body.fileName,
-      grants: h.body.grants.map((g) => ({ id: g.id, projectId: g.projectId, approvedBy: memberIdOf(g.by), approvedAt: g.at, canWithdraw: me.manages || g.by === me.person })),
+      grants: this.live(v, h).map((g) => ({ id: g.id, projectId: g.projectId, approvedBy: memberIdOf(g.by), approvedAt: g.at, canWithdraw: me.manages || g.by === me.person, ...(g.reading ? { reading: g.reading } : {}) })),
     };
   }
 
   private paper(v: ReplicaView, workId: string): Record<string, unknown> {
-    const listed = [...this.versions(v).values()].filter((h) => h.body.workId === workId && h.body.grants.length > 0);
+    const listed = [...this.versions(v).values()].filter((h) => h.body.workId === workId && this.live(v, h).length > 0);
     // No project rule travels through a folder yet: files may be kept offline, and AI is not used on them (§8.3).
     return { workId, versions: listed.map((h) => this.shown(v, h)), onlineOnly: false, aiRule: 'disabled' };
   }
 
   private usage(v: ReplicaView): Record<string, unknown> {
-    const listed = [...this.versions(v).values()].filter((h) => h.body.grants.length > 0);
+    const listed = [...this.versions(v).values()].filter((h) => this.live(v, h).length > 0);
     return { usedBytes: listed.reduce((n, h) => n + h.body.size, 0), reservedBytes: 0, quotaBytes: 0, warning: false };
   }
 
@@ -258,27 +333,30 @@ export class FolderFiles implements FileTransport {
     // The rights rule, as a server applies it: the person's basis, unpublished work's approval and their confirmation.
     const rights = isObject(j.rights) ? j.rights : null;
     if (!rights || !BASES.includes(rights.basis as RightsBasis)) return refused(400, 'Why the file may be passed on was not understood. Choose it again.', 'invalid');
-    const outcome = decideFileSharing({
-      basis: rights.basis as RightsBasis, licence: text(rights.licence, 200), audience: scope === GROUP_SCOPE ? 'group' : 'selected',
-      unpublished: rights.unpublished === true, institutionApprovedExternalStore: rights.institutionApproved === true,
-      projectPolicy: FOLDER_FILE_POLICY, uploaderConfirmed: j.confirmed === true, store: 'folder',
-    });
+    const ask: ShareAsk = {
+      rights: { basis: rights.basis as RightsBasis, licence: text(rights.licence, 200), unpublished: rights.unpublished === true, institutionApproved: rights.institutionApproved === true },
+      confirmed: j.confirmed === true, internalReading: j.internalReading === true, publicChecked: j.publicChecked === true,
+    };
+    const outcome = this.decide(v, u, scope, ask);
     if (outcome.share !== 'file') return json(200, { status: 'not-shared', outcome });
+    Object.assign(u, { basis: ask.rights.basis, licence: ask.rights.licence.trim(), ask }, outcome.reading === 'internal' ? { reading: 'internal' as const } : {});
     const known = this.versions(v).get(u.versionId);
     if (known) {
       if (known.body.sha256 !== u.sha256 || known.body.workId !== u.workId) return refused(409, 'Another file was shared under this version. Look at the paper\u2019s files again, then share it once more.');
-      if (known.body.grants.some((g) => g.projectId === u.projectId)) return json(200, { status: 'published' });
+      // A grant that holds is only answered, with its own reading, which may not be the one asked for (R7-2-02).
+      const holds = this.live(v, known).find((g) => g.projectId === u.projectId);
+      if (holds) return json(200, { status: 'published', reading: holds.reading === 'internal' ? 'internal' : 'normal' });
       const there = known.held.find((h) => h.scope === scope);
       if (there) {
-        await this.writeVersion(there, { ...there.body, grants: [...there.body.grants, this.grant(v, u.projectId)] });
-        return json(200, { status: 'published' });
+        await this.grantIn(v, known, there, u);
+        return json(200, { status: 'published', reading: readingOf(u) });
       }
       // Held in another scope: sealed again under this one's key, from the bytes this computer can open.
-      const plaintext = await this.anyPlaintext(known);
+      const plaintext = await this.anyPlaintext(v, known);
       if (typeof plaintext !== 'string') {
         const blob = await this.sealAndPublish(v, plaintext, scope);
-        await this.writeVersion(null, { ...known.held[0]!.body, blob, grants: [this.grant(v, u.projectId)] }, scope);
-        return json(200, { status: 'published' });
+        await this.newVersion(v, { ...known.held[0]!.body, blob }, scope, u);
+        return json(200, { status: 'published', reading: readingOf(u) });
       }
     }
     // One begun before, of the same version and file, goes on where it stopped.
@@ -287,6 +365,8 @@ export class FolderFiles implements FileTransport {
       if (!UPLOAD.test(id) || !n.endsWith('.json')) continue;
       const was = readUpload(this.uploadPaths(id).meta);
       if (was && was.versionId === u.versionId && was.sha256 === u.sha256 && was.size === u.size) {
+        // Its bytes are these; its project, basis and reading are this request's, not the first one's (R7-2-02).
+        fs.writeFileSync(this.uploadPaths(id).meta, JSON.stringify({ ...u, parts: was.parts }));
         const have = fs.existsSync(this.uploadPaths(id).data) ? fs.statSync(this.uploadPaths(id).data).size : 0;
         return json(200, { status: 'upload', uploadId: id, partSize: PART, parts: was.parts, received: Math.min(Math.floor(have / PART), was.parts) });
       }
@@ -298,11 +378,58 @@ export class FolderFiles implements FileTransport {
     return json(200, { status: 'upload', uploadId: id, partSize: PART, parts: u.parts, received: 0 });
   }
 
+  /** The rights rule for a request, as the view shows the project and the paper now. */
+  private decide(v: ReplicaView, u: Upload, scope: string, ask: ShareAsk): RightsOutcome {
+    return decideFileSharing({
+      basis: ask.rights.basis, licence: ask.rights.licence, audience: scope === GROUP_SCOPE ? 'group' : 'selected',
+      unpublished: ask.rights.unpublished, institutionApprovedExternalStore: ask.rights.institutionApproved,
+      projectPolicy: FOLDER_FILE_POLICY, uploaderConfirmed: ask.confirmed, store: 'folder',
+      internalReading: {
+        projectAllows: this.readingOn(v).has(u.projectId), confirmed: ask.internalReading, publicChecked: ask.publicChecked,
+        // The paper's status as the group's record of it says, not as the sharer does (R7-1-05).
+        status: recordedStatus(this.work(v, u.workId)),
+      },
+    });
+  }
+
   private grant(v: ReplicaView, projectId: string): Grant {
     return { id: `grant-${randomBytes(12).toString('hex')}`, projectId, by: this.mine(v).person, at: (this.p.now ?? (() => new Date().toISOString()))() };
   }
 
-  private async part(v: ReplicaView, id: string, n: number, body: unknown): Promise<FileAnswer> {
+  /**
+   * Shares a version held in this scope with the upload's project: an ordinary grant in the version's record, where a
+   * grant of that project is decided anew as a server does (M19-05); or a grant for internal reading, a record of its
+   * own, replacing this person's own suspended ones of that version and project (D-235).
+   */
+  private async grantIn(v: ReplicaView, known: Version, held: Held, u: Upload): Promise<void> {
+    if (u.reading !== 'internal') {
+      await this.writeVersion(held, { ...held.body, grants: [...held.body.grants.filter((g) => g.projectId !== u.projectId), this.grant(v, u.projectId)] });
+      return;
+    }
+    const me = this.mine(v).person;
+    const before = known.internal.filter((g) => g.scope === held.scope && g.projectId === u.projectId && g.by === me);
+    const at = (this.p.now ?? (() => new Date().toISOString()))();
+    const id = `grant-${randomBytes(12).toString('hex')}`;
+    const body = { workId: u.workId, versionId: u.versionId, projectId: u.projectId, basis: u.basis!, licence: u.licence ?? '', by: me, at };
+    await this.p.write([
+      ...before.map((g): Op => ({ record: g.id, deleted: true, replaces: g.heads })),
+      { record: id, body: { kind: READING_GRANT, project: held.scope === GROUP_SCOPE ? null : held.scope, body, at } },
+    ], held.scope);
+  }
+
+  /** A new record of a version in a scope, shared with the upload's project. */
+  private async newVersion(v: ReplicaView, body: Omit<VersionBody, 'grants'>, scope: string, u: Upload): Promise<void> {
+    const internal = u.reading === 'internal';
+    await this.writeVersion(null, { ...body, grants: internal ? [] : [this.grant(v, u.projectId)] }, scope);
+    if (!internal) return;
+    const after = await this.p.view();
+    const x = this.versions(after).get(body.versionId);
+    const held = x?.held.find((h) => h.scope === scope);
+    if (!x || !held) throw new Error('The file’s record did not arrive on this computer. Share it again.');
+    await this.grantIn(after, x, held, u);
+  }
+
+  private async part(_v: ReplicaView, id: string, n: number, body: unknown): Promise<FileAnswer> {
     const at = this.uploadPaths(id);
     const u = readUpload(at.meta);
     if (!u || !fs.existsSync(at.data)) return refused(404, 'This sending was given up. Share the file again.', 'not-found');
@@ -325,14 +452,32 @@ export class FolderFiles implements FileTransport {
       this.forget(id);
       return refused(403, 'You are not in this project (any more), so files cannot be shared in it from this computer.');
     }
+    // Decided again at the last part, as a server does (R7-2-09): the option, the paper's status or the project may
+    // have changed meanwhile. An upload begun before it carries no request: only the option is decided again.
+    if (u.ask) {
+      const now = this.decide(after, u, scope, u.ask);
+      if (now.share !== 'file') {
+        this.forget(id);
+        return refused(403, `It was not shared: ${now.explanation}`, 'not-shared');
+      }
+      if (now.reading === 'internal') u.reading = 'internal';
+      else delete u.reading;
+    } else if (u.reading === 'internal' && !this.readingOn(after).has(u.projectId)) {
+      this.forget(id);
+      return refused(403, 'The project’s administrator turned Internal Research Group Reading off while the file was being sent, so it was not shared.', 'not-shared');
+    }
     const blob = await this.sealAndPublish(after, plaintext, scope);
     // Another computer may have shared the same version meanwhile.
-    const held = this.versions(after).get(u.versionId)?.held.find((h) => h.scope === scope);
-    const g = this.grant(v, u.projectId);
-    if (held) await this.writeVersion(held, { ...held.body, grants: held.body.grants.some((x) => x.projectId === u.projectId) ? held.body.grants : [...held.body.grants, g] });
-    else await this.writeVersion(null, { workId: u.workId, versionId: u.versionId, sha256: u.sha256, size: u.size, kind: u.kind, label: u.label, fileName: u.fileName, blob, grants: [g] }, scope);
+    const known = this.versions(after).get(u.versionId);
+    const held = known?.held.find((h) => h.scope === scope);
+    let reading = readingOf(u);
+    if (known && held) {
+      const holds = this.live(after, known, scope).find((x) => x.projectId === u.projectId);
+      if (holds) reading = holds.reading === 'internal' ? 'internal' : 'normal';
+      else await this.grantIn(after, known, held, u);
+    } else await this.newVersion(after, { workId: u.workId, versionId: u.versionId, sha256: u.sha256, size: u.size, kind: u.kind, label: u.label, fileName: u.fileName, blob }, scope, u);
     this.forget(id);
-    return json(200, { status: 'published' });
+    return json(200, { status: 'published', reading });
   }
 
   /** Seals under a scope's current epoch, keeps in the cache and writes to the folder: the sealed file's name. */
@@ -355,12 +500,15 @@ export class FolderFiles implements FileTransport {
   }
 
   private async withdraw(v: ReplicaView, grantId: string): Promise<FileAnswer> {
-    const held = [...this.versions(v).values()].flatMap((x) => x.held).find((h) => h.body.grants.some((g) => g.id === grantId));
-    if (!held) return refused(404, 'This file is no longer shared there. Look at the paper\u2019s files again.', 'not-found');
-    const g = held.body.grants.find((x) => x.id === grantId)!;
+    const all = [...this.versions(v).values()];
+    const held = all.flatMap((x) => x.held).find((h) => h.body.grants.some((g) => g.id === grantId));
+    const internal = all.flatMap((x) => x.internal).find((g) => g.id === grantId);
+    if (!held && !internal) return refused(404, 'This file is no longer shared there. Look at the paper\u2019s files again.', 'not-found');
+    const by = held ? held.body.grants.find((x) => x.id === grantId)!.by : internal!.by;
     const me = this.mine(v);
-    if (!me.manages && g.by !== me.person) return refused(403, 'Only the person who shared this file, or an owner or administrator of the group, can withdraw it.');
-    await this.writeVersion(held, { ...held.body, grants: held.body.grants.filter((x) => x.id !== grantId) });
+    if (!me.manages && by !== me.person) return refused(403, 'Only the person who shared this file, or an owner or administrator of the group, can withdraw it.');
+    if (held) await this.writeVersion(held, { ...held.body, grants: held.body.grants.filter((x) => x.id !== grantId) });
+    else await this.p.write([{ record: internal!.id, deleted: true, replaces: internal!.heads }], internal!.scope);
     return json(204, null);
   }
 
@@ -368,10 +516,10 @@ export class FolderFiles implements FileTransport {
 
   private async fetchPart(v: ReplicaView, versionId: string, n: number): Promise<FileAnswer> {
     const held = this.versions(v).get(versionId);
-    if (!held || held.body.grants.length === 0) return refused(404, 'This file is no longer shared with the group. Look at the paper\u2019s files again.', 'not-found');
+    if (!held || this.live(v, held).length === 0) return refused(404, 'This file is no longer shared with the group. Look at the paper\u2019s files again.', 'not-found');
     const parts = Math.ceil(held.body.size / PART);
     if (!Number.isSafeInteger(n) || n < 0 || n >= parts) return refused(400, 'This part of the file does not exist. Open the file again.', 'invalid');
-    const plaintext = await this.anyPlaintext(held);
+    const plaintext = await this.anyPlaintext(v, held);
     if (plaintext === 'missing') return refused(404, 'The file has not arrived in the group folder on this computer yet. Wait until the folder is up to date, then open it again.', 'not-found');
     // Its key not held here yet (R6-4-18): it comes with the group's next keys, not from the person who shared it.
     if (plaintext === 'no-key') return refused(404, 'This computer does not hold the key of this file yet: it comes from another computer of the group at its next exchange. Wait, then open it again.', 'not-found');
@@ -380,11 +528,11 @@ export class FolderFiles implements FileTransport {
   }
 
   /** The whole file from the first of its records that gives it (each scope's is sealed under that scope's key). */
-  private async anyPlaintext(x: Version): Promise<Uint8Array | 'missing' | 'no-key' | 'damaged'> {
+  private async anyPlaintext(v: ReplicaView, x: Version): Promise<Uint8Array | 'missing' | 'no-key' | 'damaged'> {
     let worst: 'missing' | 'no-key' | 'damaged' = 'missing';
     const rank = { missing: 0, 'no-key': 1, damaged: 2 } as const;
     for (const h of x.held) {
-      if (!h.body.grants.length) continue;
+      if (!this.live(v, x, h.scope).length) continue;
       const got = await this.plaintext(h.body, h.scope);
       if (typeof got !== 'string') return got;
       if (rank[got] > rank[worst]) worst = got;
@@ -422,6 +570,8 @@ export class FolderFiles implements FileTransport {
 function readUpload(file: string): Upload | null {
   try {
     const u = JSON.parse(fs.readFileSync(file, 'utf8')) as Upload;
+    // A request that is not whole is not decided on: the sending is given up (R7-2-09).
+    if (u.ask !== undefined && !(isObject(u.ask) && isObject(u.ask.rights) && BASES.includes(u.ask.rights.basis) && typeof u.ask.rights.licence === 'string')) return null;
     return typeof u.versionId === 'string' && typeof u.sha256 === 'string' && Number.isSafeInteger(u.size) && Number.isSafeInteger(u.parts) ? u : null;
   } catch {
     return null;

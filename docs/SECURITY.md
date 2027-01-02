@@ -4,7 +4,7 @@
 
 Please do not describe a security problem in a public issue. Use **Security › Report a vulnerability** on the repository's GitHub page, which reaches the maintainers privately. Say what you saw, on which version and system, and how to see it again, with invented papers only. You will get an answer there.
 
-Only the latest release candidate is looked after. ResearchBase does not update itself: a correction comes as a new release.
+Only the latest release candidate is looked after. A correction comes as a new release. From 1.0.0-rc.7, ResearchBase can install one itself, when you ask, and only a release whose list of files is signed with one of the two keys the application carries (Ed25519). Each downloaded file's size and SHA-256 must be the ones that list gives. The signature says the files are the ones the project's owner signed; it is not a code signature, and Windows and macOS still warn at the first start.
 
 ## What ResearchBase protects, and how
 

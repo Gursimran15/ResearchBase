@@ -1,0 +1,55 @@
+#!/bin/bash
+# Installs an update of ResearchBase's .deb as root, for the application's updater (ADR 0064 §9.8, REQ-UPD-04). The
+# package installs this file as root's own; the application runs it only through pkexec, which asks for the
+# administrator's password:
+#
+#   pkexec /opt/ResearchBase/resources/update-helper <the downloaded .deb> <its SHA-256, as the signed manifest gives it>
+#
+# The file the person's account downloaded could be changed after the application checked it. So it is copied into a
+# folder only root can write, its digest is checked there, and only that copy is installed. Only a package named
+# researchbase of a higher version than the installed one is installed. pkexec clears the environment; nothing here reads
+# it. Exit codes: 0 installed; 64 wrong use; 65 not the signed file or not ResearchBase's package; 66 not newer;
+# 75 the package system is busy (try again); 70 apt-get failed.
+set -euo pipefail
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export LC_ALL=C
+
+fail() { echo "update-helper: $2" >&2; exit "$1"; }
+
+[ "$(id -u)" = 0 ] || fail 64 "run it through pkexec"
+[ "$#" = 2 ] || fail 64 "give the downloaded file and its SHA-256"
+file=$1
+want=$2
+[[ "$want" =~ ^[0-9a-f]{64}$ ]] || fail 64 "the SHA-256 is not 64 hexadecimal digits"
+[[ "$file" = /* ]] || fail 64 "the file is not named by an absolute path"
+[[ "$(basename -- "$file")" =~ ^ResearchBase-[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?-linux-amd64\.deb$ ]] || fail 64 "this is not the name of ResearchBase's .deb"
+[ -f "$file" ] && [ ! -L "$file" ] || fail 64 "the file is not a plain file"
+
+# A folder of root's own, emptied first: nothing another account put there is used.
+dir=/var/cache/researchbase-update
+rm -rf -- "$dir"
+install -d -m 0700 -o root -g root -- "$dir"
+copy="$dir/update.deb"
+trap 'rm -rf -- "$dir"' EXIT
+# The path is the person's account's: it could be swapped after the checks above, even for another file or a device. So at
+# most 1 GiB is copied, and a failure names no digest of what was read.
+umask 077
+head -c 1073741824 -- "$file" > "$copy" || fail 64 "the file could not be read"
+
+[ "$(sha256sum -- "$copy" | cut -d' ' -f1)" = "$want" ] || fail 65 "the file is not the one the application checked"
+[ "$(dpkg-deb --field "$copy" Package)" = researchbase ] || fail 65 "the file is not ResearchBase's package"
+new=$(dpkg-deb --field "$copy" Version)
+old=$(dpkg-query --showformat='${Version}' --show researchbase 2>/dev/null || true)
+if [ -n "$old" ] && ! dpkg --compare-versions "$new" gt "$old"; then fail 66 "$new is not newer than the installed $old"; fi
+
+# apt-get waits for no lock: a busy package system is said, and nothing changes.
+set +e
+out=$(DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends -o DPkg::Lock::Timeout=0 "$copy" 2>&1)
+code=$?
+set -e
+printf '%s\n' "$out" | tail -n 20
+if [ "$code" != 0 ]; then
+  if printf '%s' "$out" | grep -qiE 'could not get lock|unable to acquire|is another process using it'; then fail 75 "the package system is busy; try again when it is free"; fi
+  fail 70 "apt-get failed ($code)"
+fi
+echo "update-helper: installed ResearchBase $new"

@@ -1,10 +1,11 @@
 import { useState, type ReactNode } from 'react';
-import { mayEdit, type GroupLibraryView } from '@researchbase/domain/groupLibrary';
+import { mayEdit, mayShareFiles, type GroupLibraryView } from '@researchbase/domain/groupLibrary';
 import type { GroupView } from '@researchbase/domain/groups';
 import type { Id } from '@researchbase/domain/types';
 import { Dialog } from '../components/Dialog';
 import { plural } from '../format';
 import { folderRows, type GroupLibraries, type GroupLibraryCore } from './GroupLibrary';
+import { prefHolds, readPref, SharePdfsDialog } from './SharePdfsDialog';
 
 interface Asked {
   title: string;
@@ -118,7 +119,17 @@ export function ShareWithGroupDialog({ core, groups, libraries, workIds, onClose
   const group = open.find((g) => g.workspaceId === ws);
   const view = libraries.views.get(ws);
   const to = readPlace(at);
-  const seenBy = view?.directory?.projects.find((p) => p.id === to.projectId)?.visibility;
+  const project = view?.directory?.projects.find((p) => p.id === to.projectId);
+  const seenBy = project?.visibility;
+  // Their PDFs too (D-235, ADR 0063 §5): by default when a preference remembered for the project still holds, and then
+  // shared under it without asking again; otherwise the person chooses in the next dialog.
+  const pref = group && project ? readPref(group.workspaceId, project.id) : null;
+  const people = view?.directory?.people ?? [];
+  const remembered = !!(pref && project && prefHolds(project, pref, people));
+  const mayFiles = !!project && mayShareFiles(project.role);
+  const [pdfs, setPdfs] = useState<boolean | null>(null);
+  const withPdfs = mayFiles && (pdfs ?? remembered);
+  const [then, setThen] = useState<{ groupIds: Id[]; personal: Map<Id, Id>; auto: boolean } | null>(null);
   const share = async () => {
     setBusy(true);
     setProblem(null);
@@ -126,6 +137,11 @@ export function ShareWithGroupDialog({ core, groups, libraries, workIds, onClose
       const n = await core.groupAddPapers(ws, [...workIds], to.projectId, to.folderId);
       const parts = [n.added && `${plural(n.added, 'paper')} copied`, n.placed && `${plural(n.placed, 'paper')} the group had already, now also in this project`, n.already && `${plural(n.already, 'paper')} in this project already`];
       setDone(`${parts.filter(Boolean).join('; ')}.`);
+      if (withPdfs) {
+        // The papers must reach the group before their files can be shared there.
+        await core.groupExchange().catch(() => undefined);
+        setThen({ groupIds: n.pairs.map(([, theirs]) => theirs), personal: new Map(n.pairs.map(([mine, theirs]) => [theirs, mine])), auto: remembered });
+      }
       await libraries.reload();
     } catch (e) {
       setProblem(e instanceof Error && e.message ? e.message : 'That did not work.');
@@ -133,6 +149,10 @@ export function ShareWithGroupDialog({ core, groups, libraries, workIds, onClose
       setBusy(false);
     }
   };
+  if (done && then && group && project) {
+    const papers = (libraries.views.get(ws)?.papers ?? []).filter((p) => then.groupIds.includes(p.id));
+    return <SharePdfsDialog core={core} group={group} project={project} people={people} papers={papers} personal={then.personal} auto={then.auto} expected={then.groupIds.length} before={done} onClose={onClose} />;
+  }
   if (done) {
     return (
       <Dialog title="Shared with the group" size="sm" onClose={onClose} footer={<button type="button" className="btn btn-primary" onClick={onClose}>Close</button>}>
@@ -158,8 +178,14 @@ export function ShareWithGroupDialog({ core, groups, libraries, workIds, onClose
       )}
       <div className="callout callout-info small">
         The bibliographic details, with the abstract and citation key, are copied to {group?.folder !== undefined ? 'the group’s shared folder, encrypted,' : group ? new URL(group.origin).host : 'the group’s server'} and seen by{' '}
-        {seenBy === 'group' ? 'everyone in the group' : seenBy === 'selected' ? 'the members chosen for this project' : 'the project’s owner'}. Your files, notes, highlights, tags and reading progress stay on this computer.
+        {seenBy === 'group' ? 'everyone in the group' : seenBy === 'selected' ? 'the members chosen for this project' : 'the project’s owner'}. Your files, notes, highlights, tags and reading progress stay on this computer{withPdfs ? ', except the PDFs you share next' : ''}.
       </div>
+      {mayFiles && project && (
+        <label className="check">
+          <input type="checkbox" checked={withPdfs} onChange={(e) => setPdfs(e.target.checked)} />
+          <span>{remembered ? `Share their PDFs too, as you chose for ${project.name} (your remembered preference)` : 'Then share their PDFs…'}</span>
+        </label>
+      )}
     </Frame>
   );
 }
