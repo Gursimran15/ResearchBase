@@ -1348,7 +1348,7 @@ test('Internal Research Group Reading through the windows: turned on by the owne
   await expect(again.getByRole('checkbox', { name: /Share their PDFs too, as you chose for Shared/ })).toBeChecked();
   await again.getByRole('button', { name: 'Copy to the group' }).click();
   const skipped = ada.page.getByRole('dialog', { name: 'PDFs shared with Shared' });
-  await expect(skipped.getByRole('region', { name: 'Skipped' })).toContainText(/Licensed three: .*nobody has confirmed its status/, { timeout: 60_000 });
+  await expect(skipped.getByRole('region', { name: 'Skipped' })).toContainText(/Licensed three: .*nobody has confirmed its status/, { timeout: 150_000 });
   await closed(skipped);
   await to(ada, 'Sync and storage');
   await ada.exchange();

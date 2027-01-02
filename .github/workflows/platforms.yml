@@ -1,6 +1,6 @@
 # Builds the Linux and macOS installers and checks them (ADR 0056), with tools/platforms/verify-package.sh.
 # Runs only when started by hand (Actions › Platforms › Run workflow): nothing here runs on a push. Each action is
-# pinned to the commit of a release at least seven days old (ADR 0008). Nothing is signed or published: the
+# pinned to the commit of a release at least seven days old (ADR 0008). Nothing is code-signed or published: the
 # installers are kept as the run's artifacts for 7 days.
 name: Platforms
 on:

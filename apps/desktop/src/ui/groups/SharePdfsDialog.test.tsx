@@ -225,6 +225,31 @@ describe('papers just copied reach the group’s view after the dialog opened (T
   });
 });
 
+describe('papers just copied are shared under the preference once they reached the group (found on GitHub’s Macs, run 53256465328)', () => {
+  it('waits while a paper is not sent yet, shares when it is, and after the wait goes on and says which had not arrived', async () => {
+    writePref('ws_1', 'p1', { basis: 'unknown', licence: '', internalReading: true, words: INTERNAL_READING_CONFIRMATION, audience: audienceOf(project(), people), at: '2027-01-01T00:00:00.000Z' });
+    const own = library(['Alpha']);
+    const core = fake();
+    const ui = (unsent: boolean, wait = 60_000) => <CoreProvider core={own} demo><NavProvider persist={false}><SharePdfsDialog core={core} group={group} project={project()} people={people} papers={[paper('g1', 'Alpha', { unsent })]} auto expected={1} sendWaitMs={wait} onClose={() => undefined} /></NavProvider></CoreProvider>;
+    const r = render(ui(true));
+    const dialog = await screen.findByRole('dialog', { name: 'Share PDFs with Reading' });
+    expect(dialog).toHaveTextContent('Waiting for the papers to reach the group');
+    await new Promise((f) => setTimeout(f, 50));
+    expect(core.groupShareVersion).not.toHaveBeenCalled();
+    r.rerender(ui(false));
+    expect(await screen.findByRole('dialog', { name: 'PDFs shared with Reading' })).toHaveTextContent('1 PDF shared, 0 skipped, 0 failed.');
+    expect(core.groupShareVersion).toHaveBeenCalledTimes(1);
+    r.unmount();
+    // Never sent (an offline group): after the wait the report says so, and nothing is sent.
+    const offline = fake();
+    render(<CoreProvider core={own} demo><NavProvider persist={false}><SharePdfsDialog core={offline} group={group} project={project()} people={people} papers={[paper('g1', 'Alpha', { unsent: true })]} auto expected={1} sendWaitMs={30} onClose={() => undefined} /></NavProvider></CoreProvider>);
+    const report = await screen.findByRole('dialog', { name: 'PDFs shared with Reading' });
+    expect(report).toHaveTextContent('0 PDFs shared, 1 skipped, 0 failed.');
+    expect(report).toHaveTextContent(/Alpha: It has not reached the group yet/);
+    expect(offline.groupShareVersion).not.toHaveBeenCalled();
+  });
+});
+
 describe('a project’s PDF sharing (ADR 0063 §2 and §5)', () => {
   const sharing = (over: Partial<Record<keyof PdfSharingCore, unknown>> = {}) => ({ groupAdminChange: vi.fn(async () => undefined), folderGroupSetInternalReading: vi.fn(async () => undefined), ...over }) as unknown as PdfSharingCore & Record<keyof PdfSharingCore, ReturnType<typeof vi.fn>>;
 

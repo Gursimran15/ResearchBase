@@ -133,7 +133,7 @@ export function useOwnPdfs(papers: readonly GroupPaper[], personal?: ReadonlyMap
 
 type Result = { workId: Id; title: string; kind: 'shared' | 'shared-internal' | 'skipped' | 'failed'; why: string };
 
-export function SharePdfsDialog({ core, group, project, people, papers, personal, auto = false, expected = 0, before, onClose }: {
+export function SharePdfsDialog({ core, group, project, people, papers, personal, auto = false, expected = 0, sendWaitMs = 60_000, before, onClose }: {
   core: SharePdfsCore; group: GroupView; project: GroupProject; papers: readonly GroupPaper[];
   /** The group's people as this member sees them, for the preference's audience. */
   people: readonly Pick<GroupPerson, 'id'>[];
@@ -143,6 +143,8 @@ export function SharePdfsDialog({ core, group, project, people, papers, personal
   auto?: boolean;
   /** How many papers are on their way (just copied): the automatic share waits until all of them are in `papers`. */
   expected?: number;
+  /** How long the automatic share waits for papers just copied to reach the group, before it goes on without them. */
+  sendWaitMs?: number;
   /** What happened just before, told above (the papers copied). */
   before?: string;
   onClose: () => void;
@@ -218,9 +220,19 @@ export function SharePdfsDialog({ core, group, project, people, papers, personal
   };
 
   // Under a remembered preference that still holds, the PDFs of papers just added go without asking again.
+  // It also waits until they have reached the group: a paper not sent yet has no place for a file there (found on
+  // GitHub's Macs, whose copies reached the server later). After sendWaitMs it goes on, and the report says which
+  // papers had not arrived, so that an offline group never leaves the dialog waiting.
   const started = useRef(false);
+  const [waitedOut, setWaitedOut] = useState(false);
+  const arriving = auto && usable !== null && !waitedOut && papers.some((p) => p.unsent);
   useEffect(() => {
-    if (!auto || !usable || started.current || papers.length === 0 || papers.length < expected) return;
+    if (!arriving) return;
+    const t = setTimeout(() => setWaitedOut(true), sendWaitMs);
+    return () => clearTimeout(t);
+  }, [arriving, sendWaitMs]);
+  useEffect(() => {
+    if (!auto || !usable || started.current || papers.length === 0 || papers.length < expected || arriving) return;
     started.current = true;
     void share();
   });
@@ -233,7 +245,7 @@ export function SharePdfsDialog({ core, group, project, people, papers, personal
     </>}>
       <div className="stack">
         {before && <p role="status">{before}</p>}
-        {auto && usable && <p className="small">Sharing their PDFs under your preference remembered for {project.name}…</p>}
+        {auto && usable && <p className="small">{arriving ? `Waiting for the papers to reach the group, then sharing their PDFs under your preference remembered for ${project.name}…` : `Sharing their PDFs under your preference remembered for ${project.name}…`}</p>}
         <p className="small">The group decides again for each file. Your notes and highlights are never sent with them.{group.folder !== undefined ? ' The files are encrypted in the group’s shared folder.' : ''}</p>
         <label className="field">Why may these files be passed on?
           <select className="select" value={basis} disabled={busy} onChange={(e) => { setBasis(e.target.value as RightsBasis); setConfirmed(false); setInternal(false); }}>

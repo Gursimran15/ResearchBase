@@ -4,7 +4,7 @@ Download from the release page, <https://github.com/Gursimran15/ResearchBase/rel
 
 **The packages are not code-signed.** A code signature costs money each year, and ResearchBase has none yet. So each system warns before the first start, as described below. Compare the file's SHA-256 with `SHA256SUMS.txt` before you go past that warning; that is how you know the file is the one GitHub built. (From 1.0.0-rc.7 the release's list of files is also signed for the updater, see [Upgrade](#upgrade); that does not stop these warnings.)
 
-Each package is built by GitHub from the public repository. On each system, a chosen set of window tests runs against that build before the release is made, and each download is then checked to unpack to exactly the files tested. The author has run the Windows installer by hand for 1.0.0-rc.6. Nobody has installed the macOS packages on a Mac by hand. The project's owner reported that rc.6, on an Ubuntu 20.04 computer, did not start normally without `sudo`, `chmod`, `gtk-launch` or turning Chromium's sandbox off; this version was made to remove that and has not been tried on a Linux desktop by hand. Upgrading and uninstalling were not tried by hand.
+Each package is built by GitHub from the public repository. On each system, a chosen set of window tests runs against that build before the release is made, and each download is then checked to unpack to exactly the files tested. The author has run the Windows installer by hand for 1.0.0-rc.6. Nobody has installed the macOS packages on a Mac by hand. The author reported that rc.6, on an Ubuntu 20.04 computer, did not start normally without `sudo`, `chmod`, `gtk-launch` or turning Chromium's sandbox off; this version was made to remove that and has not been tried on a Linux desktop by hand. Upgrading and uninstalling were not tried by hand.
 
 ## Windows
 
@@ -28,7 +28,7 @@ At the first start choose to use ResearchBase on this computer. It needs no acco
 
 ## Linux
 
-Built on GitHub's Ubuntu machines; each package unpacks to exactly the files the tests ran on. Earlier versions were also checked on Ubuntu 22.04 in WSL 2, with the whole window suite, while the test tool switched Chromium's sandbox off; since 2026-12-28 the Linux tests run with the sandbox on. This version was not tried on a Linux desktop by hand; the owner's report of rc.6 on Ubuntu 20.04 is what it was made to correct. What the release's checks with `apt` show is below and in the README's [What was tested](https://github.com/Gursimran15/ResearchBase#what-was-tested).
+Built on GitHub's Ubuntu machines; each package unpacks to exactly the files the tests ran on. Earlier versions were also checked on Ubuntu 22.04 in WSL 2, with the whole window suite, while the test tool switched Chromium's sandbox off; since 2026-12-28 the Linux tests run with the sandbox on. This version was not tried on a Linux desktop by hand; the author's report of rc.6 on Ubuntu 20.04 is what it was made to correct. What the release's checks with `apt` show is below and in the README's [What was tested](https://github.com/Gursimran15/ResearchBase#what-was-tested).
 
 First compare the file's SHA-256 with `SHA256SUMS.txt`:
 
@@ -90,7 +90,7 @@ To use another folder, set the environment variable `RB_DATA_DIR` before the sta
 *Settings › Updates*, or *Check for updates* in *Help*, asks GitHub whether a newer release exists. Nothing is asked until you press *Check for updates*, unless you turn on automatic checks there, which run at most once a day. Only which releases exist is asked; nothing of your library is sent.
 
 - **Channels.** *Stable* offers finished versions only. *Prerelease* also offers release candidates, which may still change. A release candidate uses *Prerelease* until you choose otherwise.
-- **Before anything is installed,** ResearchBase checks the release's signature against the key it carries. It then checks the downloaded file's size and SHA-256 against the signed list, twice: after the download and just before the file is used. A file that does not match is not used and nothing is installed; after the download it is also deleted, and just before use it is left for the next check to download anew.
+- **Before anything is installed,** ResearchBase checks the release's signature against the two keys it carries. It then checks the downloaded file's size and SHA-256 against the signed list, twice: after the download and just before the file is used. A file that does not match is not used and nothing is installed; after the download it is also deleted, and just before use it is left for the next check to download anew.
 - **Then it makes a backup of your library,** as *Back up now* does: a `backup-<time>` folder among your backups, with a file `update.json` that names the update. *Restore* lists it as any other backup. Your PDFs, annotations, settings, sign-ins, groups and synchronization settings are not touched by the update.
 
 What happens next depends on how ResearchBase was installed:

@@ -52,7 +52,7 @@ The packages are not code-signed yet, so each system warns once before the first
 
 **Linux (x64)**
 
-1. Debian, Ubuntu and their relatives: `sudo apt install ./ResearchBase-1.0.0-rc.7-linux-amd64.deb`, then start *ResearchBase* from the applications menu (under *Science*) or with `researchbase`, as yourself: no `sudo`, `chmod`, `gtk-launch` or `--no-sandbox`. It installs over an earlier version without removing it first, and keeps your library (checked from rc.6). This is the package we recommend: it keeps Chromium's sandbox on, also where the system refuses user namespaces to ordinary programs.
+1. Debian, Ubuntu and their relatives: `sudo apt install ./ResearchBase-1.0.0-rc.7-linux-amd64.deb`, then start *ResearchBase* from the applications menu (under *Science*) or with `researchbase`, as yourself: no `sudo`, `chmod`, `gtk-launch` or `--no-sandbox`. It installs over an earlier version without removing it first, and keeps your library: the release's checks install it over rc.6 before the release is made. This is the package we recommend: it keeps Chromium's sandbox on, also where the system refuses user namespaces to ordinary programs.
 2. Other distributions: `chmod +x ResearchBase-1.0.0-rc.7-linux-x86_64.AppImage`, then `./ResearchBase-1.0.0-rc.7-linux-x86_64.AppImage`. It needs FUSE 2, and offers to add itself to the applications menu. Where the system does not let it use Chromium's sandbox, it never starts without it in silence: it explains why, recommends the `.deb`, and starts without the sandbox only if you choose so, each time.
 3. A desktop keyring (GNOME Keyring or KWallet) keeps sign-ins and keys between starts.
 

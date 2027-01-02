@@ -6,7 +6,8 @@
 # - Build jobs may only read the repository; only the last job, on a tag, may write (it creates the draft).
 # - Each action is pinned to the commit of a release at least seven days old (ADR 0008), as in platforms.yml.
 #   Artifacts are fetched in the last job with the runner's own gh, so no further action is needed.
-# - Nothing is signed: certificates are the owner's, and none is bought (D-136). Logs and artifacts of a public
+# - Nothing is code-signed: certificates are the owner's, and none is bought (D-136). The updater's manifest is signed
+#   afterwards by the owner, on the owner's computer, never here. Logs and artifacts of a public
 #   repository are public: they hold only what the build of the public tree prints and makes.
 name: Release
 on:
